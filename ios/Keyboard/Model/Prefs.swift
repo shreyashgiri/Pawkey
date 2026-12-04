@@ -43,6 +43,7 @@ final class Prefs {
         get { d.stringArray(forKey: "toolbar") ?? ["emoji", "stash", "groom", "translate", "stickers"] }
         set { d.set(newValue, forKey: "toolbar") }
     }
+    var otpChip: Bool { get { bool("otpChip", true) } set { d.set(newValue, forKey: "otpChip") } }
     var giphyKey: String { get { str("giphyKey", "") } set { d.set(newValue.trimmingCharacters(in: .whitespaces), forKey: "giphyKey") } }
     var translateFrom: String { get { str("translateFrom", "en") } set { d.set(newValue, forKey: "translateFrom") } }
     var translateTo: String { get { str("translateTo", "hi") } set { d.set(newValue, forKey: "translateTo") } }

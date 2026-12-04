@@ -119,6 +119,7 @@ final class KeyboardViewController: UIInputViewController, KeyboardViewDelegate,
         setLayout(baseLayout)
         updateShift()
         updateHunches()
+        checkForCopiedCode()
     }
 
     override func viewWillDisappear(_ animated: Bool) {

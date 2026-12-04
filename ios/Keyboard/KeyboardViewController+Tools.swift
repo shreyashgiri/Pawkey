@@ -11,6 +11,8 @@ extension KeyboardViewController {
         let fromDen = activePanel == .den
         switch tool {
         case .hide: dismissKeyboard()
+        case .otpPaste: pasteCopiedCode()
+        case .otpDismiss: dismissCopiedCode()
         case .numberRow:
             prefs.numberRow.toggle()
             setLayout(layoutId)
@@ -268,6 +270,9 @@ extension KeyboardViewController {
             }),
             .toggle("Haptics", prefs.haptics, { [weak self] v in self?.prefs.haptics = v }),
             .toggle("Key pop-up", prefs.keyPopup, { [weak self] v in self?.prefs.keyPopup = v; self?.applyLook() }),
+            .section("One-time codes"),
+            .toggle("Offer copied codes", prefs.otpChip, { [weak self] v in self?.prefs.otpChip = v; self?.checkForCopiedCode() }),
+            .note("Tap \"Copy code\" on a message notification, and the code shows on the toolbar to paste."),
             .section("GIFs"),
             .choice("GIPHY key", prefs.giphyKey.isEmpty ? "Not set" : "Set", { [weak self] in self?.editGiphyKey() }),
             .note("Create a free key at developers.giphy.com, copy it, then tap GIPHY key → Paste."),

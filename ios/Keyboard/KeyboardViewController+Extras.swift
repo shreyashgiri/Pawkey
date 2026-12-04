@@ -158,4 +158,36 @@ extension KeyboardViewController {
         }
         showPanel(panel, tool: .translate)
     }
+
+    // MARK: One-time codes
+
+    /// After you tap "Copy code" on a message, offer it on the toolbar. The check
+    /// (detectPatterns) reads nothing and shows no "pasted from" notice; the code
+    /// is read only when you tap the chip.
+    func checkForCopiedCode() {
+        guard hasFullAccess, prefs.otpChip else { whisker.otp = nil; return }
+        let pb = UIPasteboard.general
+        let d = UserDefaults.standard
+        if pb.changeCount != d.integer(forKey: "otpChange") {
+            d.set(pb.changeCount, forKey: "otpChange")
+            d.set(Date().timeIntervalSince1970, forKey: "otpSeen")
+            d.set(false, forKey: "otpUsed")
+        }
+        let fresh = Date().timeIntervalSince1970 - d.double(forKey: "otpSeen") < 5 * 60 && !d.bool(forKey: "otpUsed")
+        guard fresh, pb.hasStrings else { whisker.otp = nil; return }
+        pb.detectPatterns(for: [.number]) { [weak self] result in
+            let isNumber = (try? result.get())?.contains(.number) ?? false
+            DispatchQueue.main.async { self?.whisker.otp = isNumber ? "" : nil }
+        }
+    }
+
+    func pasteCopiedCode() {
+        if let code = OtpDetector.bare(UIPasteboard.general.string) { insert(code) } else { toast("No code on the clipboard") }
+        dismissCopiedCode()
+    }
+
+    func dismissCopiedCode() {
+        UserDefaults.standard.set(true, forKey: "otpUsed")
+        whisker.otp = nil
+    }
 }

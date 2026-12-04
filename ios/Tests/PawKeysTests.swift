@@ -48,6 +48,16 @@ final class PawKeysTests: XCTestCase {
         }
     }
 
+    func testOneTimeCodes() {
+        XCTAssertEqual(OtpDetector.find("Your OTP is 482910. Do not share it."), "482910")
+        XCTAssertEqual(OtpDetector.find("G-123456 is your Google verification code."), "123456")
+        XCTAssertEqual(OtpDetector.find("Use 7391 as your one time password for txn of Rs 2,500."), "7391")
+        XCTAssertNil(OtpDetector.find("Rs 5000 debited from A/c XX1234 on 12-03-2026."))
+        XCTAssertEqual(OtpDetector.bare("482 910"), "482910")
+        XCTAssertEqual(OtpDetector.bare("G-482910"), "482910")
+        XCTAssertNil(OtpDetector.bare("hello"))
+    }
+
     func testEmojiSearch() {
         XCTAssertTrue(EmojiSearch.search("pizza").contains("🍕"))
         XCTAssertTrue(EmojiSearch.search("india").contains("🇮🇳"))

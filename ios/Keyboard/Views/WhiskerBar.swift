@@ -3,6 +3,8 @@ import UIKit
 /// Every tool: all appear in the Den, any can be pinned to the Whisker bar.
 enum Tool: String, CaseIterable {
     case den, emoji, stickers, gifs, translate, stash, groom, singlePaw, stretch, coats, breeds, numberRow, gestures, sound, haptics, tricks, settings, hide
+    /// The one-time-code chip and its dismiss button (automatic, not pinnable).
+    case otpPaste, otpDismiss
 
     var label: String {
         switch self {
@@ -11,6 +13,7 @@ enum Tool: String, CaseIterable {
         case .stretch: return "Keyboard size"; case .coats: return "Themes"; case .breeds: return "Breeds"; case .numberRow: return "Number row"
         case .gestures: return "Gestures"; case .sound: return "Sound"; case .haptics: return "Haptics"; case .tricks: return "Text shortcuts"
         case .settings: return "Settings"; case .hide: return "Hide"
+        case .otpPaste: return "Paste code"; case .otpDismiss: return "Dismiss code"
         }
     }
 
@@ -22,10 +25,11 @@ enum Tool: String, CaseIterable {
         case .coats: return "paintpalette"; case .breeds: return "keyboard"; case .numberRow: return "number"
         case .gestures: return "scribble.variable"; case .sound: return "speaker.wave.2"; case .haptics: return "iphone.radiowaves.left.and.right"
         case .tricks: return "text.badge.plus"; case .settings: return "gearshape"; case .hide: return "keyboard.chevron.compact.down"
+        case .otpPaste: return "key"; case .otpDismiss: return "xmark"
         }
     }
 
-    var pinnable: Bool { self != .den && self != .hide }
+    var pinnable: Bool { ![.den, .hide, .otpPaste, .otpDismiss].contains(self) }
     static let defaultBar: [Tool] = [.emoji, .stash, .groom, .translate, .stickers]
     static let maxPinned = 5
 }
@@ -43,6 +47,8 @@ final class WhiskerBar: UIView {
     var coat = Coat.calico { didSet { setNeedsDisplay() } }
     var tools: [Tool] = Tool.defaultBar { didSet { setNeedsDisplay() } }
     var activeTool: Tool? { didSet { setNeedsDisplay() } }
+    /// A copied one-time code to offer: the digits if known, or "" for "Paste code".
+    var otp: String? { didSet { setNeedsDisplay() } }
     /// A one-line message shown instead of Hunches (e.g. "Erase 2 words").
     var message: String? { didSet { setNeedsDisplay() } }
 
@@ -90,6 +96,7 @@ final class WhiskerBar: UIView {
 
     private func drawTools() {
         let side: CGFloat = 8, cell: CGFloat = 48
+        if let code = otp { drawOtp(code, side: side, cell: cell); return }
         var items: [(Tool, CGFloat)] = [(.den, side + cell / 2), (.hide, bounds.width - side - cell / 2)]
         let middle = tools.filter { $0.pinnable }
         if !middle.isEmpty {
@@ -114,6 +121,27 @@ final class WhiskerBar: UIView {
                 img.draw(at: CGPoint(x: cx - img.size.width / 2, y: bounds.midY - img.size.height / 2))
             }
         }
+    }
+
+    /// "🔑 482 910 · Paste" chip between Menu and a dismiss button.
+    private func drawOtp(_ code: String, side: CGFloat, cell: CGFloat) {
+        let menu = CGRect(x: side, y: 0, width: cell, height: bounds.height)
+        let dismiss = CGRect(x: bounds.width - side - cell, y: 0, width: cell, height: bounds.height)
+        let chip = CGRect(x: menu.maxX + 8, y: bounds.midY - 16, width: dismiss.minX - menu.maxX - 16, height: 32)
+        slots = [menu, CGRect(x: chip.minX, y: 0, width: chip.width, height: bounds.height), dismiss]
+        slotTools = [.den, .otpPaste, .otpDismiss]
+        func icon(_ name: String, _ cx: CGFloat, _ color: UIColor) {
+            let cfg = UIImage.SymbolConfiguration(pointSize: 17, weight: .regular)
+            if let img = UIImage(systemName: name, withConfiguration: cfg)?.withTintColor(color, renderingMode: .alwaysOriginal) {
+                img.draw(at: CGPoint(x: cx - img.size.width / 2, y: bounds.midY - img.size.height / 2))
+            }
+        }
+        icon(Tool.den.symbol, menu.midX, coat.accent)
+        coat.accent.withAlphaComponent(pressed == 1 ? 0.28 : 0.14).setFill()
+        UIBezierPath(roundedRect: chip, cornerRadius: 16).fill()
+        let spaced = code.count == 6 ? String(code.prefix(3)) + " " + code.suffix(3) : code
+        text(code.isEmpty ? "🔑  Paste code" : "🔑  \(spaced)  ·  Paste", in: chip, size: 15.5, weight: .medium, color: coat.keyText)
+        icon("xmark", dismiss.midX, coat.hintText)
     }
 
     private func drawHunches() {
