@@ -66,4 +66,14 @@
         <item>duck</item>
         <item>system</item>
     </string-array>
+    <string-array name="view_names">
+        <item>Full</item>
+        <item>Minimal (no toolbar, slim bottom row)</item>
+        <item>Invisible (keys hidden, still work)</item>
+    </string-array>
+    <string-array name="view_values">
+        <item>full</item>
+        <item>minimal</item>
+        <item>invisible</item>
+    </string-array>
 </resources>

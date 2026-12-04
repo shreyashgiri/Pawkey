@@ -65,7 +65,15 @@ object Layouts {
     private fun letter(c: Char, hint: String?) =
         Key(c.code, c.toString(), hint = hint, popup = accents[c] ?: "")
 
-    fun build(id: LayoutId, numberRow: Boolean, variant: FieldVariant, breed: Breed = Breed.PAWKEYS): KeyboardLayout = when (id) {
+    /** Minimal mode: the bottom row shrinks to 123 · space · enter. */
+    private var minimal = false
+
+    fun build(id: LayoutId, numberRow: Boolean, variant: FieldVariant, breed: Breed = Breed.PAWKEYS, minimal: Boolean = false): KeyboardLayout {
+        this.minimal = minimal
+        return buildLayout(id, numberRow, variant, breed)
+    }
+
+    private fun buildLayout(id: LayoutId, numberRow: Boolean, variant: FieldVariant, breed: Breed): KeyboardLayout = when (id) {
         LayoutId.QWERTY -> qwerty(numberRow, variant, breed)
         LayoutId.SYMBOLS -> symbols(variant, breed)
         LayoutId.SYMBOLS_MORE -> symbolsMore(variant, breed)
@@ -109,6 +117,7 @@ object Layouts {
         val emoji = Key(Codes.EMOJI, "", type = KeyType.FUNCTION, icon = R.drawable.ic_mood)
         val space = { w: Float -> Key(Codes.SPACE, "", width = w, type = KeyType.SPACE) }
         val enter = { w: Float -> Key(Codes.ENTER, "", width = w, type = KeyType.ACTION, icon = R.drawable.ic_keyboard_return) }
+        if (minimal) return listOf(switch(1.5f), space(7f), enter(1.5f))
         return when (breed.bottomRow) {
             // iPhone: 123 · emoji · space · return (email/url fields add @ or / and a dot).
             Breed.BottomRow.IOS -> if (variant == FieldVariant.TEXT) {

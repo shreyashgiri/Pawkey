@@ -359,4 +359,53 @@ class TypingTest {
         ime.onKey(keys.getValue(Codes.SPACE))
         assertEquals("got ", text.lowercase())
     }
+
+    private fun keyboardFor(root: android.view.View): KeyboardView {
+        root.measure(android.view.View.MeasureSpec.makeMeasureSpec(1080, android.view.View.MeasureSpec.EXACTLY),
+            android.view.View.MeasureSpec.makeMeasureSpec(0, android.view.View.MeasureSpec.UNSPECIFIED))
+        root.layout(0, 0, root.measuredWidth, root.measuredHeight)
+        return generateSequence(listOf(root)) { level ->
+            level.flatMap { v -> (v as? android.view.ViewGroup)?.let { g -> (0 until g.childCount).map { g.getChildAt(it) } } ?: emptyList() }
+                .ifEmpty { null }
+        }.flatten().filterIsInstance<KeyboardView>().first()
+    }
+
+    /** A touch event with [points] fingers down (ids 0..n-1). */
+    private fun multi(kv: KeyboardView, action: Int, points: List<Pair<Float, Float>>, ids: List<Int> = points.indices.toList()) {
+        val props = points.indices.map { i -> android.view.MotionEvent.PointerProperties().apply { id = ids[i]; toolType = android.view.MotionEvent.TOOL_TYPE_FINGER } }
+        val coords = points.map { p -> android.view.MotionEvent.PointerCoords().apply { x = p.first; y = p.second; pressure = 1f; size = 1f } }
+        val e = android.view.MotionEvent.obtain(0, android.os.SystemClock.uptimeMillis(), action, points.size,
+            props.toTypedArray(), coords.toTypedArray(), 0, 0, 1f, 1f, 0, 0, 0, 0)
+        kv.dispatchTouchEvent(e)
+        e.recycle()
+    }
+
+    private fun pointerAction(action: Int, index: Int) = action or (index shl android.view.MotionEvent.ACTION_POINTER_INDEX_SHIFT)
+
+    @Test fun twoFingerSwipeDownGoesMinimalAndRolloverStillTypes() {
+        val root = ime.onCreateInputView()
+        ime.onStartInputView(EditorInfo().apply { inputType = InputType.TYPE_CLASS_TEXT }, false)
+        var kv = keyboardFor(root)
+        val c = kv.letterCenters()
+        val a = c.getValue('a'); val s = c.getValue('s'); val k = c.getValue('k')
+        val M = android.view.MotionEvent.ACTION_MOVE
+
+        // Fast typing: a down, s down, a up, s up -> "as".
+        multi(kv, android.view.MotionEvent.ACTION_DOWN, listOf(a))
+        multi(kv, pointerAction(android.view.MotionEvent.ACTION_POINTER_DOWN, 1), listOf(a, s))
+        multi(kv, pointerAction(android.view.MotionEvent.ACTION_POINTER_UP, 0), listOf(a, s))
+        multi(kv, android.view.MotionEvent.ACTION_UP, listOf(s), ids = listOf(1))
+        assertEquals("as", text.lowercase())
+
+        // Two fingers down on s and k, both slide down a row: Minimal mode.
+        val drop = 200f
+        multi(kv, android.view.MotionEvent.ACTION_DOWN, listOf(s))
+        multi(kv, pointerAction(android.view.MotionEvent.ACTION_POINTER_DOWN, 1), listOf(s, k))
+        multi(kv, M, listOf(s.first to s.second + drop, k.first to k.second + drop))
+        multi(kv, pointerAction(android.view.MotionEvent.ACTION_POINTER_UP, 0), listOf(s.first to s.second + drop, k.first to k.second + drop))
+        multi(kv, android.view.MotionEvent.ACTION_UP, listOf(k.first to k.second + drop), ids = listOf(1))
+        assertEquals("minimal", Prefs(ime).viewMode)
+        assertEquals("as", text.lowercase())
+        Prefs(ime).viewMode = "full"
+    }
 }

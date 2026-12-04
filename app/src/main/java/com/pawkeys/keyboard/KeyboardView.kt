@@ -43,6 +43,8 @@ class KeyboardView(context: Context, private val listener: Listener) : View(cont
         fun onDeleteSwipe(words: Int)
         fun onDeleteSwipeEnd(words: Int)
         fun onGlide(xs: FloatArray, ys: FloatArray)
+        /** Two fingers swiped down (true) or up (false): Minimal and Invisible modes. */
+        fun onTwoFingerSwipe(down: Boolean)
     }
 
     var theme: KeyboardTheme = KeyboardTheme.CALICO
@@ -81,6 +83,12 @@ class KeyboardView(context: Context, private val listener: Listener) : View(cont
     var keyPreview = true
     var longPressMs = 300L
     var pawTrail = true
+    /** Minimal mode: the bottom row is a slim strip (123 · space · enter). */
+    var slimLastRow = false
+        set(v) { field = v; requestLayout(); invalidate() }
+    /** Invisible mode: keys still work but aren't drawn. */
+    var invisible = false
+        set(v) { field = v; invalidate() }
 
     private val dm = resources.displayMetrics
     private fun dp(v: Float) = v * dm.density
@@ -116,7 +124,12 @@ class KeyboardView(context: Context, private val listener: Listener) : View(cont
 
     // ---- gesture state ----
     /** SWIPE = "Flicks + Prowl" mode, before we know which one the finger is doing. */
-    private enum class Mode { NONE, TAP, POPUP, SPACE_CURSOR, DELETE_SWIPE, DELETE_REPEAT, GLIDE, FLICK, SWIPE, CONSUMED }
+    private enum class Mode { NONE, TAP, POPUP, SPACE_CURSOR, DELETE_SWIPE, DELETE_REPEAT, GLIDE, FLICK, SWIPE, TWO_PENDING, TWO_SWIPE, CONSUMED }
+
+    // Two fingers: is it fast typing (one lifts) or a two-finger swipe (both move)?
+    private var secondPointer = -1
+    private var secondX = 0f
+    private var secondY = 0f
 
     private var mode = Mode.NONE
     private var activePointer = -1
@@ -158,7 +171,8 @@ class KeyboardView(context: Context, private val listener: Listener) : View(cont
         setMeasuredDimension(width, desiredHeight(rows))
     }
 
-    fun desiredHeight(rows: Int = layout?.rows?.size ?: 4) = (padTop + padBottom + rows * rowHeight).toInt()
+    fun desiredHeight(rows: Int = layout?.rows?.size ?: 4) =
+        (padTop + padBottom + rows * rowHeight - if (slimLastRow) rowHeight * (1 - SLIM_ROW) else 0f).toInt()
 
     override fun onSizeChanged(w: Int, h: Int, oldw: Int, oldh: Int) = layoutKeys()
 
@@ -175,9 +189,10 @@ class KeyboardView(context: Context, private val listener: Listener) : View(cont
             val units = row.sumOf { it.width.toDouble() }.toFloat()
             var x = padSide + (maxUnits - units) * unitWidth / 2f
             val top = padTop + r * rowHeight
+            val h = if (slimLastRow && r == rows.size - 1) rowHeight * SLIM_ROW else rowHeight
             for (key in row) {
                 val w = key.width * unitWidth
-                key.bounds.set(x, top, x + w, top + rowHeight)
+                key.bounds.set(x, top, x + w, top + h)
                 x += w
             }
         }
@@ -193,7 +208,7 @@ class KeyboardView(context: Context, private val listener: Listener) : View(cont
     private fun keyAt(x: Float, y: Float): Key? {
         val rows = layout?.rows ?: return null
         if (rows.isEmpty()) return null
-        val r = ((y - padTop) / rowHeight).toInt().coerceIn(0, rows.size - 1)
+        val r = rows.indexOfFirst { it.isNotEmpty() && y < it[0].bounds.bottom }.let { if (it < 0) rows.size - 1 else it }
         val row = rows[r]
         return row.firstOrNull { x >= it.bounds.left && x < it.bounds.right }
             ?: row.minByOrNull { min(abs(x - it.bounds.left), abs(x - it.bounds.right)) }
@@ -209,9 +224,17 @@ class KeyboardView(context: Context, private val listener: Listener) : View(cont
         keyPaint.color = theme.background
         canvas.drawRect(0f, 0f, width.toFloat(), height.toFloat(), keyPaint)
         val rows = layout?.rows ?: return
-        for (row in rows) for (key in row) drawKey(canvas, key)
+        if (invisible) {
+            // Keys still work; only a quiet hint shows where the keyboard is.
+            labelPaint.color = theme.hintText
+            labelPaint.textSize = sp(12f)
+            labelPaint.typeface = regular
+            canvas.drawText("Invisible keyboard · two-finger swipe up to show keys", width / 2f, padTop + sp(14f), labelPaint)
+        } else {
+            for (row in rows) for (key in row) drawKey(canvas, key)
+        }
         drawTrail(canvas)
-        previewKey?.let { drawPreview(canvas, it) }
+        if (!invisible) previewKey?.let { drawPreview(canvas, it) }
         if (popupKey != null) drawPopup(canvas)
     }
 
@@ -372,29 +395,88 @@ class KeyboardView(context: Context, private val listener: Listener) : View(cont
         when (e.actionMasked) {
             MotionEvent.ACTION_DOWN -> start(e, 0)
             MotionEvent.ACTION_POINTER_DOWN -> {
-                // Fast typing: a second finger lands before the first lifted. Finish the
-                // first tap now, then follow the new finger.
+                if (mode == Mode.TAP && e.pointerCount == 2 && downKey?.type != KeyType.SPACE && downKey?.code != Codes.DELETE) {
+                    // Second finger while the first is still down: wait and see whether
+                    // it's fast typing (one lifts) or a two-finger swipe (both move).
+                    handler.removeCallbacks(longPress)
+                    handler.removeCallbacks(repeat)
+                    mode = Mode.TWO_PENDING
+                    secondPointer = e.getPointerId(e.actionIndex)
+                    secondX = e.getX(e.actionIndex)
+                    secondY = e.getY(e.actionIndex)
+                    return true
+                }
+                if (mode == Mode.TWO_PENDING || mode == Mode.TWO_SWIPE) return true
+                // Fast typing: finish the first tap now, then follow the new finger.
                 if (mode == Mode.TAP) finishTap()
                 else if (mode != Mode.NONE && downKey?.code != Codes.SHIFT) return true
                 start(e, e.actionIndex)
             }
             MotionEvent.ACTION_MOVE -> {
+                if (mode == Mode.TWO_PENDING) { checkTwoFingerSwipe(e); return true }
+                if (mode == Mode.TWO_SWIPE) return true
                 val idx = e.findPointerIndex(activePointer)
                 if (idx >= 0) move(e.getX(idx), e.getY(idx))
             }
-            MotionEvent.ACTION_POINTER_UP -> if (e.getPointerId(e.actionIndex) == activePointer) up(e.getX(e.actionIndex), e.getY(e.actionIndex))
-            MotionEvent.ACTION_UP -> if (e.getPointerId(e.actionIndex) == activePointer) up(e.x, e.y)
+            MotionEvent.ACTION_POINTER_UP -> {
+                val id = e.getPointerId(e.actionIndex)
+                when {
+                    mode == Mode.TWO_PENDING -> rolloverTap(id)
+                    mode == Mode.TWO_SWIPE -> { listener.onTwoFingerSwipe(twoDown); mode = Mode.CONSUMED }
+                    id == activePointer -> up(e.getX(e.actionIndex), e.getY(e.actionIndex))
+                }
+            }
+            MotionEvent.ACTION_UP -> when {
+                mode == Mode.TWO_SWIPE -> { listener.onTwoFingerSwipe(twoDown); resetGesture() }
+                mode == Mode.TWO_PENDING -> { finishTap(); resetGesture() }
+                e.getPointerId(e.actionIndex) == activePointer -> up(e.x, e.y)
+                else -> resetGesture()
+            }
             MotionEvent.ACTION_CANCEL -> cancelGesture()
         }
         return true
     }
 
-    private fun start(e: MotionEvent, index: Int) {
+    private var twoDown = true
+
+    /** Both fingers moved the same way by more than half a row: a two-finger swipe. */
+    private fun checkTwoFingerSwipe(e: MotionEvent) {
+        val i1 = e.findPointerIndex(activePointer)
+        val i2 = e.findPointerIndex(secondPointer)
+        if (i1 < 0 || i2 < 0) return
+        val dy1 = e.getY(i1) - downY
+        val dy2 = e.getY(i2) - secondY
+        val min = rowHeight * 0.5f
+        if (abs(dy1) > min && abs(dy2) > min && (dy1 > 0) == (dy2 > 0)) {
+            mode = Mode.TWO_SWIPE
+            twoDown = dy1 > 0
+            pressedKey = null
+            previewKey = null
+            invalidate()
+        }
+    }
+
+    /** Fast typing with two thumbs: type the first key, then the second. */
+    private fun rolloverTap(liftedId: Int) {
+        val second = keyAt(secondX, secondY)
+        finishTap()
+        if (liftedId == activePointer) {
+            // The second finger is still down: follow it as a normal tap.
+            beginAt(secondPointer, secondX, secondY)
+        } else {
+            if (second != null) { lastTap = secondX to secondY; listener.onKeyDown(second); listener.onKey(second) }
+            resetGesture()
+        }
+    }
+
+    private fun start(e: MotionEvent, index: Int) = beginAt(e.getPointerId(index), e.getX(index), e.getY(index))
+
+    private fun beginAt(pointerId: Int, x: Float, y: Float) {
         handler.removeCallbacks(longPress)
         handler.removeCallbacks(repeat)
-        activePointer = e.getPointerId(index)
-        downX = e.getX(index)
-        downY = e.getY(index)
+        activePointer = pointerId
+        downX = x
+        downY = y
         downTime = SystemClock.uptimeMillis()
         lastCursorX = downX
         deleteWords = 0
@@ -680,5 +762,7 @@ class KeyboardView(context: Context, private val listener: Listener) : View(cont
         /** Flicks are faster than this and shorter than this many keys; anything else is Prowl. */
         const val FLICK_MAX_MS = 260L
         const val FLICK_MAX_KEYS = 2.4f
+        /** Height of the slim bottom row in Minimal mode, as a fraction of a row. */
+        const val SLIM_ROW = 0.62f
     }
 }

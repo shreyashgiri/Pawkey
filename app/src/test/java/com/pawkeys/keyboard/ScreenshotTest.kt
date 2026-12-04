@@ -350,6 +350,12 @@ class ScreenshotTest {
         save(sheet, "61_sticker_pack")
     }
 
+    @Test fun viewModes() {
+        render(startIme { it.viewMode = "minimal" }.second, "70_minimal")
+        render(startIme { it.viewMode = "invisible" }.second, "71_invisible")
+        Prefs(Robolectric.setupService(PawKeysIME::class.java)).viewMode = "full"
+    }
+
     @Test fun otpChip() {
         val (_, view) = startIme(inputType = InputType.TYPE_CLASS_NUMBER, imeAction = EditorInfo.IME_ACTION_DONE)
         com.pawkeys.keyboard.otp.OtpStore.offer("482910", "Messages")

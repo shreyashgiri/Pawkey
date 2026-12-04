@@ -238,7 +238,10 @@ class PawKeysIME : InputMethodService(),
             keyPreview = prefs.keyPreview
             longPressMs = prefs.longPressMs
             pawTrail = prefs.pawTrail
+            invisible = prefs.viewMode == "invisible"
         }
+        // Minimal and Invisible hide the toolbar for the most screen space.
+        stripFrame.visibility = if (prefs.viewMode == "full") View.VISIBLE else View.GONE
         strip.theme = theme
         strip.buttons = prefs.toolbarButtons
     }
@@ -378,7 +381,9 @@ class PawKeysIME : InputMethodService(),
     private fun setLayout(id: LayoutId) {
         layoutId = id
         if (root == null) return
-        keyboardView.layout = Layouts.build(id, prefs.numberRow || isPassword, variant, prefs.breed)
+        val minimal = prefs.viewMode != "full" && id != LayoutId.NUMPAD && id != LayoutId.PHONE
+        keyboardView.slimLastRow = minimal
+        keyboardView.layout = Layouts.build(id, prefs.numberRow || isPassword, variant, prefs.breed, minimal)
         keyboardView.shiftState = if (id == LayoutId.QWERTY) shift else ShiftState.OFF
     }
 
@@ -782,6 +787,20 @@ class PawKeysIME : InputMethodService(),
         lastCommit = null
         lastAutoSpace = false
         repeat(abs(steps)) { moveCursor(if (steps > 0) 1 else -1, 0, select = false) }
+    }
+
+    override fun onTwoFingerSwipe(down: Boolean) {
+        feedback.tick()
+        val modes = listOf("full", "minimal", "invisible")
+        val i = modes.indexOf(prefs.viewMode).coerceAtLeast(0)
+        val next = modes[(if (down) i + 1 else i - 1).coerceIn(0, modes.size - 1)]
+        if (next == prefs.viewMode) return
+        prefs.viewMode = next
+        Toast.makeText(this, when (next) {
+            "minimal" -> "Minimal keyboard · two-finger swipe down again for invisible"
+            "invisible" -> "Invisible keyboard · two-finger swipe up to show keys"
+            else -> "Full keyboard"
+        }, Toast.LENGTH_SHORT).show()
     }
 
     override fun onSpaceLongPress() {

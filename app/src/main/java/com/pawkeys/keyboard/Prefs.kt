@@ -46,6 +46,11 @@ class Prefs(context: Context) {
         get() = sp.getFloat(FLOAT_Y, 0.85f)
         set(v) = sp.edit().putFloat(FLOAT_Y, v).apply()
 
+    /** "full", "minimal" (no toolbar, slim bottom row) or "invisible" (keys not drawn). */
+    var viewMode: String
+        get() = sp.getString(VIEW_MODE, "full")!!
+        set(v) = sp.edit().putString(VIEW_MODE, v).apply()
+
     /** "off", "left" or "right". */
     var oneHanded: String
         get() = sp.getString(ONE_HANDED, "off")!!
@@ -100,6 +105,7 @@ class Prefs(context: Context) {
         const val THEME = "theme"
         const val BREED = "breed"
         const val FLOATING = "floating"
+        const val VIEW_MODE = "view_mode"
         const val FLOAT_X = "float_x"
         const val FLOAT_Y = "float_y"
         const val TOOLBAR = "toolbar_buttons"
@@ -137,6 +143,6 @@ class Prefs(context: Context) {
         const val MAX_HEIGHT = 140
 
         /** Settings that change how the keyboard looks and require rebuilding the view. */
-        val VISUAL_KEYS = setOf(THEME, BREED, FLOATING, KEY_BORDERS, NUMBER_ROW, HINT_CHARS, HEIGHT, ONE_HANDED)
+        val VISUAL_KEYS = setOf(THEME, BREED, FLOATING, VIEW_MODE, KEY_BORDERS, NUMBER_ROW, HINT_CHARS, HEIGHT, ONE_HANDED)
     }
 }

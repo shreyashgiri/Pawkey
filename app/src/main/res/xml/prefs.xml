@@ -14,6 +14,9 @@
         <ListPreference app:key="theme" app:title="Theme" app:defaultValue="system"
             app:entries="@array/theme_names" app:entryValues="@array/theme_values"
             app:useSimpleSummaryProvider="true" app:iconSpaceReserved="false" />
+        <ListPreference app:key="view_mode" app:title="Keyboard view" app:defaultValue="full"
+            app:entries="@array/view_names" app:entryValues="@array/view_values"
+            app:useSimpleSummaryProvider="true" app:iconSpaceReserved="false" />
         <SwitchPreferenceCompat app:key="key_borders" app:title="Key outlines" app:defaultValue="false" app:iconSpaceReserved="false" />
         <SwitchPreferenceCompat app:key="number_row" app:title="Number row" app:defaultValue="false" app:iconSpaceReserved="false" />
         <SwitchPreferenceCompat app:key="hint_chars" app:title="Corner hints"
