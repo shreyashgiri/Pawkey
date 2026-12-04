@@ -110,7 +110,7 @@ final class PawKeysTests: XCTestCase {
         let hunches = keyboard(.pawkeys, dark: false) { _, bar in
             bar.show(hunches: [Suggestion(word: "kitten", isCorrection: true), Suggestion(word: "kittem"), Suggestion(word: "kittens")], autoIndex: 0)
         }
-        save(hunches, "ios_hunches", size: CGSize(width: 393, height: 270))
+        save(hunches, "ios_suggestions", size: CGSize(width: 393, height: 270))
 
         let coat = Coat.calico
         save(DenPanel(coat: coat, onTool: { _ in }, onPinsChanged: {}), "ios_den", size: CGSize(width: 393, height: 230))

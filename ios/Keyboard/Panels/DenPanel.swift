@@ -92,7 +92,7 @@ final class DenPanel: UIView {
         stack.arrangedSubviews.forEach { $0.removeFromSuperview() }
         stack.addArrangedSubview(customizing
             ? PanelKit.header("Tap to pin to your bar", coat: coat, action: "Done") { [weak self] in self?.customizing = false; self?.render() }
-            : PanelKit.header("Den", coat: coat, action: "Customize") { [weak self] in self?.customizing = true; self?.render() })
+            : PanelKit.header("Menu", coat: coat, action: "Customize") { [weak self] in self?.customizing = true; self?.render() })
         let pinned = prefs.toolbar
         let tiles: [UIView] = Tool.allCases.filter { $0.pinnable }.map { t in
             let on: Bool = {

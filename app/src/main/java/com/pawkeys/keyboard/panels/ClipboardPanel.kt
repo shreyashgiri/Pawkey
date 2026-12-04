@@ -29,7 +29,7 @@ class ClipboardPanel(
         setBackgroundColor(theme.background)
         val pad = UiKit.dp(context, 10f)
 
-        addView(UiKit.header(context, theme, "Stash", "Clear all") { history.clearUnpinned(); refresh() },
+        addView(UiKit.header(context, theme, "Clipboard", "Clear all") { history.clearUnpinned(); refresh() },
             LayoutParams(LayoutParams.MATCH_PARENT, UiKit.dp(context, 42f)))
 
         addView(ScrollView(context).apply {
@@ -56,7 +56,7 @@ class ClipboardPanel(
         val clips = history.clips.sortedByDescending { it.pinned }
         if (clips.isEmpty()) {
             list.addView(TextView(context).apply {
-                text = "Your Stash is empty.\nAnything you copy will be kept here."
+                text = "Your clipboard is empty.\nAnything you copy will be kept here."
                 gravity = Gravity.CENTER
                 setTextColor(theme.hintText)
                 setPadding(0, UiKit.dp(context, 40f), 0, 0)

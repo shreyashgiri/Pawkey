@@ -55,7 +55,7 @@ class PawMenuPanel(
         body.removeAllViews()
         body.addView(
             if (customizing) UiKit.header(context, theme, "Tap to pin to your bar", "Done") { customizing = false; render() }
-            else UiKit.header(context, theme, "Den", "Customize") { customizing = true; render() },
+            else UiKit.header(context, theme, "Menu", "Customize") { customizing = true; render() },
             LayoutParams(LayoutParams.MATCH_PARENT, UiKit.dp(context, 38f)),
         )
         val pinned = prefs.toolbarButtons
@@ -138,7 +138,7 @@ class ThemePanel(context: Context, theme: KeyboardTheme, current: String, breed:
         setBackgroundColor(theme.background)
         val pad = UiKit.dp(context, 6f)
         setPadding(pad, 0, pad, pad)
-        addView(UiKit.header(context, theme, "Coats"), LayoutParams(LayoutParams.MATCH_PARENT, UiKit.dp(context, 38f)))
+        addView(UiKit.header(context, theme, "Themes"), LayoutParams(LayoutParams.MATCH_PARENT, UiKit.dp(context, 38f)))
         val options = listOf("system" to "Auto") + KeyboardTheme.ALL.map { it.id to it.name }
         val tiles = options.map { (id, name) ->
             val t = KeyboardTheme.resolve(context, id, breed)
@@ -215,7 +215,7 @@ class SizeBar(context: Context, theme: KeyboardTheme, start: Int, private val on
         onChange(value)
     }
 
-    private fun update() { label.text = "Stretch  $value%" }
+    private fun update() { label.text = "Keyboard size  $value%" }
 }
 
 /** Single paw side rail: move the keys to the other side, or go back to full width. */

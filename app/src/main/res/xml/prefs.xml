@@ -11,7 +11,7 @@
         <ListPreference app:key="breed" app:title="Breed" app:defaultValue="pawkeys"
             app:entries="@array/breed_names" app:entryValues="@array/breed_values"
             app:useSimpleSummaryProvider="true" app:iconSpaceReserved="false" />
-        <ListPreference app:key="theme" app:title="Coat" app:defaultValue="system"
+        <ListPreference app:key="theme" app:title="Theme" app:defaultValue="system"
             app:entries="@array/theme_names" app:entryValues="@array/theme_values"
             app:useSimpleSummaryProvider="true" app:iconSpaceReserved="false" />
         <SwitchPreferenceCompat app:key="key_borders" app:title="Key outlines" app:defaultValue="false" app:iconSpaceReserved="false" />
@@ -19,35 +19,35 @@
         <SwitchPreferenceCompat app:key="hint_chars" app:title="Corner hints"
             app:summary="Show the long-press symbol in the corner of each letter"
             app:defaultValue="false" app:iconSpaceReserved="false" />
-        <SeekBarPreference app:key="keyboard_height" app:title="Stretch" app:summary="Keyboard height, in percent"
+        <SeekBarPreference app:key="keyboard_height" app:title="Keyboard size" app:summary="Keyboard height, in percent"
             app:defaultValue="100" app:min="70" android:max="140" app:showSeekBarValue="true" app:seekBarIncrement="5"
             app:iconSpaceReserved="false" />
-        <ListPreference app:key="one_handed" app:title="Single paw" app:defaultValue="off"
+        <ListPreference app:key="one_handed" app:title="One-handed" app:defaultValue="off"
             app:entries="@array/one_handed_names" app:entryValues="@array/one_handed_values"
             app:useSimpleSummaryProvider="true" app:iconSpaceReserved="false" />
     </PreferenceCategory>
 
     <PreferenceCategory app:title="Typing" app:iconSpaceReserved="false">
-        <SwitchPreferenceCompat app:key="suggestions" app:title="Hunches"
+        <SwitchPreferenceCompat app:key="suggestions" app:title="Suggestions"
             app:summary="Word suggestions above the keys" app:defaultValue="true" app:iconSpaceReserved="false" />
-        <SwitchPreferenceCompat app:key="autocorrect" app:title="Auto-fix"
+        <SwitchPreferenceCompat app:key="autocorrect" app:title="Autocorrect"
             app:summary="Fix typos when you press space. Backspace undoes it." app:defaultValue="true"
             app:dependency="suggestions" app:iconSpaceReserved="false" />
-        <SwitchPreferenceCompat app:key="next_word" app:title="Next-word hunches"
+        <SwitchPreferenceCompat app:key="next_word" app:title="Next-word suggestions"
             app:summary="Predict the next word from how you write" app:defaultValue="true"
             app:dependency="suggestions" app:iconSpaceReserved="false" />
         <SwitchPreferenceCompat app:key="learn_words" app:title="Memory"
             app:summary="Learn new words. Stays on this phone." app:defaultValue="true" app:iconSpaceReserved="false" />
-        <SwitchPreferenceCompat app:key="block_offensive" app:title="Clean hunches"
+        <SwitchPreferenceCompat app:key="block_offensive" app:title="Block offensive words"
             app:summary="Never suggest offensive words" app:defaultValue="true" app:iconSpaceReserved="false" />
         <SwitchPreferenceCompat app:key="auto_cap" app:title="Auto capitals" app:defaultValue="true" app:iconSpaceReserved="false" />
         <SwitchPreferenceCompat app:key="double_space_period" app:title="Double-space full stop" app:defaultValue="true" app:iconSpaceReserved="false" />
         <SwitchPreferenceCompat app:key="smart_punctuation" app:title="Smart spacing"
             app:summary="Punctuation after an automatic space moves the space after it"
             app:defaultValue="true" app:iconSpaceReserved="false" />
-        <Preference app:key="open_shortcuts" app:title="Tricks"
+        <Preference app:key="open_shortcuts" app:title="Text shortcuts"
             app:summary="Short codes that expand into phrases, like omw → On my way!" app:iconSpaceReserved="false" />
-        <Preference app:key="clear_learned" app:title="Clear memory" app:iconSpaceReserved="false" />
+        <Preference app:key="clear_learned" app:title="Clear learned words" app:iconSpaceReserved="false" />
     </PreferenceCategory>
 
     <PreferenceCategory app:title="Gestures" app:iconSpaceReserved="false">
@@ -56,9 +56,9 @@
             app:useSimpleSummaryProvider="true" app:iconSpaceReserved="false" />
         <Preference app:key="gesture_help" app:selectable="false" app:iconSpaceReserved="false"
             app:summary="Flicks: a quick, short swipe. Right = space (twice = full stop) · left = delete word · down / up = next / previous hunch or punctuation.\nProwl: draw a word across the letters.\nFlicks + Prowl tells them apart by speed and length." />
-        <SwitchPreferenceCompat app:key="space_cursor" app:title="Scoot"
+        <SwitchPreferenceCompat app:key="space_cursor" app:title="Cursor control"
             app:summary="Slide along the spacebar to move the cursor" app:defaultValue="true" app:iconSpaceReserved="false" />
-        <SwitchPreferenceCompat app:key="delete_swipe" app:title="Scratch"
+        <SwitchPreferenceCompat app:key="delete_swipe" app:title="Swipe to delete"
             app:summary="Slide left from backspace to select words, release to erase" app:defaultValue="true" app:iconSpaceReserved="false" />
         <SwitchPreferenceCompat app:key="paw_trail" app:title="Running cat"
             app:summary="A cat chases your finger while you Prowl" app:defaultValue="true" app:iconSpaceReserved="false" />
@@ -88,7 +88,7 @@
             app:summary="GIFs are searched on GIPHY. Your key stays on this phone." />
     </PreferenceCategory>
 
-    <PreferenceCategory app:title="Stash" app:iconSpaceReserved="false">
+    <PreferenceCategory app:title="Clipboard" app:iconSpaceReserved="false">
         <SwitchPreferenceCompat app:key="clipboard_history" app:title="Keep copied text"
             app:summary="Your last 30 copies. Passwords are never kept." app:defaultValue="true" app:iconSpaceReserved="false" />
     </PreferenceCategory>

@@ -710,7 +710,7 @@ final class KeyboardViewController: UIInputViewController, KeyboardViewDelegate,
     func hunchLongPressed(_ s: Suggestion) {
         guard !s.isShortcut else { return }
         memory.block(s.word)
-        toast("“\(s.word)” removed from Hunches")
+        toast("“\(s.word)” removed from suggestions")
         updateHunches()
     }
 

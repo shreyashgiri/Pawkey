@@ -67,7 +67,7 @@ extension KeyboardViewController {
                 let c = Coat.resolve(id, breed: breed, dark: isDark)
                 return (id, id == "system" ? "Auto" : c.name, c, breed.radius, breed.enter == .pill, breed.enter != .function)
             }
-            showPanel(SwatchPanel(title: "Coats", coat: coat, items: items, selected: prefs.coat, columns: 4) { [weak self] id in
+            showPanel(SwatchPanel(title: "Themes", coat: coat, items: items, selected: prefs.coat, columns: 4) { [weak self] id in
                 self?.prefs.coat = id
                 self?.applyLook()
                 self?.openPanel(.coats)
@@ -224,39 +224,39 @@ extension KeyboardViewController {
     func settingsRows() -> [SettingsPanel.Row] {
         let reopen: () -> Void = { [weak self] in self?.applyLook(); self?.openPanel(.settings) }
         return [
-            .note(hasFullAccess ? "Full Access is on: sounds, Stash, stickers, GIFs and paste all work."
-                  : "Turn on Allow Full Access (Settings → General → Keyboard → Keyboards → PawKeys) for sounds, Stash, stickers, GIFs and paste."),
+            .note(hasFullAccess ? "Full Access is on: sounds, Clipboard, stickers, GIFs and paste all work."
+                  : "Turn on Allow Full Access (Settings → General → Keyboard → Keyboards → PawKeys) for sounds, Clipboard, stickers, GIFs and paste."),
             .section("Look"),
             .choice("Breed", prefs.breed.label, { [weak self] in self?.openPanel(.breeds) }),
-            .choice("Coat", prefs.coat == "system" ? "Auto" : Coat.resolve(prefs.coat, breed: breed, dark: isDark).name, { [weak self] in self?.openPanel(.coats) }),
+            .choice("Theme", prefs.coat == "system" ? "Auto" : Coat.resolve(prefs.coat, breed: breed, dark: isDark).name, { [weak self] in self?.openPanel(.coats) }),
             .toggle("Key outlines", prefs.keyOutlines, { [weak self] v in self?.prefs.keyOutlines = v; reopen() }),
             .toggle("Number row", prefs.numberRow, { [weak self] v in self?.prefs.numberRow = v; reopen() }),
             .toggle("Corner hints", prefs.hints, { [weak self] v in self?.prefs.hints = v; reopen() }),
-            .choice("Stretch", "\(prefs.height)%", { [weak self] in self?.showStretch() }),
-            .choice("Single paw", ["left": "Left paw", "right": "Right paw"][prefs.singlePaw] ?? "Off", { [weak self] in
+            .choice("Keyboard size", "\(prefs.height)%", { [weak self] in self?.showStretch() }),
+            .choice("One-handed", ["left": "Left hand", "right": "Right hand"][prefs.singlePaw] ?? "Off", { [weak self] in
                 guard let self = self else { return }
                 self.prefs.singlePaw = ["off": "right", "right": "left"][self.prefs.singlePaw] ?? "off"
                 reopen()
             }),
             .section("Typing"),
-            .toggle("Hunches", prefs.hunches, { [weak self] v in self?.prefs.hunches = v }),
-            .toggle("Auto-fix", prefs.autoFix, { [weak self] v in self?.prefs.autoFix = v }),
-            .toggle("Next-word hunches", prefs.nextWord, { [weak self] v in self?.prefs.nextWord = v }),
-            .toggle("Memory (learn new words)", prefs.memory, { [weak self] v in self?.prefs.memory = v }),
-            .toggle("Clean hunches", prefs.cleanHunches, { [weak self] v in self?.prefs.cleanHunches = v }),
+            .toggle("Suggestions", prefs.hunches, { [weak self] v in self?.prefs.hunches = v }),
+            .toggle("Autocorrect", prefs.autoFix, { [weak self] v in self?.prefs.autoFix = v }),
+            .toggle("Next-word suggestions", prefs.nextWord, { [weak self] v in self?.prefs.nextWord = v }),
+            .toggle("Learn new words", prefs.memory, { [weak self] v in self?.prefs.memory = v }),
+            .toggle("Block offensive words", prefs.cleanHunches, { [weak self] v in self?.prefs.cleanHunches = v }),
             .toggle("Auto capitals", prefs.autoCaps, { [weak self] v in self?.prefs.autoCaps = v }),
             .toggle("Double-space full stop", prefs.doubleSpace, { [weak self] v in self?.prefs.doubleSpace = v }),
             .toggle("Smart spacing", prefs.smartSpacing, { [weak self] v in self?.prefs.smartSpacing = v }),
-            .choice("Tricks", "\(prefs.tricks.count)", { [weak self] in self?.openPanel(.tricks) }),
-            .choice("Clear memory", "Clear", { [weak self] in self?.memory.clear(); self?.toast("Memory cleared") }),
+            .choice("Text shortcuts", "\(prefs.tricks.count)", { [weak self] in self?.openPanel(.tricks) }),
+            .choice("Clear learned words", "Clear", { [weak self] in self?.memory.clear(); self?.toast("Learned words cleared") }),
             .section("Gestures"),
             .choice("Swipe on letters", ["both": "Flicks + Prowl", "prowl": "Prowl", "off": "Off"][prefs.gestures] ?? "Flicks", { [weak self] in
                 guard let self = self else { return }
                 self.prefs.gestures = ["both": "flicks", "flicks": "prowl", "prowl": "off"][self.prefs.gestures] ?? "both"
                 reopen()
             }),
-            .toggle("Scoot (spacebar cursor)", prefs.scoot, { [weak self] v in self?.prefs.scoot = v; self?.applyLook() }),
-            .toggle("Scratch (swipe-left erase)", prefs.scratch, { [weak self] v in self?.prefs.scratch = v; self?.applyLook() }),
+            .toggle("Cursor control", prefs.scoot, { [weak self] v in self?.prefs.scoot = v; self?.applyLook() }),
+            .toggle("Swipe to delete", prefs.scratch, { [weak self] v in self?.prefs.scratch = v; self?.applyLook() }),
             .toggle("Running cat", prefs.runningCat, { [weak self] v in self?.prefs.runningCat = v; self?.applyLook() }),
             .section("Feel"),
             .choice("Key sound", Feedback.label(prefs.sound), { [weak self] in

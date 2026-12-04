@@ -938,7 +938,7 @@ class PawKeysIME : InputMethodService(),
     override fun onSuggestionLongPressed(suggestion: Suggestion) {
         if (suggestion.isShortcut) return
         userDict.block(suggestion.word)
-        Toast.makeText(this, "“${suggestion.word}” removed from Hunches", Toast.LENGTH_SHORT).show()
+        Toast.makeText(this, "“${suggestion.word}” removed from suggestions", Toast.LENGTH_SHORT).show()
         updateSuggestions()
     }
 

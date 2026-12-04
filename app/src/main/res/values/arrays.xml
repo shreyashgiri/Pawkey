@@ -20,8 +20,8 @@
     </string-array>
     <string-array name="one_handed_names">
         <item>Off</item>
-        <item>Left paw</item>
-        <item>Right paw</item>
+        <item>Left hand</item>
+        <item>Right hand</item>
     </string-array>
     <string-array name="one_handed_values">
         <item>off</item>

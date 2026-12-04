@@ -61,13 +61,13 @@ class SettingsActivity : AppCompatActivity() {
             click("open_shortcuts") { startActivity(Intent(requireContext(), ShortcutsActivity::class.java)) }
             click("clear_learned") {
                 AlertDialog.Builder(requireContext())
-                    .setTitle("Clear memory?")
+                    .setTitle("Clear learned words?")
                     .setMessage("PawKeys will forget the words and phrases it learned from your typing.")
                     .setPositiveButton("Clear") { _, _ ->
                         UserDictionary(requireContext().filesDir).clear()
                         // Tell a running keyboard to drop its in-memory copy too.
                         preferenceManager.sharedPreferences?.edit()?.putLong(KEY_LEARNED_RESET, System.currentTimeMillis())?.apply()
-                        Toast.makeText(requireContext(), "Memory cleared", Toast.LENGTH_SHORT).show()
+                        Toast.makeText(requireContext(), "Learned words cleared", Toast.LENGTH_SHORT).show()
                     }
                     .setNegativeButton(android.R.string.cancel, null)
                     .show()

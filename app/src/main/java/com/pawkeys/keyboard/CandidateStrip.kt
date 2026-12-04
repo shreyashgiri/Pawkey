@@ -35,24 +35,24 @@ class CandidateStrip(context: Context, private val listener: Listener) : View(co
      * bar (Den and Hide are always there). [label] is the PawKeys name.
      */
     enum class ToolbarAction(val icon: Int, val label: String) {
-        MENU(R.drawable.ic_pets, "Den"),
+        MENU(R.drawable.ic_pets, "Menu"),
         EMOJI(R.drawable.ic_mood, "Emoji"),
         STICKERS(R.drawable.ic_sticky_note_2, "Stickers"),
         GIFS(R.drawable.ic_gif_box, "GIFs"),
         TRANSLATE(R.drawable.ic_translate, "Translate"),
         VOICE(R.drawable.ic_mic, "Voice"),
-        CLIPBOARD(R.drawable.ic_content_paste, "Stash"),
-        TEXT_EDIT(R.drawable.ic_edit_note, "Groom"),
-        ONE_HANDED(R.drawable.ic_front_hand, "Single paw"),
+        CLIPBOARD(R.drawable.ic_content_paste, "Clipboard"),
+        TEXT_EDIT(R.drawable.ic_edit_note, "Text editing"),
+        ONE_HANDED(R.drawable.ic_front_hand, "One-handed"),
         FLOAT(R.drawable.ic_open_with, "Perch"),
-        SIZE(R.drawable.ic_height, "Stretch"),
-        THEMES(R.drawable.ic_palette, "Coats"),
+        SIZE(R.drawable.ic_height, "Keyboard size"),
+        THEMES(R.drawable.ic_palette, "Themes"),
         BREEDS(R.drawable.ic_keyboard, "Breeds"),
         NUMBER_ROW(R.drawable.ic_dialpad, "Number row"),
         GESTURES(R.drawable.ic_gesture, "Gestures"),
         SOUND(R.drawable.ic_volume_up, "Sound"),
         VIBRATION(R.drawable.ic_vibration, "Haptics"),
-        SHORTCUTS(R.drawable.ic_short_text, "Tricks"),
+        SHORTCUTS(R.drawable.ic_short_text, "Text shortcuts"),
         SETTINGS(R.drawable.ic_settings, "Settings"),
         HIDE(R.drawable.ic_keyboard_arrow_down, "Hide");
 

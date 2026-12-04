@@ -54,7 +54,7 @@ final class StashPanel: UIView {
         let abc = PanelKit.button("ABC", coat: coat) { onBack() }
         abc.heightAnchor.constraint(equalToConstant: 42).isActive = true
         let v = UIStackView(arrangedSubviews: [
-            PanelKit.header("Stash", coat: coat, action: "Clear all") { [weak self] in self?.store.clearUnpinned(); self?.refresh() },
+            PanelKit.header("Clipboard", coat: coat, action: "Clear all") { [weak self] in self?.store.clearUnpinned(); self?.refresh() },
             scroll, abc,
         ])
         v.axis = .vertical
@@ -70,8 +70,8 @@ final class StashPanel: UIView {
         list.arrangedSubviews.forEach { $0.removeFromSuperview() }
         let clips = store.clips.sorted { $0.pinned && !$1.pinned }
         if clips.isEmpty {
-            let l = PanelKit.label(fullAccess ? "Your Stash is empty.\nAnything you copy will be kept here." :
-                                    "Turn on Allow Full Access for PawKeys\n(Settings → General → Keyboard) to use the Stash.",
+            let l = PanelKit.label(fullAccess ? "Your clipboard is empty.\nAnything you copy will be kept here." :
+                                    "Turn on Allow Full Access for PawKeys\n(Settings → General → Keyboard) to use the clipboard.",
                                    coat: coat, size: 14, weight: .regular, color: coat.hintText)
             l.numberOfLines = 0
             l.textAlignment = .center
@@ -229,7 +229,7 @@ final class StretchBar: UIView {
     required init?(coder: NSCoder) { fatalError() }
 
     private func set(_ v: Int) { value = min(140, max(70, v)); update(); onChange(value) }
-    private func update() { label.text = "Stretch  \(value)%" }
+    private func update() { label.text = "Keyboard size  \(value)%" }
 }
 
 /// Settings, inside the keyboard (iPhone keyboards and their apps can't share settings
@@ -331,7 +331,7 @@ final class TricksPanel: UIView {
         list.widthAnchor.constraint(equalTo: scroll.frameLayoutGuide.widthAnchor).isActive = true
         let done = PanelKit.button("Done", coat: coat) { onBack() }
         done.heightAnchor.constraint(equalToConstant: 40).isActive = true
-        let v = UIStackView(arrangedSubviews: [PanelKit.header("Tricks", coat: coat, action: "Add") { onAdd() }, scroll, done])
+        let v = UIStackView(arrangedSubviews: [PanelKit.header("Text shortcuts", coat: coat, action: "Add") { onAdd() }, scroll, done])
         v.axis = .vertical
         v.spacing = 4
         PanelKit.pin(v, in: self, insets: UIEdgeInsets(top: 0, left: 10, bottom: 4, right: 10))

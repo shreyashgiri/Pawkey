@@ -6,10 +6,10 @@ enum Tool: String, CaseIterable {
 
     var label: String {
         switch self {
-        case .den: return "Den"; case .emoji: return "Emoji"; case .stickers: return "Stickers"; case .gifs: return "GIFs"
-        case .translate: return "Translate"; case .stash: return "Stash"; case .groom: return "Groom"; case .singlePaw: return "Single paw"
-        case .stretch: return "Stretch"; case .coats: return "Coats"; case .breeds: return "Breeds"; case .numberRow: return "Number row"
-        case .gestures: return "Gestures"; case .sound: return "Sound"; case .haptics: return "Haptics"; case .tricks: return "Tricks"
+        case .den: return "Menu"; case .emoji: return "Emoji"; case .stickers: return "Stickers"; case .gifs: return "GIFs"
+        case .translate: return "Translate"; case .stash: return "Clipboard"; case .groom: return "Text editing"; case .singlePaw: return "One-handed"
+        case .stretch: return "Keyboard size"; case .coats: return "Themes"; case .breeds: return "Breeds"; case .numberRow: return "Number row"
+        case .gestures: return "Gestures"; case .sound: return "Sound"; case .haptics: return "Haptics"; case .tricks: return "Text shortcuts"
         case .settings: return "Settings"; case .hide: return "Hide"
         }
     }
