@@ -98,6 +98,10 @@ class KeyboardView(context: Context, private val listener: Listener) : View(cont
     private val regular = Typeface.create("sans-serif", Typeface.NORMAL)
     private val medium = Typeface.create("sans-serif-medium", Typeface.NORMAL)
 
+    /** Where the last tapped key was touched (for spatial autocorrect). */
+    var lastTap: Pair<Float, Float>? = null
+        private set
+
     /** Width of one key unit in px (a letter key's width). */
     var unitWidth = 0f
         private set
@@ -560,6 +564,7 @@ class KeyboardView(context: Context, private val listener: Listener) : View(cont
                         else (if (dy > 0) Flick.DOWN else Flick.UP)
                     )
                 } else if (key != null) {
+                    lastTap = downX to downY
                     listener.onKey(key)
                 }
             }
@@ -594,6 +599,7 @@ class KeyboardView(context: Context, private val listener: Listener) : View(cont
 
     private fun finishTap() {
         val key = downKey ?: return
+        lastTap = downX to downY
         handler.removeCallbacks(longPress)
         handler.removeCallbacks(repeat)
         listener.onKey(key)

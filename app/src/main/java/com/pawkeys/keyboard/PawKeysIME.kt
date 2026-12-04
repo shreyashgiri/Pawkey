@@ -30,6 +30,7 @@ import com.pawkeys.keyboard.engine.Dictionary
 import com.pawkeys.keyboard.engine.GlideDecoder
 import com.pawkeys.keyboard.engine.Offensive
 import com.pawkeys.keyboard.engine.Suggestion
+import com.pawkeys.keyboard.engine.Touches
 import com.pawkeys.keyboard.engine.UserDictionary
 import com.pawkeys.keyboard.gifs.Gif
 import com.pawkeys.keyboard.gifs.GifPanel
@@ -107,6 +108,9 @@ class PawKeysIME : InputMethodService(),
 
     // ---- typing state ----
     private val composing = StringBuilder()
+    /** Where each letter of [composing] was tapped (null = typed another way). */
+    private val composingTaps = ArrayList<Pair<Float, Float>?>()
+    private var pendingTap: Pair<Float, Float>? = null
     /** Composing word came from a suggestion, glide, undo or cursor resume: don't autocorrect it. */
     private var composingExact = false
     private var glideAlternatives: List<String> = emptyList()
@@ -398,6 +402,7 @@ class PawKeysIME : InputMethodService(),
     override fun onKeyDown(key: Key) = feedback.onKey(key.code)
 
     override fun onKey(key: Key) {
+        pendingTap = keyboardView.lastTap
         if (listening) stopVoice()
         val wasSpace = lastKeyWasSpace
         if (key.code != Codes.SPACE && key.code != Codes.SHIFT) lastKeyWasSpace = false
@@ -415,6 +420,7 @@ class PawKeysIME : InputMethodService(),
     }
 
     override fun onPopupText(key: Key, text: String) {
+        pendingTap = null
         if (key.code == ','.code && text == "☺") openPanel(Panel.EMOJI) else handleText(text)
     }
 
@@ -432,7 +438,8 @@ class PawKeysIME : InputMethodService(),
 
         when {
             isWordChar && suggestionsOn -> {
-                if (composing.isEmpty()) lastCommit = null
+                if (composing.isEmpty()) { lastCommit = null; composingTaps.clear() }
+                composingTaps += pendingTap
                 lastCorrection = null
                 composingExact = false
                 glideAlternatives = emptyList()
@@ -474,7 +481,7 @@ class PawKeysIME : InputMethodService(),
         val typed = composing.toString()
         var final = typed
         if (allowCorrect && autocorrectOn && !composingExact) {
-            dictionary?.autocorrect(typed, userDict.learned, ::isBlocked)?.let { final = it }
+            dictionary?.autocorrect(typed, userDict.learned, ::isBlocked, touches())?.let { final = it }
         }
         val prev = previousWord()
         ic.commitText(final + separator, 1)
@@ -485,6 +492,12 @@ class PawKeysIME : InputMethodService(),
         composing.clear()
         composingExact = false
         glideAlternatives = emptyList()
+    }
+
+    /** Tap positions for the word being typed, when every letter was tapped on the letter layout. */
+    private fun touches(): Touches? {
+        if (layoutId != LayoutId.QWERTY || composingTaps.size != composing.length || composingTaps.any { it == null }) return null
+        return Touches(composingTaps.map { it!! }, keyboardView.letterCenters(), keyboardView.unitWidth)
     }
 
     private fun learn(previous: String?, word: String, boost: Int = 1) {
@@ -540,6 +553,7 @@ class PawKeysIME : InputMethodService(),
                 val len = composing.length
                 val cut = if (len >= 2 && Character.isSurrogatePair(composing[len - 2], composing[len - 1])) 2 else 1
                 composing.setLength(len - cut)
+                if (composingTaps.isNotEmpty()) composingTaps.removeAt(composingTaps.size - 1)
             }
             composingExact = false
             glideAlternatives = emptyList()
@@ -873,8 +887,8 @@ class PawKeysIME : InputMethodService(),
             shortcuts.expansionFor(typed)?.let { list += Suggestion(it, 0.0, isShortcut = true) }
             var correction: String? = null
             if (dict != null) {
-                val found = dict.suggest(typed, 3, userDict.learned, ::isBlocked)
-                correction = if (autocorrectOn && !composingExact) dict.autocorrect(typed, userDict.learned, ::isBlocked) else null
+                val found = dict.suggest(typed, 3, userDict.learned, ::isBlocked, touches())
+                correction = if (autocorrectOn && !composingExact) dict.autocorrect(typed, userDict.learned, ::isBlocked, touches()) else null
                 if (correction != null) {
                     list += Suggestion(correction, 0.0, isCorrection = true)
                     list += Suggestion(typed, 0.0)

@@ -121,4 +121,17 @@ class EngineTest {
         assertNull(OtpDetector.find("Your order #20251234 has shipped"))
         assertNull(OtpDetector.find(null))
     }
+
+    @Test fun spatialAutocorrectUsesWhereYouTapped() {
+        // "fot": the first tap landed on the f/g edge, the last right on t.
+        val taps = listOf(450f to 150f, centers.getValue('o'), centers.getValue('t'))
+        assertEquals("for", dict.autocorrect("fot"))
+        assertEquals("got", dict.autocorrect("fot", touches = Touches(taps, centers, 100f)))
+    }
+
+    @Test fun fixesMissingSpaces() {
+        assertEquals("the cat", dict.autocorrect("thecat"))
+        assertEquals("the cat", dict.autocorrect("thebcat"))
+        assertNull(dict.autocorrect("together"))
+    }
 }

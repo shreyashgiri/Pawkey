@@ -15,6 +15,16 @@ data class Suggestion(
 )
 
 /**
+ * Where each letter of the typed word was actually tapped, and where the letter keys
+ * are, so corrections can use real touch positions (spatial autocorrect).
+ */
+class Touches(
+    val points: List<Pair<Float, Float>>,
+    val centers: Map<Char, Pair<Float, Float>>,
+    val keyWidth: Float,
+)
+
+/**
  * Word list with frequency-based completion and proximity-aware typo correction.
  * Pure Kotlin so it can be unit tested on the JVM.
  */
@@ -70,6 +80,7 @@ class Dictionary(stream: InputStream) {
         limit: Int = 3,
         extra: Map<String, Int> = emptyMap(),
         blocked: (String) -> Boolean = { false },
+        touches: Touches? = null,
     ): List<Suggestion> {
         if (typed.isEmpty()) return emptyList()
         val key = normalize(typed)
@@ -95,6 +106,8 @@ class Dictionary(stream: InputStream) {
             offer(words[i], ln(freqs[i].toDouble()) - 1.0 - extraLen * 0.35, false)
         }
 
+        val spatial = touches != null && touches.points.size == key.length && key.length >= 2 && touches.keyWidth > 0f
+
         // Corrections: proximity-weighted edit distance on similar-length words.
         if (key.length >= 2) {
             val maxDist = if (key.length <= 3) 1.0 else if (key.length <= 6) 1.6 else 2.2
@@ -103,8 +116,51 @@ class Dictionary(stream: InputStream) {
                 if (abs(k.length - key.length) > 2) continue
                 if (k[0] != key[0] && !KeyProximity.adjacent(k[0], key[0])) continue
                 if (k == key) continue
+                // With tap positions, same-length words are scored spatially below instead.
+                if (spatial && k.length == key.length) continue
                 val d = KeyProximity.editDistance(key, k, maxDist)
                 if (d <= maxDist) offer(words[i], ln(freqs[i].toDouble()) - d * 4.0, true)
+            }
+        }
+
+        // Spatial: score same-length words by how far each tap was from that word's keys.
+        // A tap on the edge between two keys is nearly as good as either.
+        if (spatial && touches != null) {
+            val kw2 = touches.keyWidth * touches.keyWidth
+            for (i in words.indices) {
+                val k = keys[i]
+                if (k.length != key.length || k == key) continue
+                var cost = 0.0
+                var ok = true
+                for (j in k.indices) {
+                    val c = touches.centers[k[j]]
+                    if (c == null) { ok = false; break }
+                    val (tx, ty) = touches.points[j]
+                    val d2 = ((tx - c.first) * (tx - c.first) + (ty - c.second) * (ty - c.second)) / kw2
+                    if (d2 > 2.6f) { ok = false; break }
+                    cost += d2
+                }
+                if (ok) offer(words[i], ln(freqs[i].toDouble()) - cost * SPATIAL_WEIGHT, true)
+            }
+        }
+
+        // Missing spaces: "thecat" -> "the cat", and a bottom-row letter hit instead
+        // of the spacebar: "thebcat" -> "the cat".
+        if (key.length >= 4 && !byLower.containsKey(typed.lowercase()) && key.all { it in 'a'..'z' }) {
+            fun part(w: String) = byLower[w]?.takeIf { (w.length >= 2 || w == "a" || w == "i") && freqs[it] >= 1500 }
+            var split = false
+            for (cut in 1 until key.length) {
+                val l = part(key.substring(0, cut)) ?: continue
+                val r = part(key.substring(cut)) ?: continue
+                offer(words[l] + " " + words[r], minOf(ln(freqs[l].toDouble()), ln(freqs[r].toDouble())) - 1.5, true)
+                split = true
+            }
+            // Only when no clean split exists, so "thecat" isn't read as "the at".
+            if (!split) for (cut in 1 until key.length - 1) {
+                if (key[cut] !in "cvbnm") continue
+                val l = part(key.substring(0, cut)) ?: continue
+                val r = part(key.substring(cut + 1)) ?: continue
+                offer(words[l] + " " + words[r], minOf(ln(freqs[l].toDouble()), ln(freqs[r].toDouble())) - 2.0, true)
             }
         }
 
@@ -127,14 +183,19 @@ class Dictionary(stream: InputStream) {
      * The word autocorrect should replace [typed] with, or null when [typed] should be
      * left alone (it's a known word, too short, or no candidate is convincing).
      */
-    fun autocorrect(typed: String, extra: Map<String, Int> = emptyMap(), blocked: (String) -> Boolean = { false }): String? {
+    fun autocorrect(
+        typed: String,
+        extra: Map<String, Int> = emptyMap(),
+        blocked: (String) -> Boolean = { false },
+        touches: Touches? = null,
+    ): String? {
         if (typed.length < 2 && typed != "i") return null
         if (typed == "i") return "I"
         if (contains(typed) || extra.keys.any { it.equals(typed, true) }) return null
         if (typed.any { it.isDigit() }) return null
         // A word typed in ALL CAPS is probably an acronym the dictionary doesn't know.
         if (typed.length > 1 && typed.all { it.isUpperCase() }) return null
-        val top = suggest(typed, 2, extra, blocked).firstOrNull() ?: return null
+        val top = suggest(typed, 2, extra, blocked, touches).firstOrNull() ?: return null
         if (!top.isCorrection) return null
         if (top.word.equals(typed, true)) return null
         return top.word
@@ -157,6 +218,9 @@ class Dictionary(stream: InputStream) {
     }
 
     companion object {
+        /** How much one key-width² of tap error costs, in log-frequency units. */
+        private const val SPATIAL_WEIGHT = 2.0
+
         fun normalize(word: String): String {
             val sb = StringBuilder(word.length)
             for (c in word) if (c != '\'' && c != '’') sb.append(c.lowercaseChar())

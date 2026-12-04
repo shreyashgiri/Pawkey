@@ -332,4 +332,31 @@ class TypingTest {
         assertEquals("482910", text)
         assertEquals(null, com.pawkeys.keyboard.otp.OtpStore.current)
     }
+
+    @Test fun spatialAutocorrectFromRealTaps() {
+        Prefs(ime).gestureMode = "both"
+        val root = ime.onCreateInputView()
+        ime.onStartInputView(EditorInfo().apply { inputType = InputType.TYPE_CLASS_TEXT }, false)
+        root.measure(android.view.View.MeasureSpec.makeMeasureSpec(1080, android.view.View.MeasureSpec.EXACTLY),
+            android.view.View.MeasureSpec.makeMeasureSpec(0, android.view.View.MeasureSpec.UNSPECIFIED))
+        root.layout(0, 0, root.measuredWidth, root.measuredHeight)
+        val kv = generateSequence(listOf(root)) { level ->
+            level.flatMap { v -> (v as? android.view.ViewGroup)?.let { g -> (0 until g.childCount).map { g.getChildAt(it) } } ?: emptyList() }
+                .ifEmpty { null }
+        }.flatten().filterIsInstance<KeyboardView>().first()
+        val c = kv.letterCenters()
+        fun tap(p: Pair<Float, Float>) {
+            for (action in listOf(android.view.MotionEvent.ACTION_DOWN, android.view.MotionEvent.ACTION_UP)) {
+                val e = android.view.MotionEvent.obtain(0, android.os.SystemClock.uptimeMillis(), action, p.first, p.second, 0)
+                kv.dispatchTouchEvent(e); e.recycle()
+            }
+        }
+        // "f" registered, but the tap was on the f/g edge, nudged towards g.
+        val f = c.getValue('f'); val g = c.getValue('g')
+        tap((f.first + g.first) / 2 - 2f to f.second)
+        tap(c.getValue('o'))
+        tap(c.getValue('t'))
+        ime.onKey(keys.getValue(Codes.SPACE))
+        assertEquals("got ", text.lowercase())
+    }
 }
