@@ -19,6 +19,7 @@ import com.google.android.material.textfield.TextInputEditText
 import com.google.android.material.textfield.TextInputLayout
 import com.pawkeys.keyboard.R
 import com.pawkeys.keyboard.engine.UserDictionary
+import com.pawkeys.keyboard.otp.OtpStore
 
 class SettingsActivity : AppCompatActivity() {
 
@@ -58,6 +59,7 @@ class SettingsActivity : AppCompatActivity() {
             click("setup_select") {
                 requireContext().getSystemService(InputMethodManager::class.java)?.showInputMethodPicker()
             }
+            click("otp_access") { startActivity(Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS)) }
             click("open_shortcuts") { startActivity(Intent(requireContext(), ShortcutsActivity::class.java)) }
             click("clear_learned") {
                 AlertDialog.Builder(requireContext())
@@ -86,6 +88,9 @@ class SettingsActivity : AppCompatActivity() {
             findPreference<Preference>("setup_select")?.summary =
                 if (selected) "✓ PawKeys is your keyboard" else "Tap to pick PawKeys as the current keyboard"
             findPreference<Preference>("setup")?.isVisible = !(enabled && selected)
+            findPreference<Preference>("otp_access")?.summary =
+                if (OtpStore.isAccessGranted(ctx)) "✓ On. Codes from new notifications show on the keyboard."
+                else "Off. Tap, then turn on the PawKeys one-time codes listener."
         }
 
         private fun click(key: String, action: () -> Unit) {

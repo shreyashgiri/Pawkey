@@ -35,6 +35,7 @@ import com.pawkeys.keyboard.gifs.Gif
 import com.pawkeys.keyboard.gifs.GifPanel
 import com.pawkeys.keyboard.gifs.GifSource
 import com.pawkeys.keyboard.gifs.GiphySource
+import com.pawkeys.keyboard.otp.OtpStore
 import com.pawkeys.keyboard.panels.BreedPanel
 import com.pawkeys.keyboard.translate.LanguagePanel
 import com.pawkeys.keyboard.translate.Languages
@@ -132,6 +133,7 @@ class PawKeysIME : InputMethodService(),
         shortcuts = ShortcutStore(this)
         userDict = UserDictionary(filesDir)
         prefs.sp.registerOnSharedPreferenceChangeListener(this)
+        OtpStore.onChanged = { android.os.Handler(mainLooper).post { refreshOtp() } }
         thread(name = "pawkeys-dictionary") {
             val d = assets.open("words_en.txt").use { Dictionary(it) }
             dictionary = d
@@ -141,6 +143,7 @@ class PawKeysIME : InputMethodService(),
 
     override fun onDestroy() {
         prefs.sp.unregisterOnSharedPreferenceChangeListener(this)
+        OtpStore.onChanged = null
         clipboard.release()
         feedback.release()
         translator.close()
@@ -277,6 +280,13 @@ class PawKeysIME : InputMethodService(),
         updateShift()
         updateSuggestions()
         styleNavigationBar()
+        refreshOtp()
+    }
+
+    /** Shows a fresh one-time code (from a notification) as a chip in the toolbar. */
+    private fun refreshOtp() {
+        if (root == null) return
+        strip.otp = if (prefs.otpChip && !isPassword) OtpStore.current?.code else null
     }
 
     override fun onFinishInputView(finishingInput: Boolean) {
@@ -988,6 +998,14 @@ class PawKeysIME : InputMethodService(),
             CandidateStrip.ToolbarAction.SHORTCUTS -> openActivity(ShortcutsActivity::class.java)
             CandidateStrip.ToolbarAction.SETTINGS -> openActivity(SettingsActivity::class.java)
             CandidateStrip.ToolbarAction.HIDE -> requestHideSelf(0)
+            CandidateStrip.ToolbarAction.OTP_PASTE -> {
+                OtpStore.current?.let { otp ->
+                    if (composing.isNotEmpty()) commitComposing("", allowCorrect = false)
+                    currentInputConnection?.commitText(otp.code, 1)
+                }
+                OtpStore.clear()
+            }
+            CandidateStrip.ToolbarAction.OTP_DISMISS -> OtpStore.clear()
         }
     }
 

@@ -93,6 +93,8 @@ class Prefs(context: Context) {
     val deleteSwipe get() = sp.getBoolean(DELETE_SWIPE, true)
     val pawTrail get() = sp.getBoolean(PAW_TRAIL, true)
     val clipboardHistory get() = sp.getBoolean(CLIPBOARD_HISTORY, true)
+    /** Offer one-time codes from notifications in the toolbar. */
+    val otpChip get() = sp.getBoolean(OTP_CHIP, true)
 
     companion object {
         const val THEME = "theme"
@@ -129,6 +131,7 @@ class Prefs(context: Context) {
         const val DELETE_SWIPE = "delete_swipe"
         const val PAW_TRAIL = "paw_trail"
         const val CLIPBOARD_HISTORY = "clipboard_history"
+        const val OTP_CHIP = "otp_chip"
 
         const val MIN_HEIGHT = 70
         const val MAX_HEIGHT = 140

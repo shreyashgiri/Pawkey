@@ -322,4 +322,14 @@ class TypingTest {
         touch(android.view.MotionEvent.ACTION_UP, g.first + kv.unitWidth * 1.2f to g.second)
         assertEquals("hello ", text.lowercase())
     }
+
+    @Test fun oneTimeCodeChipPastesOnce() {
+        ime.onCreateInputView()
+        ime.onStartInputView(EditorInfo().apply { inputType = InputType.TYPE_CLASS_NUMBER }, false)
+        com.pawkeys.keyboard.otp.OtpStore.offer("482910", "Messages")
+        ShadowLooper.idleMainLooper()
+        ime.onToolbarAction(CandidateStrip.ToolbarAction.OTP_PASTE)
+        assertEquals("482910", text)
+        assertEquals(null, com.pawkeys.keyboard.otp.OtpStore.current)
+    }
 }

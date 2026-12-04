@@ -54,10 +54,13 @@ class CandidateStrip(context: Context, private val listener: Listener) : View(co
         VIBRATION(R.drawable.ic_vibration, "Haptics"),
         SHORTCUTS(R.drawable.ic_short_text, "Text shortcuts"),
         SETTINGS(R.drawable.ic_settings, "Settings"),
-        HIDE(R.drawable.ic_keyboard_arrow_down, "Hide");
+        HIDE(R.drawable.ic_keyboard_arrow_down, "Hide"),
+        /** The one-time-code chip and its dismiss button (not tools you can pin). */
+        OTP_PASTE(R.drawable.ic_key, "Paste code"),
+        OTP_DISMISS(R.drawable.ic_close, "Dismiss code");
 
-        /** Can be pinned to the bar (Den and Hide are fixed). */
-        val pinnable get() = this != MENU && this != HIDE
+        /** Can be pinned to the bar (Menu and Hide are fixed; OTP buttons are automatic). */
+        val pinnable get() = this != MENU && this != HIDE && this != OTP_PASTE && this != OTP_DISMISS
     }
 
     var theme = KeyboardTheme.CALICO
@@ -65,6 +68,10 @@ class CandidateStrip(context: Context, private val listener: Listener) : View(co
 
     /** The buttons between Den and Hide, in order. */
     var buttons: List<ToolbarAction> = DEFAULT_BUTTONS
+        set(v) { field = v; invalidate() }
+
+    /** A fresh one-time code to offer in place of the pinned tools. */
+    var otp: String? = null
         set(v) { field = v; invalidate() }
 
     /** Highlights the button of the panel that's currently open. */
@@ -142,6 +149,7 @@ class CandidateStrip(context: Context, private val listener: Listener) : View(co
     private fun drawToolbar(canvas: Canvas) {
         val side = dp(8f)
         val cell = dp(48f)
+        otp?.let { drawOtp(canvas, it, side, cell); return }
         // Den on the left, Hide on the right, chosen buttons spread evenly between.
         val items = ArrayList<Pair<ToolbarAction, Float>>()
         items += ToolbarAction.MENU to side + cell / 2
@@ -174,6 +182,38 @@ class CandidateStrip(context: Context, private val listener: Listener) : View(co
             d.setBounds((cx - iconSize / 2).toInt(), (cy - iconSize / 2).toInt(), (cx + iconSize / 2).toInt(), (cy + iconSize / 2).toInt())
             d.draw(canvas)
         }
+    }
+
+    /** "🔑 482 910 · Paste" chip between Menu and a dismiss button. */
+    private fun drawOtp(canvas: Canvas, code: String, side: Float, cell: Float) {
+        val cy = height / 2f
+        val iconSize = dp(21f).toInt()
+        fun icon(res: Int, cx: Float, tint: Int) {
+            val d = ContextCompat.getDrawable(context, res)!!.mutate()
+            d.setTint(tint)
+            d.setBounds((cx - iconSize / 2).toInt(), (cy - iconSize / 2).toInt(), (cx + iconSize / 2).toInt(), (cy + iconSize / 2).toInt())
+            d.draw(canvas)
+        }
+        val menu = RectF(side, 0f, side + cell, height.toFloat())
+        val dismiss = RectF(width - side - cell, 0f, width - side, height.toFloat())
+        val chip = RectF(menu.right + dp(8f), cy - dp(16f), dismiss.left - dp(8f), cy + dp(16f))
+        slots += menu; slotActions += ToolbarAction.MENU
+        slots += RectF(chip.left, 0f, chip.right, height.toFloat()); slotActions += ToolbarAction.OTP_PASTE
+        slots += dismiss; slotActions += ToolbarAction.OTP_DISMISS
+        icon(R.drawable.ic_pets, menu.centerX(), theme.accent)
+        paint.color = theme.accent
+        paint.alpha = if (pressed == 1) 70 else 36
+        canvas.drawRoundRect(chip, dp(16f), dp(16f), paint)
+        paint.alpha = 255
+        val spaced = if (code.length == 6) code.substring(0, 3) + " " + code.substring(3) else code
+        textPaint.typeface = medium
+        textPaint.color = theme.keyText
+        val label = "$spaced  ·  Paste"
+        val textW = textPaint.measureText(label)
+        val start = chip.centerX() - (textW + iconSize + dp(8f)) / 2
+        icon(R.drawable.ic_key, start + iconSize / 2f, theme.accent)
+        canvas.drawText(label, start + iconSize + dp(8f) + textW / 2, cy - (textPaint.descent() + textPaint.ascent()) / 2f, textPaint)
+        icon(R.drawable.ic_close, dismiss.centerX(), theme.hintText)
     }
 
     private fun drawSuggestions(canvas: Canvas) {

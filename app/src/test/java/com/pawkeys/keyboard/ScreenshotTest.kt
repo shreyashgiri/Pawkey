@@ -350,6 +350,14 @@ class ScreenshotTest {
         save(sheet, "61_sticker_pack")
     }
 
+    @Test fun otpChip() {
+        val (_, view) = startIme(inputType = InputType.TYPE_CLASS_NUMBER, imeAction = EditorInfo.IME_ACTION_DONE)
+        com.pawkeys.keyboard.otp.OtpStore.offer("482910", "Messages")
+        ShadowLooper.idleMainLooper()
+        render(view, "69_otp_chip")
+        com.pawkeys.keyboard.otp.OtpStore.clear()
+    }
+
     @Test fun customizeBar() {
         val (ime, view) = startIme {
             it.toolbarButtons = listOf(CandidateStrip.ToolbarAction.EMOJI, CandidateStrip.ToolbarAction.CLIPBOARD,

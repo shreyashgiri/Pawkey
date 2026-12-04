@@ -104,4 +104,21 @@ class EngineTest {
         assertTrue("😸" in search.search("grinning cat", all))
         assertTrue(search.search("zzqx", all).isEmpty())
     }
+
+    @Test fun findsOneTimeCodes() {
+        assertEquals("482910", OtpDetector.find("Your OTP is 482910. Do not share it with anyone."))
+        assertEquals("123456", OtpDetector.find("G-123456 is your Google verification code."))
+        assertEquals("123456", OtpDetector.find("123456 is your Instagram login code."))
+        assertEquals("7391", OtpDetector.find("Use 7391 as your one time password for txn of Rs 2,500 at Amazon."))
+        assertEquals("4471", OtpDetector.find("Call 9876543210 for help. Your code is 4471"))
+        assertEquals("88231", OtpDetector.find("Rs. 1500 debited from A/c XX1234. OTP 88231 to confirm."))
+        assertEquals("552013", OtpDetector.find("WhatsApp code: 552013"))
+    }
+
+    @Test fun ignoresMessagesWithoutCodes() {
+        assertNull(OtpDetector.find("Rs 5000 debited from A/c XX1234 on 12-03-2026."))
+        assertNull(OtpDetector.find("Meet at 1930 near gate 4"))
+        assertNull(OtpDetector.find("Your order #20251234 has shipped"))
+        assertNull(OtpDetector.find(null))
+    }
 }

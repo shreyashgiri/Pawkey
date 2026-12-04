@@ -80,6 +80,16 @@
             app:iconSpaceReserved="false" />
     </PreferenceCategory>
 
+    <PreferenceCategory app:title="One-time codes" app:iconSpaceReserved="false">
+        <SwitchPreferenceCompat app:key="otp_chip" app:title="Show codes on the keyboard"
+            app:summary="When a code arrives (SMS, WhatsApp, email), tap it on the toolbar to paste it"
+            app:defaultValue="true" app:iconSpaceReserved="false" />
+        <Preference app:key="otp_access" app:title="Notification access" app:dependency="otp_chip"
+            app:iconSpaceReserved="false" />
+        <Preference app:key="otp_help" app:selectable="false" app:iconSpaceReserved="false"
+            app:summary="Only the code is kept, in memory, for 5 minutes, and it's cleared once pasted. Message text is never stored or sent anywhere." />
+    </PreferenceCategory>
+
     <PreferenceCategory app:title="GIFs" app:iconSpaceReserved="false">
         <EditTextPreference app:key="giphy_key" app:title="GIPHY key"
             app:dialogMessage="Create a free key at developers.giphy.com (Create an App, then API), then paste it here."
