@@ -45,6 +45,9 @@ final class KeyboardViewController: UIInputViewController, KeyboardViewDelegate,
     private final class Commit { let options: [String]; var index: Int; let separator: String
         init(_ o: [String], _ i: Int, _ s: String) { options = o; index = i; separator = s } }
     private var lastCorrection: Correction?
+    /// Where each letter of the current word was tapped (nil = typed another way).
+    private var wordTaps: [CGPoint?] = []
+    private var pendingTap: CGPoint?
     private var lastCommit: Commit?
     private var lastAutoSpace = false
     private var lastKeyWasSpace = false
@@ -269,6 +272,12 @@ final class KeyboardViewController: UIInputViewController, KeyboardViewDelegate,
         return w.contains { $0.isLetter } ? w : nil
     }
 
+    /// Tap positions for the current word, when every letter was tapped on the letter layout.
+    private func touches(for word: String) -> Touches? {
+        guard layoutId == .qwerty, wordTaps.count == word.count, wordTaps.allSatisfy({ $0 != nil }) else { return nil }
+        return Touches(points: wordTaps.compactMap { $0 }, centers: keyboardView.letterCenters(), keyWidth: keyboardView.unitWidth)
+    }
+
     func isBlocked(_ w: String) -> Bool { memory.isBlocked(w) || (prefs.cleanHunches && Offensive.contains(w)) }
 
     private func learn(_ previous: String?, _ word: String, boost: Int = 1) {
@@ -282,6 +291,7 @@ final class KeyboardViewController: UIInputViewController, KeyboardViewDelegate,
     func keyDown(_ key: Key) { feedback.key(key.code) }
 
     func keyTapped(_ key: Key) {
+        pendingTap = keyboardView.lastTap
         if handleKeyInMode(key) { return }
         let wasSpace = lastKeyWasSpace
         if key.code != Code.space && key.code != Code.shift { lastKeyWasSpace = false }
@@ -300,6 +310,7 @@ final class KeyboardViewController: UIInputViewController, KeyboardViewDelegate,
     }
 
     func popupChosen(_ key: Key, text: String) {
+        pendingTap = nil
         if key.code == 44 && text == "☺" { openTool(.emoji) } else { handleText(text) }
     }
 
@@ -338,7 +349,8 @@ final class KeyboardViewController: UIInputViewController, KeyboardViewDelegate,
         let word = currentWord
 
         if isWordChar {
-            if word.isEmpty { lastCommit = nil }
+            if word.isEmpty { lastCommit = nil; wordTaps = [] }
+            wordTaps.append(pendingTap)
             insert(text)
             lastCorrection = nil
             lastAutoSpace = false
@@ -370,7 +382,7 @@ final class KeyboardViewController: UIInputViewController, KeyboardViewDelegate,
     /// Ends [word] with [separator], applying Auto-fix if it's a typo.
     private func commitWord(_ word: String, separator: String) {
         var final = word
-        if autoFixOn && glideWord == nil, let fix = dictionary?.autocorrect(word, extra: memory.learned, blocked: isBlocked) { final = fix }
+        if autoFixOn && glideWord == nil, let fix = dictionary?.autocorrect(word, extra: memory.learned, blocked: isBlocked, touches: touches(for: word)) { final = fix }
         let prev = previousWord(skipCurrent: true)
         if final != word {
             deleteBack(word.count)
@@ -435,6 +447,7 @@ final class KeyboardViewController: UIInputViewController, KeyboardViewDelegate,
             glideAlternatives = []
         } else {
             textDocumentProxy.deleteBackward()
+            if !wordTaps.isEmpty { wordTaps.removeLast() }
         }
         lastCommit = nil
         updateShift()
@@ -644,8 +657,9 @@ final class KeyboardViewController: UIInputViewController, KeyboardViewDelegate,
             if let t = prefs.tricks[typed.lowercased()] { list.append(Suggestion(word: t, isShortcut: true)) }
             var correction: String?
             if let d = dictionary {
-                let found = d.suggest(typed, limit: 3, extra: memory.learned, blocked: isBlocked)
-                correction = autoFixOn ? d.autocorrect(typed, extra: memory.learned, blocked: isBlocked) : nil
+                let t = touches(for: typed)
+                let found = d.suggest(typed, limit: 3, extra: memory.learned, blocked: isBlocked, touches: t)
+                correction = autoFixOn ? d.autocorrect(typed, extra: memory.learned, blocked: isBlocked, touches: t) : nil
                 if let c = correction {
                     list.append(Suggestion(word: c, isCorrection: true))
                     list.append(Suggestion(word: typed))

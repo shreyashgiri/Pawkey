@@ -21,6 +21,18 @@ final class PawKeysTests: XCTestCase {
         XCTAssertNil(d.autocorrect("NASA"))
     }
 
+    func testSpatialAndMissingSpaces() {
+        var centers: [UInt8: CGPoint] = [:]
+        for (i, c) in "qwertyuiop".utf8.enumerated() { centers[c] = CGPoint(x: 50 + i * 100, y: 50) }
+        for (i, c) in "asdfghjkl".utf8.enumerated() { centers[c] = CGPoint(x: 100 + i * 100, y: 150) }
+        for (i, c) in "zxcvbnm".utf8.enumerated() { centers[c] = CGPoint(x: 200 + i * 100, y: 250) }
+        let taps = [CGPoint(x: 450, y: 150), centers[UInt8(ascii: "o")]!, centers[UInt8(ascii: "t")]!]
+        XCTAssertEqual(Self.dict.autocorrect("fot"), "for")
+        XCTAssertEqual(Self.dict.autocorrect("fot", touches: Touches(points: taps, centers: centers, keyWidth: 100)), "got")
+        XCTAssertEqual(Self.dict.autocorrect("thecat"), "the cat")
+        XCTAssertEqual(Self.dict.autocorrect("thebcat"), "the cat")
+    }
+
     func testCompletions() {
         let s = Self.dict.suggest("hel").map { $0.word }
         XCTAssertTrue(s.contains("hello") || s.contains("help"), "\(s)")

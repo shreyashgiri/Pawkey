@@ -1,3 +1,4 @@
+import CoreGraphics
 import Foundation
 
 struct Suggestion: Equatable {
@@ -7,6 +8,13 @@ struct Suggestion: Equatable {
     var isCorrection = false
     /// A Tricks expansion, shown with ↪.
     var isShortcut = false
+}
+
+/// Where each letter of the typed word was tapped, and where the letter keys are.
+struct Touches {
+    let points: [CGPoint]
+    let centers: [UInt8: CGPoint]
+    let keyWidth: CGFloat
 }
 
 /// Word list with frequency-ranked completion and keyboard-proximity typo correction.
@@ -43,7 +51,7 @@ final class WordDictionary {
         for i in words.indices { body(words[i], keys[i], freqs[i]) }
     }
 
-    func suggest(_ typed: String, limit: Int = 3, extra: [String: Int] = [:], blocked: (String) -> Bool = { _ in false }) -> [Suggestion] {
+    func suggest(_ typed: String, limit: Int = 3, extra: [String: Int] = [:], blocked: (String) -> Bool = { _ in false }, touches: Touches? = nil) -> [Suggestion] {
         if typed.isEmpty { return [] }
         let key = WordDictionary.normalize(typed)
         if key.isEmpty { return [] }
@@ -70,6 +78,8 @@ final class WordDictionary {
             }
         }
 
+        let spatial = touches.map { $0.points.count == key.count && key.count >= 2 && $0.keyWidth > 0 } ?? false
+
         // Corrections.
         if key.count >= 2 {
             let maxDist = key.count <= 3 ? 1.0 : (key.count <= 6 ? 1.6 : 2.2)
@@ -78,8 +88,48 @@ final class WordDictionary {
                 if abs(k.count - key.count) > 2 { continue }
                 if k.first != key.first && !KeyProximity.adjacent(k.first ?? 0, key.first ?? 0) { continue }
                 if k == key { continue }
+                // With tap positions, same-length words are scored spatially below instead.
+                if spatial && k.count == key.count { continue }
                 let d = KeyProximity.editDistance(key, k, cutoff: maxDist)
                 if d <= maxDist { offer(words[i], log(Double(freqs[i])) - d * 4.0, true) }
+            }
+        }
+
+        // Spatial: how far each tap was from this word's keys.
+        if spatial, let t = touches {
+            let kw2 = Double(t.keyWidth * t.keyWidth)
+            for i in words.indices where keys[i].count == key.count && keys[i] != key {
+                var cost = 0.0
+                var ok = true
+                for (j, ch) in keys[i].enumerated() {
+                    guard let c = t.centers[ch] else { ok = false; break }
+                    let p = t.points[j]
+                    let d2 = Double((p.x - c.x) * (p.x - c.x) + (p.y - c.y) * (p.y - c.y)) / kw2
+                    if d2 > 2.6 { ok = false; break }
+                    cost += d2
+                }
+                if ok { offer(words[i], log(Double(freqs[i])) - cost * 2.0, true) }
+            }
+        }
+
+        // Missing spaces: "thecat" -> "the cat"; "thebcat" -> "the cat" (bottom-row letter for space).
+        if key.count >= 4 && byLower[typed.lowercased()] == nil && key.allSatisfy({ $0 >= 97 && $0 <= 122 }) {
+            func part(_ b: ArraySlice<UInt8>) -> Int? {
+                let w = String(decoding: b, as: UTF8.self)
+                guard let i = byLower[w], (w.count >= 2 || w == "a" || w == "i"), freqs[i] >= 1500 else { return nil }
+                return i
+            }
+            var split = false
+            for cut in 1..<key.count {
+                guard let l = part(key[..<cut]), let r = part(key[cut...]) else { continue }
+                offer(words[l] + " " + words[r], min(log(Double(freqs[l])), log(Double(freqs[r]))) - 1.5, true)
+                split = true
+            }
+            if !split && key.count >= 3 {
+                for cut in 1..<(key.count - 1) where "cvbnm".utf8.contains(key[cut]) {
+                    guard let l = part(key[..<cut]), let r = part(key[(cut + 1)...]) else { continue }
+                    offer(words[l] + " " + words[r], min(log(Double(freqs[l])), log(Double(freqs[r]))) - 2.0, true)
+                }
             }
         }
 
@@ -101,13 +151,13 @@ final class WordDictionary {
     }
 
     /// The word Auto-fix should replace [typed] with, or nil to leave it alone.
-    func autocorrect(_ typed: String, extra: [String: Int] = [:], blocked: (String) -> Bool = { _ in false }) -> String? {
+    func autocorrect(_ typed: String, extra: [String: Int] = [:], blocked: (String) -> Bool = { _ in false }, touches: Touches? = nil) -> String? {
         if typed == "i" { return "I" }
         if typed.count < 2 { return nil }
         if contains(typed) || extra.keys.contains(where: { $0.lowercased() == typed.lowercased() }) { return nil }
         if typed.contains(where: { $0.isNumber }) { return nil }
         if typed.count > 1 && typed.allSatisfy({ $0.isUppercase }) { return nil }
-        guard let top = suggest(typed, limit: 2, extra: extra, blocked: blocked).first, top.isCorrection else { return nil }
+        guard let top = suggest(typed, limit: 2, extra: extra, blocked: blocked, touches: touches).first, top.isCorrection else { return nil }
         if top.word.lowercased() == typed.lowercased() { return nil }
         return top.word
     }

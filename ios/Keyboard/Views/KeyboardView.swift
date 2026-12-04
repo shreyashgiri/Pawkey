@@ -41,6 +41,8 @@ final class KeyboardView: UIView {
     var topInset: CGFloat = 48 { didSet { layoutKeys() } }
 
     private(set) var unitWidth: CGFloat = 0
+    /// Where the last tapped key was touched (for spatial autocorrect).
+    private(set) var lastTap: CGPoint?
     private var rowHeight: CGFloat { breed.rowHeight * heightScale }
 
     var keysHeight: CGFloat { breed.padTop + breed.padBottom + CGFloat(layout?.rows.count ?? 4) * rowHeight }
@@ -451,6 +453,7 @@ final class KeyboardView: UIView {
             if hypot(dx, dy) > unitWidth * 0.7 {
                 delegate?.flicked(abs(dx) >= abs(dy) ? (dx > 0 ? .right : .left) : (dy > 0 ? .down : .up))
             } else if let k = k {
+                lastTap = downPoint
                 delegate?.keyTapped(k)
             }
         default:
@@ -485,6 +488,7 @@ final class KeyboardView: UIView {
 
     private func finishTap() {
         guard let k = downKey else { return }
+        lastTap = downPoint
         longPressWork?.cancel()
         repeatTimer?.invalidate()
         delegate?.keyTapped(k)
