@@ -21,6 +21,7 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 import org.robolectric.shadows.ShadowLooper
+import org.robolectric.shadows.ShadowSystemClock
 import java.io.File
 import java.util.concurrent.TimeUnit
 
@@ -354,6 +355,21 @@ class ScreenshotTest {
         render(startIme { it.viewMode = "minimal" }.second, "70_minimal")
         render(startIme { it.viewMode = "invisible" }.second, "71_invisible")
         Prefs(Robolectric.setupService(PawKeysIME::class.java)).viewMode = "full"
+    }
+
+    @Test fun sizesAndEffects() {
+        val (ime, view) = startIme { it.heightPercent = 72 }
+        ime.onToolbarAction(CandidateStrip.ToolbarAction.SIZE)
+        render(view, "72_size_tiny")
+        val (_, v2) = startIme { it.heightPercent = 100; it.tapEffect = "ripple" }
+        val kv = keyboard(v2)
+        val g = kv.layout!!.rows[1][4].bounds
+        val t = SystemClock.uptimeMillis()
+        touch(kv, MotionEvent.ACTION_DOWN, g.centerX() - 10f, g.centerY(), t)
+        touch(kv, MotionEvent.ACTION_UP, g.centerX() - 10f, g.centerY(), t)
+        ShadowSystemClock.advanceBy(java.time.Duration.ofMillis(120))
+        render(v2, "73_ripple")
+        Prefs(Robolectric.setupService(PawKeysIME::class.java)).tapEffect = "none"
     }
 
     @Test fun otpChip() {

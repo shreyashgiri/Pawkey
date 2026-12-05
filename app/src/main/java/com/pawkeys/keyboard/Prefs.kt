@@ -79,6 +79,10 @@ class Prefs(context: Context) {
         set(v) = sp.edit().putBoolean(VIBRATE, v).apply()
     val vibrateMs get() = sp.getInt(VIBRATE_MS, 12)
     val keyPreview get() = sp.getBoolean(KEY_PREVIEW, true)
+    /** Typing effect: "none", "pop", "ripple" or "glow". */
+    var tapEffect: String
+        get() = sp.getString(TAP_EFFECT, "none")!!
+        set(v) = sp.edit().putString(TAP_EFFECT, v).apply()
     val longPressMs get() = sp.getInt(LONG_PRESS_MS, 300).toLong()
 
     val suggestions get() = sp.getBoolean(SUGGESTIONS, true)
@@ -123,6 +127,7 @@ class Prefs(context: Context) {
         const val VIBRATE = "vibrate"
         const val VIBRATE_MS = "vibrate_ms"
         const val KEY_PREVIEW = "key_preview"
+        const val TAP_EFFECT = "tap_effect"
         const val LONG_PRESS_MS = "long_press_ms"
         const val SUGGESTIONS = "suggestions"
         const val AUTOCORRECT = "autocorrect"
@@ -139,10 +144,13 @@ class Prefs(context: Context) {
         const val CLIPBOARD_HISTORY = "clipboard_history"
         const val OTP_CHIP = "otp_chip"
 
+        /** Size presets: Original, Small and Tiny. */
+        val SIZE_PRESETS = listOf("Original" to 100, "Small" to 85, "Tiny" to 72)
+        fun sizeName(percent: Int) = SIZE_PRESETS.firstOrNull { it.second == percent }?.first ?: "Custom ($percent%)"
         const val MIN_HEIGHT = 70
         const val MAX_HEIGHT = 140
 
         /** Settings that change how the keyboard looks and require rebuilding the view. */
-        val VISUAL_KEYS = setOf(THEME, BREED, FLOATING, VIEW_MODE, KEY_BORDERS, NUMBER_ROW, HINT_CHARS, HEIGHT, ONE_HANDED)
+        val VISUAL_KEYS = setOf(THEME, BREED, FLOATING, VIEW_MODE, KEY_BORDERS, NUMBER_ROW, HINT_CHARS, HEIGHT, ONE_HANDED, TAP_EFFECT)
     }
 }

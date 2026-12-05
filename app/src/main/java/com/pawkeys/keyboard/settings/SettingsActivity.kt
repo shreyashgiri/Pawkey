@@ -13,6 +13,9 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.preference.Preference
+import com.pawkeys.keyboard.Prefs
+import androidx.preference.SeekBarPreference
+import androidx.preference.ListPreference
 import androidx.preference.PreferenceFragmentCompat
 import com.google.android.material.appbar.MaterialToolbar
 import com.google.android.material.textfield.TextInputEditText
@@ -60,6 +63,16 @@ class SettingsActivity : AppCompatActivity() {
                 requireContext().getSystemService(InputMethodManager::class.java)?.showInputMethodPicker()
             }
             click("otp_access") { startActivity(Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS)) }
+            // Size presets (Original, Small, Tiny) set the fine-tune slider.
+            findPreference<ListPreference>("size_preset")?.setOnPreferenceChangeListener { _, v ->
+                findPreference<SeekBarPreference>(Prefs.HEIGHT)?.value = (v as String).toInt()
+                updateSizeSummary()
+                true
+            }
+            findPreference<SeekBarPreference>(Prefs.HEIGHT)?.setOnPreferenceChangeListener { _, v ->
+                updateSizeSummary(v as Int)
+                true
+            }
             click("open_shortcuts") { startActivity(Intent(requireContext(), ShortcutsActivity::class.java)) }
             click("clear_learned") {
                 AlertDialog.Builder(requireContext())
@@ -76,8 +89,14 @@ class SettingsActivity : AppCompatActivity() {
             }
         }
 
+        private fun updateSizeSummary(value: Int? = null) {
+            val v = value ?: findPreference<SeekBarPreference>(Prefs.HEIGHT)?.value ?: 100
+            findPreference<ListPreference>("size_preset")?.summary = Prefs.sizeName(v)
+        }
+
         override fun onResume() {
             super.onResume()
+            updateSizeSummary()
             val ctx = requireContext()
             val imm = ctx.getSystemService(InputMethodManager::class.java)
             val enabled = imm?.enabledInputMethodList?.any { it.packageName == ctx.packageName } == true

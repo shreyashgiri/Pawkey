@@ -3,6 +3,7 @@ package com.pawkeys.keyboard
 import android.annotation.SuppressLint
 import android.content.Context
 import android.graphics.Canvas
+import android.graphics.Path
 import android.graphics.Paint
 import android.graphics.RectF
 import android.graphics.Typeface
@@ -86,6 +87,12 @@ class KeyboardView(context: Context, private val listener: Listener) : View(cont
     /** Minimal mode: the bottom row is a slim strip (123 · space · enter). */
     var slimLastRow = false
         set(v) { field = v; requestLayout(); invalidate() }
+    /** Typing effect on each key tap: "none", "pop", "ripple" or "glow". */
+    var tapEffect = "none"
+    private class TapFx(val rect: RectF, val x: Float, val y: Float, val start: Long)
+    private val effects = ArrayList<TapFx>()
+    private val fxPaint = Paint(Paint.ANTI_ALIAS_FLAG)
+    private val fxPath = Path()
     /** Invisible mode: keys still work but aren't drawn. */
     var invisible = false
         set(v) { field = v; invalidate() }
@@ -232,6 +239,7 @@ class KeyboardView(context: Context, private val listener: Listener) : View(cont
             canvas.drawText("Invisible keyboard · two-finger swipe up to show keys", width / 2f, padTop + sp(14f), labelPaint)
         } else {
             for (row in rows) for (key in row) drawKey(canvas, key)
+            drawEffects(canvas)
         }
         drawTrail(canvas)
         if (!invisible) previewKey?.let { drawPreview(canvas, it) }
@@ -375,6 +383,59 @@ class KeyboardView(context: Context, private val listener: Listener) : View(cont
             canvas.drawText(text, cell.centerX(), cell.centerY() - (labelPaint.descent() + labelPaint.ascent()) / 2f, labelPaint)
         }
     }
+
+    private fun addEffect(key: Key, x: Float, y: Float) {
+        if (tapEffect == "none" || invisible) return
+        val r = RectF(key.bounds.left + gapH, key.bounds.top + gapV, key.bounds.right - gapH, key.bounds.bottom - gapV)
+        effects.add(TapFx(r, x, y, SystemClock.uptimeMillis()))
+        if (effects.size > 12) effects.removeAt(0)
+    }
+
+    /** Pop: the key's outline swells and fades. Ripple: a ring spreads from the finger. Glow: the key lights up in the accent colour. */
+    private fun drawEffects(canvas: Canvas) {
+        if (effects.isEmpty()) return
+        val now = SystemClock.uptimeMillis()
+        val duration = when (tapEffect) { "ripple" -> 320L; "glow" -> 260L; else -> 200L }
+        effects.removeAll { now - it.start >= duration }
+        for (fx in effects) {
+            val t = (now - fx.start) / duration.toFloat()
+            val fade = 1f - t
+            when (tapEffect) {
+                "pop" -> {
+                    val grow = 1f + 0.18f * t
+                    val w = fx.rect.width() * grow / 2f
+                    val h = fx.rect.height() * grow / 2f
+                    tmpRect.set(fx.rect.centerX() - w, fx.rect.centerY() - h, fx.rect.centerX() + w, fx.rect.centerY() + h)
+                    fxPaint.style = Paint.Style.FILL
+                    fxPaint.color = withAlpha(theme.accent, 0.28f * fade)
+                    canvas.drawRoundRect(tmpRect, radius * grow, radius * grow, fxPaint)
+                }
+                "ripple" -> {
+                    canvas.save()
+                    fxPath.reset()
+                    fxPath.addRoundRect(fx.rect, radius, radius, Path.Direction.CW)
+                    canvas.clipPath(fxPath)
+                    fxPaint.style = Paint.Style.FILL
+                    fxPaint.color = withAlpha(theme.accent, 0.32f * fade)
+                    val reach = Math.hypot(fx.rect.width().toDouble(), fx.rect.height().toDouble()).toFloat()
+                    canvas.drawCircle(fx.x, fx.y, reach * (0.25f + 0.85f * t), fxPaint)
+                    canvas.restore()
+                }
+                "glow" -> {
+                    fxPaint.style = Paint.Style.STROKE
+                    fxPaint.strokeWidth = dp(2f)
+                    fxPaint.color = withAlpha(theme.accent, 0.9f * fade)
+                    canvas.drawRoundRect(fx.rect, radius, radius, fxPaint)
+                    fxPaint.style = Paint.Style.FILL
+                    fxPaint.color = withAlpha(theme.accent, 0.18f * fade)
+                    canvas.drawRoundRect(fx.rect, radius, radius, fxPaint)
+                }
+            }
+        }
+        postInvalidateOnAnimation()
+    }
+
+    private fun withAlpha(color: Int, a: Float): Int = (((color ushr 24) * a.coerceIn(0f, 1f)).toInt() shl 24) or (color and 0xFFFFFF)
 
     private fun drawTrail(canvas: Canvas) {
         prowl.showCat = pawTrail
@@ -682,6 +743,7 @@ class KeyboardView(context: Context, private val listener: Listener) : View(cont
     private fun finishTap() {
         val key = downKey ?: return
         lastTap = downX to downY
+        addEffect(key, downX, downY)
         handler.removeCallbacks(longPress)
         handler.removeCallbacks(repeat)
         listener.onKey(key)

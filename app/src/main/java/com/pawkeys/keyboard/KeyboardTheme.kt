@@ -66,8 +66,50 @@ data class KeyboardTheme(
             accent = 0xFFFFE600.toInt(), onAccent = 0xFF000000.toInt(), border = 0xFFFFE600.toInt(),
             stripText = 0xFFFFE600.toInt(), popup = 0xFF1A1A1A.toInt(),
         )
+        val SAGE = KeyboardTheme(
+            id = "sage", name = "Sage", isDark = false,
+            background = 0xFFEEF2EE.toInt(), key = 0xFFFFFFFF.toInt(), functionKey = 0xFFDCE5DC.toInt(),
+            keyPressed = 0xFFC8D6C8.toInt(), keyText = 0xFF1B241C.toInt(), hintText = 0xFF8D9A8E.toInt(),
+            accent = 0xFF3F8F5B.toInt(), onAccent = 0xFFFFFFFF.toInt(), border = 0x141B241C.toInt(),
+            stripText = 0xFF4B574C.toInt(), popup = 0xFFFFFFFF.toInt(),
+        )
+        val ROSE = KeyboardTheme(
+            id = "rose", name = "Rose", isDark = false,
+            background = 0xFFF8EEF0.toInt(), key = 0xFFFFFFFF.toInt(), functionKey = 0xFFEFDDE1.toInt(),
+            keyPressed = 0xFFE2C7CD.toInt(), keyText = 0xFF2A1C20.toInt(), hintText = 0xFFA48D93.toInt(),
+            accent = 0xFFD64F72.toInt(), onAccent = 0xFFFFFFFF.toInt(), border = 0x142A1C20.toInt(),
+            stripText = 0xFF5E4A50.toInt(), popup = 0xFFFFFFFF.toInt(),
+        )
+        val LAVENDER = KeyboardTheme(
+            id = "lavender", name = "Lavender", isDark = false,
+            background = 0xFFF1EFF8.toInt(), key = 0xFFFFFFFF.toInt(), functionKey = 0xFFE1DCF0.toInt(),
+            keyPressed = 0xFFCEC6E6.toInt(), keyText = 0xFF1F1B2E.toInt(), hintText = 0xFF9690AA.toInt(),
+            accent = 0xFF7A5AE0.toInt(), onAccent = 0xFFFFFFFF.toInt(), border = 0x141F1B2E.toInt(),
+            stripText = 0xFF504A66.toInt(), popup = 0xFFFFFFFF.toInt(),
+        )
+        val MIDNIGHT = KeyboardTheme(
+            id = "midnight", name = "Midnight", isDark = true,
+            background = 0xFF0E1424.toInt(), key = 0xFF1C2438.toInt(), functionKey = 0xFF151C2E.toInt(),
+            keyPressed = 0xFF2B3550.toInt(), keyText = 0xFFE6EAF4.toInt(), hintText = 0xFF7A8399.toInt(),
+            accent = 0xFF6EA8FF.toInt(), onAccent = 0xFF07142B.toInt(), border = 0x1FFFFFFF.toInt(),
+            stripText = 0xFFAEB6C8.toInt(), popup = 0xFF232C42.toInt(),
+        )
+        val OCEAN = KeyboardTheme(
+            id = "ocean", name = "Ocean", isDark = true,
+            background = 0xFF0B1A1C.toInt(), key = 0xFF15292C.toInt(), functionKey = 0xFF102225.toInt(),
+            keyPressed = 0xFF22393D.toInt(), keyText = 0xFFE2F1F1.toInt(), hintText = 0xFF6F8E90.toInt(),
+            accent = 0xFF3CC8B4.toInt(), onAccent = 0xFF04201C.toInt(), border = 0x1FFFFFFF.toInt(),
+            stripText = 0xFFA6C2C3.toInt(), popup = 0xFF1B3236.toInt(),
+        )
+        val GRAPHITE = KeyboardTheme(
+            id = "graphite", name = "Graphite", isDark = true,
+            background = 0xFF1C1C1E.toInt(), key = 0xFF2C2C2E.toInt(), functionKey = 0xFF232325.toInt(),
+            keyPressed = 0xFF3A3A3D.toInt(), keyText = 0xFFF2F2F4.toInt(), hintText = 0xFF8A8A90.toInt(),
+            accent = 0xFFFFFFFF.toInt(), onAccent = 0xFF000000.toInt(), border = 0x1FFFFFFF.toInt(),
+            stripText = 0xFFC0C0C6.toInt(), popup = 0xFF333336.toInt(),
+        )
 
-        val ALL = listOf(CALICO, TUXEDO, SIAMESE, RAGDOLL, PANTHER, HIGH_CONTRAST)
+        val ALL = listOf(CALICO, TUXEDO, SIAMESE, RAGDOLL, PANTHER, SAGE, ROSE, LAVENDER, MIDNIGHT, OCEAN, GRAPHITE, HIGH_CONTRAST)
 
         /** "system" (Auto) follows the phone's dark mode using the breed's native colours. */
         fun resolve(context: Context, id: String, breed: Breed = Breed.PAWKEYS): KeyboardTheme {

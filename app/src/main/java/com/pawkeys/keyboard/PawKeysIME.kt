@@ -236,6 +236,7 @@ class PawKeysIME : InputMethodService(),
             spaceCursor = prefs.spaceCursor
             deleteSwipe = prefs.deleteSwipe
             keyPreview = prefs.keyPreview
+            tapEffect = prefs.tapEffect
             longPressMs = prefs.longPressMs
             pawTrail = prefs.pawTrail
             invisible = prefs.viewMode == "invisible"

@@ -187,6 +187,9 @@ class ThemePanel(context: Context, theme: KeyboardTheme, current: String, breed:
 class SizeBar(context: Context, theme: KeyboardTheme, start: Int, private val onChange: (Int) -> Unit, private val onDone: () -> Unit) : LinearLayout(context) {
     private var value = start
     private val label = TextView(context)
+    private val presets = ArrayList<Pair<TextView, Int>>()
+    private val accent = theme.accent
+    private val plain = theme.keyText
 
     init {
         orientation = HORIZONTAL
@@ -195,16 +198,21 @@ class SizeBar(context: Context, theme: KeyboardTheme, start: Int, private val on
         val pad = UiKit.dp(context, 3f)
         setPadding(pad, pad, pad, pad)
         val small = { w: Float -> LayoutParams(UiKit.dp(context, w), LayoutParams.MATCH_PARENT).apply { setMargins(pad, 0, pad, 0) } }
-        addView(UiKit.iconButton(context, theme, R.drawable.ic_remove, "Smaller") { set(value - 5) }, small(44f))
+        addView(UiKit.iconButton(context, theme, R.drawable.ic_remove, "Smaller") { set(value - 5) }, small(40f))
         label.apply {
             setTextColor(theme.keyText)
             typeface = Typeface.DEFAULT_BOLD
             gravity = Gravity.CENTER
-            setTextSize(TypedValue.COMPLEX_UNIT_SP, 14f)
+            setTextSize(TypedValue.COMPLEX_UNIT_SP, 13f)
         }
         addView(label, LayoutParams(0, LayoutParams.MATCH_PARENT, 1f))
-        addView(UiKit.iconButton(context, theme, R.drawable.ic_add, "Bigger") { set(value + 5) }, small(44f))
-        addView(UiKit.textButton(context, theme, "Reset") { set(100) }, small(64f))
+        addView(UiKit.iconButton(context, theme, R.drawable.ic_add, "Bigger") { set(value + 5) }, small(40f))
+        // Presets, like Fleksy: Original, Small, Tiny.
+        for ((name, percent) in Prefs.SIZE_PRESETS) {
+            val b = UiKit.textButton(context, theme, name, sizeSp = 12f) { set(percent) }
+            presets.add(b to percent)
+            addView(b, LayoutParams(0, LayoutParams.MATCH_PARENT, 1.2f).apply { setMargins(pad, 0, pad, 0) })
+        }
         addView(UiKit.iconButton(context, theme, R.drawable.ic_check, "Done", background = theme.accent, tint = theme.onAccent) { onDone() }, small(44f))
         update()
     }
@@ -215,7 +223,10 @@ class SizeBar(context: Context, theme: KeyboardTheme, start: Int, private val on
         onChange(value)
     }
 
-    private fun update() { label.text = "Keyboard size  $value%" }
+    private fun update() {
+        label.text = "$value%"
+        for ((b, p) in presets) b.setTextColor(if (p == value) accent else plain)
+    }
 }
 
 /** Single paw side rail: move the keys to the other side, or go back to full width. */

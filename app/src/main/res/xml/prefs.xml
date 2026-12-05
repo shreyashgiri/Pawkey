@@ -22,7 +22,10 @@
         <SwitchPreferenceCompat app:key="hint_chars" app:title="Corner hints"
             app:summary="Show the long-press symbol in the corner of each letter"
             app:defaultValue="false" app:iconSpaceReserved="false" />
-        <SeekBarPreference app:key="keyboard_height" app:title="Keyboard size" app:summary="Keyboard height, in percent"
+        <ListPreference app:key="size_preset" app:title="Keyboard size" app:persistent="false"
+            app:entries="@array/size_names" app:entryValues="@array/size_values"
+            app:iconSpaceReserved="false" />
+        <SeekBarPreference app:key="keyboard_height" app:title="Fine-tune size" app:summary="Keyboard height, in percent"
             app:defaultValue="100" app:min="70" android:max="140" app:showSeekBarValue="true" app:seekBarIncrement="5"
             app:iconSpaceReserved="false" />
         <ListPreference app:key="one_handed" app:title="One-handed" app:defaultValue="off"
@@ -78,6 +81,9 @@
         <SeekBarPreference app:key="vibrate_ms" app:title="Haptic strength" app:defaultValue="12"
             app:min="4" android:max="40" app:dependency="vibrate" app:iconSpaceReserved="false" />
         <SwitchPreferenceCompat app:key="key_preview" app:title="Key pop-up" app:defaultValue="true" app:iconSpaceReserved="false" />
+        <ListPreference app:key="tap_effect" app:title="Typing effect" app:defaultValue="none"
+            app:entries="@array/tap_effect_names" app:entryValues="@array/tap_effect_values"
+            app:useSimpleSummaryProvider="true" app:iconSpaceReserved="false" />
         <SeekBarPreference app:key="long_press_ms" app:title="Long-press delay (ms)" app:defaultValue="300"
             app:min="150" android:max="800" app:showSeekBarValue="true" app:seekBarIncrement="50"
             app:iconSpaceReserved="false" />

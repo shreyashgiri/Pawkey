@@ -7,6 +7,12 @@
         <item>Siamese (cream)</item>
         <item>Ragdoll (blue)</item>
         <item>Panther (pure black)</item>
+        <item>Sage (green)</item>
+        <item>Rose (pink)</item>
+        <item>Lavender (purple)</item>
+        <item>Midnight (navy)</item>
+        <item>Ocean (teal)</item>
+        <item>Graphite (grey)</item>
         <item>High contrast</item>
     </string-array>
     <string-array name="theme_values">
@@ -16,6 +22,12 @@
         <item>siamese</item>
         <item>ragdoll</item>
         <item>panther</item>
+        <item>sage</item>
+        <item>rose</item>
+        <item>lavender</item>
+        <item>midnight</item>
+        <item>ocean</item>
+        <item>graphite</item>
         <item>contrast</item>
     </string-array>
     <string-array name="one_handed_names">
@@ -75,5 +87,27 @@
         <item>full</item>
         <item>minimal</item>
         <item>invisible</item>
+    </string-array>
+    <string-array name="size_names">
+        <item>Original</item>
+        <item>Small</item>
+        <item>Tiny</item>
+    </string-array>
+    <string-array name="size_values">
+        <item>100</item>
+        <item>85</item>
+        <item>72</item>
+    </string-array>
+    <string-array name="tap_effect_names">
+        <item>None</item>
+        <item>Pop</item>
+        <item>Ripple</item>
+        <item>Glow</item>
+    </string-array>
+    <string-array name="tap_effect_values">
+        <item>none</item>
+        <item>pop</item>
+        <item>ripple</item>
+        <item>glow</item>
     </string-array>
 </resources>
