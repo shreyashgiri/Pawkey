@@ -16,6 +16,8 @@ final class Prefs {
     var keyOutlines: Bool { get { bool("keyOutlines", false) } set { d.set(newValue, forKey: "keyOutlines") } }
     /// Stretch: keyboard height in percent.
     var height: Int { get { int("height", 100) } set { d.set(min(140, max(70, newValue)), forKey: "height") } }
+    /// "full", "minimal" (no toolbar, slim bottom row) or "invisible" (keys not drawn).
+    var viewMode: String { get { str("viewMode", "full") } set { d.set(newValue, forKey: "viewMode") } }
     /// Single paw: "off", "left" or "right".
     var singlePaw: String { get { str("singlePaw", "off") } set { d.set(newValue, forKey: "singlePaw") } }
 

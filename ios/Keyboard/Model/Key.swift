@@ -56,7 +56,15 @@ enum Layouts {
         Key(Int(c.unicodeScalars.first!.value), String(c), hint: hint, popup: accents[c] ?? "")
     }
 
-    static func build(_ id: LayoutId, numberRow: Bool, variant: FieldVariant, breed: Breed, globe: Bool) -> KeyboardLayout {
+    /// Minimal mode: the bottom row shrinks to 123 · space · return.
+    private static var minimal = false
+
+    static func build(_ id: LayoutId, numberRow: Bool, variant: FieldVariant, breed: Breed, globe: Bool, minimal: Bool = false) -> KeyboardLayout {
+        self.minimal = minimal
+        return buildLayout(id, numberRow: numberRow, variant: variant, breed: breed, globe: globe)
+    }
+
+    private static func buildLayout(_ id: LayoutId, numberRow: Bool, variant: FieldVariant, breed: Breed, globe: Bool) -> KeyboardLayout {
         switch id {
         case .qwerty: return qwerty(numberRow, variant, breed, globe)
         case .symbols: return symbols(variant, breed, globe)
@@ -95,6 +103,11 @@ enum Layouts {
         let enter = { (w: CGFloat) in Key(Code.enter, "", width: w, type: .action, symbol: "return") }
         let globeKey = Key(Code.globe, "", type: .function, symbol: "globe")
         var row: [Key]
+        if minimal {
+            row = [sw(1.5), space(7), enter(1.5)]
+            if globe { row = [sw(1.5), globeKey, space(6), enter(1.5)] }
+            return row
+        }
         switch b.bottomRow {
         case .ios:
             let emoji = Key(Code.emoji, "", width: 1.25, type: .function, symbol: "face.smiling")

@@ -13,6 +13,8 @@ protocol KeyboardViewDelegate: AnyObject {
     func deleteSwipe(words: Int)
     func deleteSwipeEnded(words: Int)
     func glided(_ points: [CGPoint])
+    /// Two fingers swiped down (true) or up (false): Minimal and Invisible modes.
+    func twoFingerSwipe(down: Bool)
 }
 
 /// Draws the keys and turns touches into taps, long-press popups, Flicks, Prowl
@@ -37,6 +39,11 @@ final class KeyboardView: UIView {
     var scratch = true
     var keyPopup = true
     var runningCat = true
+    /// Minimal mode: the bottom row is a slim strip (123 · space · return).
+    var slimLastRow = false { didSet { layoutKeys() } }
+    /// Invisible mode: keys still work but aren't drawn.
+    var invisible = false { didSet { setNeedsDisplay() } }
+    static let slimRow: CGFloat = 0.62
     /// Height of the transparent area above the keys (the Whisker bar).
     var topInset: CGFloat = 48 { didSet { layoutKeys() } }
 
@@ -45,11 +52,17 @@ final class KeyboardView: UIView {
     private(set) var lastTap: CGPoint?
     private var rowHeight: CGFloat { breed.rowHeight * heightScale }
 
-    var keysHeight: CGFloat { breed.padTop + breed.padBottom + CGFloat(layout?.rows.count ?? 4) * rowHeight }
+    var keysHeight: CGFloat {
+        breed.padTop + breed.padBottom + CGFloat(layout?.rows.count ?? 4) * rowHeight - (slimLastRow ? rowHeight * (1 - Self.slimRow) : 0)
+    }
 
     // Gesture state.
     /// .swipe = "Flicks + Prowl" mode, before we know which one the finger is doing.
-    private enum Mode { case none, tap, popup, spaceCursor, deleteSwipe, deleteRepeat, glide, flick, swipe, consumed }
+    private enum Mode { case none, tap, popup, spaceCursor, deleteSwipe, deleteRepeat, glide, flick, swipe, twoPending, twoSwipe, consumed }
+    // Two fingers: fast typing (one lifts) or a two-finger swipe (both move)?
+    private var secondTouch: UITouch?
+    private var secondPoint = CGPoint.zero
+    private var twoDown = true
     private var downTime: CFTimeInterval = 0
     static let flickMaxTime: CFTimeInterval = 0.26
     static let flickMaxKeys: CGFloat = 2.4
@@ -101,8 +114,9 @@ final class KeyboardView: UIView {
             let units = row.reduce(0) { $0 + $1.width }
             var x = breed.padSide + (maxUnits - units) * unitWidth / 2
             let top = topInset + breed.padTop + CGFloat(r) * rowHeight
+            let h = slimLastRow && r == rows.count - 1 ? rowHeight * Self.slimRow : rowHeight
             for key in row {
-                key.frame = CGRect(x: x, y: top, width: key.width * unitWidth, height: rowHeight)
+                key.frame = CGRect(x: x, y: top, width: key.width * unitWidth, height: h)
                 x += key.width * unitWidth
             }
         }
@@ -120,7 +134,7 @@ final class KeyboardView: UIView {
 
     private func key(at p: CGPoint) -> Key? {
         guard let rows = layout?.rows, !rows.isEmpty else { return nil }
-        let r = max(0, min(rows.count - 1, Int((p.y - topInset - breed.padTop) / rowHeight)))
+        let r = rows.firstIndex { !$0.isEmpty && p.y < $0[0].frame.maxY } ?? rows.count - 1
         let row = rows[r]
         return row.first { p.x >= $0.frame.minX && p.x < $0.frame.maxX }
             ?? row.min { min(abs(p.x - $0.frame.minX), abs(p.x - $0.frame.maxX)) < min(abs(p.x - $1.frame.minX), abs(p.x - $1.frame.maxX)) }
@@ -132,10 +146,17 @@ final class KeyboardView: UIView {
         guard let ctx = UIGraphicsGetCurrentContext() else { return }
         coat.background.setFill()
         ctx.fill(CGRect(x: 0, y: topInset, width: bounds.width, height: bounds.height - topInset))
-        layout?.rows.forEach { $0.forEach { drawKey(ctx, $0) } }
+        if invisible {
+            let hint = "Invisible keyboard · two-finger swipe up to show keys" as NSString
+            let attrs: [NSAttributedString.Key: Any] = [.font: UIFont.systemFont(ofSize: 12), .foregroundColor: coat.hintText]
+            let sz = hint.size(withAttributes: attrs)
+            hint.draw(at: CGPoint(x: (bounds.width - sz.width) / 2, y: topInset + 8), withAttributes: attrs)
+        } else {
+            layout?.rows.forEach { $0.forEach { drawKey(ctx, $0) } }
+        }
         prowl.showCat = runningCat
         if prowl.draw(in: ctx, color: coat.accent, eye: coat.background) { startDisplayLink() } else { stopDisplayLink() }
-        if let k = previewKey { drawPreview(ctx, k) }
+        if !invisible, let k = previewKey { drawPreview(ctx, k) }
         if popupKey != nil { drawPopup(ctx) }
     }
 
@@ -274,6 +295,16 @@ final class KeyboardView: UIView {
 
     override func touchesBegan(_ touches: Set<UITouch>, with event: UIEvent?) {
         for t in touches {
+            if activeTouch != nil && mode == .tap && secondTouch == nil && downKey?.type != .space && downKey?.code != Code.delete {
+                // Wait and see: fast typing (one lifts) or a two-finger swipe (both move).
+                longPressWork?.cancel()
+                repeatTimer?.invalidate()
+                secondTouch = t
+                secondPoint = t.location(in: self)
+                mode = .twoPending
+                continue
+            }
+            if mode == .twoPending || mode == .twoSwipe { continue }
             if activeTouch != nil {
                 // Fast typing: a second finger lands before the first lifted.
                 if mode == .tap { finishTap() }
@@ -284,11 +315,45 @@ final class KeyboardView: UIView {
     }
 
     override func touchesMoved(_ touches: Set<UITouch>, with event: UIEvent?) {
+        if mode == .twoPending, let a = activeTouch, let b = secondTouch {
+            let dy1 = a.location(in: self).y - downPoint.y
+            let dy2 = b.location(in: self).y - secondPoint.y
+            if abs(dy1) > rowHeight * 0.5 && abs(dy2) > rowHeight * 0.5 && (dy1 > 0) == (dy2 > 0) {
+                mode = .twoSwipe
+                twoDown = dy1 > 0
+                pressedKey = nil
+                previewKey = nil
+                setNeedsDisplay()
+            }
+            return
+        }
+        if mode == .twoSwipe { return }
         guard let t = activeTouch, touches.contains(t) else { return }
         move(t.location(in: self))
     }
 
     override func touchesEnded(_ touches: Set<UITouch>, with event: UIEvent?) {
+        if mode == .twoSwipe {
+            delegate?.twoFingerSwipe(down: twoDown)
+            mode = .consumed
+            secondTouch = nil
+            if touches.count >= 2 { resetGesture() }
+            return
+        }
+        if mode == .twoPending, let first = activeTouch, let second = secondTouch {
+            // Fast typing with two thumbs: type the first key, then the second.
+            let secondKey = key(at: secondPoint)
+            finishTap()
+            secondTouch = nil
+            if touches.contains(first) && !touches.contains(second) {
+                begin(second, at: secondPoint)
+            } else {
+                if let k = secondKey { lastTap = secondPoint; delegate?.keyDown(k); delegate?.keyTapped(k) }
+                resetGesture()
+            }
+            return
+        }
+        if mode == .consumed && activeTouch.map({ !touches.contains($0) }) ?? true { resetGesture(); return }
         guard let t = activeTouch, touches.contains(t) else { return }
         up(t.location(in: self))
     }
@@ -297,11 +362,13 @@ final class KeyboardView: UIView {
         cancelGesture()
     }
 
-    private func start(_ t: UITouch) {
+    private func start(_ t: UITouch) { begin(t, at: t.location(in: self)) }
+
+    private func begin(_ t: UITouch, at point: CGPoint) {
         longPressWork?.cancel()
         repeatTimer?.invalidate()
         activeTouch = t
-        downPoint = t.location(in: self)
+        downPoint = point
         downTime = CACurrentMediaTime()
         lastCursorX = downPoint.x
         deleteWords = 0
@@ -543,6 +610,7 @@ final class KeyboardView: UIView {
 
     private func resetGesture() {
         mode = .none
+        secondTouch = nil
         downKey = nil
         pressedKey = nil
         popupKey = nil

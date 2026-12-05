@@ -231,6 +231,12 @@ extension KeyboardViewController {
             .section("Look"),
             .choice("Breed", prefs.breed.label, { [weak self] in self?.openPanel(.breeds) }),
             .choice("Theme", prefs.coat == "system" ? "Auto" : Coat.resolve(prefs.coat, breed: breed, dark: isDark).name, { [weak self] in self?.openPanel(.coats) }),
+            .choice("Keyboard view", ["minimal": "Minimal", "invisible": "Invisible"][prefs.viewMode] ?? "Full", { [weak self] in
+                guard let self = self else { return }
+                self.prefs.viewMode = ["full": "minimal", "minimal": "invisible"][self.prefs.viewMode] ?? "full"
+                reopen()
+            }),
+            .note("Or swipe down with two fingers on the keys (up to go back)."),
             .toggle("Key outlines", prefs.keyOutlines, { [weak self] v in self?.prefs.keyOutlines = v; reopen() }),
             .toggle("Number row", prefs.numberRow, { [weak self] v in self?.prefs.numberRow = v; reopen() }),
             .toggle("Corner hints", prefs.hints, { [weak self] v in self?.prefs.hints = v; reopen() }),

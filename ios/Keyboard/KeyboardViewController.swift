@@ -167,6 +167,15 @@ final class KeyboardViewController: UIInputViewController, KeyboardViewDelegate,
         keyboardView.scratch = prefs.scratch
         keyboardView.keyPopup = prefs.keyPopup
         keyboardView.runningCat = prefs.runningCat
+        keyboardView.invisible = prefs.viewMode == "invisible"
+        // Minimal and Invisible hide the toolbar for the most screen space.
+        let bare = prefs.viewMode != "full"
+        whisker.isHidden = bare
+        if barHost.isHidden {
+            topHeight = bare ? 0 : Self.barHeight
+            barHostHeight?.constant = topHeight
+            keyboardView.topInset = topHeight
+        }
         applySinglePaw()
         setLayout(layoutId)
     }
@@ -199,7 +208,9 @@ final class KeyboardViewController: UIInputViewController, KeyboardViewDelegate,
 
     func setLayout(_ id: LayoutId) {
         layoutId = id
-        keyboardView.layout = Layouts.build(id, numberRow: prefs.numberRow, variant: variant, breed: breed, globe: needsInputModeSwitchKey)
+        let minimal = prefs.viewMode != "full" && id != .numpad && id != .phone
+        keyboardView.slimLastRow = minimal
+        keyboardView.layout = Layouts.build(id, numberRow: prefs.numberRow, variant: variant, breed: breed, globe: needsInputModeSwitchKey, minimal: minimal)
         keyboardView.shift = id == .qwerty ? shift : .off
         heightConstraint?.constant = topHeight + keyboardView.keysHeight
     }
@@ -585,6 +596,16 @@ final class KeyboardViewController: UIInputViewController, KeyboardViewDelegate,
         feedback.tick()
     }
 
+    func twoFingerSwipe(down: Bool) {
+        feedback.tick()
+        let modes = ["full", "minimal", "invisible"]
+        let i = modes.firstIndex(of: prefs.viewMode) ?? 0
+        let next = modes[max(0, min(modes.count - 1, down ? i + 1 : i - 1))]
+        guard next != prefs.viewMode else { return }
+        prefs.viewMode = next
+        applyLook()
+    }
+
     func spaceLongPressed() {
         feedback.tick()
         advanceToNextInputMode()
@@ -745,7 +766,7 @@ final class KeyboardViewController: UIInputViewController, KeyboardViewDelegate,
 
     func showBar(_ bar: UIView?, height: CGFloat = KeyboardViewController.barHeight) {
         barHost.subviews.forEach { $0.removeFromSuperview() }
-        topHeight = bar == nil ? Self.barHeight : height
+        topHeight = bar == nil ? (prefs.viewMode == "full" ? Self.barHeight : 0) : height
         barHostHeight?.constant = topHeight
         keyboardView.topInset = topHeight
         heightConstraint?.constant = topHeight + keyboardView.keysHeight

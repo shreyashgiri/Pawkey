@@ -70,6 +70,14 @@ final class PawKeysTests: XCTestCase {
         XCTAssertNil(OtpDetector.bare("hello"))
     }
 
+    func testMinimalBottomRow() {
+        let full = Layouts.build(.qwerty, numberRow: false, variant: .text, breed: .samsung, globe: false)
+        let slim = Layouts.build(.qwerty, numberRow: false, variant: .text, breed: .samsung, globe: false, minimal: true)
+        XCTAssertEqual(slim.rows.last?.map { $0.code }, [Code.symbols, Code.space, Code.enter])
+        XCTAssertEqual(full.rows.count, slim.rows.count)
+        XCTAssertGreaterThan(full.rows.last!.count, 3)
+    }
+
     func testEmojiSearch() {
         XCTAssertTrue(EmojiSearch.search("pizza").contains("🍕"))
         XCTAssertTrue(EmojiSearch.search("india").contains("🇮🇳"))
