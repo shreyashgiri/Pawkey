@@ -90,6 +90,20 @@ final class PawKeysTests: XCTestCase {
         XCTAssertFalse(KeyProximity.adjacent(UInt8(ascii: "a"), UInt8(ascii: "e")))
     }
 
+    func testCalculator() {
+        XCTAssertEqual(Calculator.find("12*3")?.value, "36")
+        XCTAssertEqual(Calculator.find("it costs 12 x 3")?.value, "36")
+        XCTAssertEqual(Calculator.find("(4+6)/4=")?.value, "2.5")
+        XCTAssertEqual(Calculator.find("2^10")?.value, "1024")
+        XCTAssertEqual(Calculator.find("15% of 80")?.value, "12")
+        XCTAssertEqual(Calculator.find("1÷3")?.value, "0.3333333333")
+        XCTAssertNil(Calculator.find("2026"))
+        XCTAssertNil(Calculator.find("call me at 555-1234"))
+        XCTAssertNil(Calculator.find("on 12/03/2026"))
+        XCTAssertNil(Calculator.find("box 3"))
+        XCTAssertNil(Calculator.find("hello"))
+    }
+
     func testEmojiSearch() {
         XCTAssertTrue(EmojiSearch.search("pizza").contains("🍕"))
         XCTAssertTrue(EmojiSearch.search("india").contains("🇮🇳"))

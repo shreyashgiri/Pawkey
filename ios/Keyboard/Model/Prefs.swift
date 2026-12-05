@@ -31,6 +31,10 @@ final class Prefs {
     var hunches: Bool { get { bool("hunches", true) } set { d.set(newValue, forKey: "hunches") } }
     var autoFix: Bool { get { bool("autoFix", true) } set { d.set(newValue, forKey: "autoFix") } }
     var memory: Bool { get { bool("memory", true) } set { d.set(newValue, forKey: "memory") } }
+    /// Offer the answer when a sum is typed ("12*3" → "= 36").
+    var calculator: Bool { get { bool("calculator", true) } set { d.set(newValue, forKey: "calculator") } }
+    /// After a symbol and a space, go back to the letters.
+    var autoReturn: Bool { get { bool("autoReturn", true) } set { d.set(newValue, forKey: "autoReturn") } }
     var nextWord: Bool { get { bool("nextWord", true) } set { d.set(newValue, forKey: "nextWord") } }
     var cleanHunches: Bool { get { bool("cleanHunches", true) } set { d.set(newValue, forKey: "cleanHunches") } }
     var autoCaps: Bool { get { bool("autoCaps", true) } set { d.set(newValue, forKey: "autoCaps") } }

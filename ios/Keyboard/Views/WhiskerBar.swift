@@ -164,7 +164,7 @@ final class WhiskerBar: UIView {
             let h = hunches[idx]
             let auto = idx == autoIndex
             let color = auto ? coat.accent : (idx == 0 ? coat.keyText : coat.stripText)
-            text(h.isShortcut ? "↪ \(h.word)" : h.word, in: r.insetBy(dx: 8, dy: 0), size: 15.5, weight: idx == 0 ? .medium : .regular, color: color)
+            text(h.isShortcut ? "↪ \(h.word)" : (h.isCalculation ? "= \(h.word)" : h.word), in: r.insetBy(dx: 8, dy: 0), size: 15.5, weight: idx == 0 ? .medium : .regular, color: color)
         }
     }
 

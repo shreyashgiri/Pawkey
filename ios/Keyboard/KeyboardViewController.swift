@@ -30,6 +30,8 @@ final class KeyboardViewController: UIInputViewController, KeyboardViewDelegate,
 
     // Field state.
     var layoutId = LayoutId.qwerty
+    /// Something was typed on the symbols page since it opened (for returning to letters after a space).
+    var typedOnSymbols = false
     private var baseLayout = LayoutId.qwerty
     private var variant = FieldVariant.text
     private var hunchesOn = true
@@ -209,6 +211,7 @@ final class KeyboardViewController: UIInputViewController, KeyboardViewDelegate,
 
     func setLayout(_ id: LayoutId) {
         layoutId = id
+        typedOnSymbols = false
         let minimal = prefs.viewMode != "full" && id != .numpad && id != .phone
         keyboardView.slimLastRow = minimal
         KeyProximity.setRows(Layouts.letters(for: prefs.keyLayout))
@@ -356,6 +359,7 @@ final class KeyboardViewController: UIInputViewController, KeyboardViewDelegate,
 
     private func handleText(_ raw: String) {
         punctIndex = -1
+        if layoutId == .symbols || layoutId == .symbolsMore { typedOnSymbols = true }
         var text = raw
         if layoutId == .qwerty && shift != .off && text.count == 1 && text.first!.isLetter { text = text.uppercased() }
         let isWordChar = text.count == 1 && Self.isWordChar(text.first!)
@@ -434,6 +438,10 @@ final class KeyboardViewController: UIInputViewController, KeyboardViewDelegate,
         lastAutoSpace = false
         lastKeyWasSpace = true
         manualShift = false
+        // Back to the letters after a symbol and a space ("Hi :) |").
+        if typedOnSymbols && prefs.autoReturn && variant == .text && (layoutId == .symbols || layoutId == .symbolsMore) {
+            setLayout(.qwerty)
+        }
         updateShift()
         updateHunches()
     }
@@ -665,6 +673,11 @@ final class KeyboardViewController: UIInputViewController, KeyboardViewDelegate,
 
     func updateHunches() {
         guard whisker.superview != nil else { return }
+        if activePanel == nil && textSink == nil && prefs.calculator && textDocumentProxy.isSecureTextEntry != true, let calc = Calculator.find(String(before.suffix(64))) {
+            currentHunches = [Suggestion(word: calc.value, isCalculation: true)]
+            whisker.show(hunches: currentHunches, autoIndex: -1)
+            return
+        }
         if activePanel != nil || textSink != nil || !hunchesOn || layoutId != .qwerty && currentWord.isEmpty {
             currentHunches = []
             whisker.showTools()
@@ -715,6 +728,15 @@ final class KeyboardViewController: UIInputViewController, KeyboardViewDelegate,
 
     func hunchPicked(_ index: Int, _ s: Suggestion) {
         feedback.tick()
+        if s.isCalculation {
+            // Keep the sum as typed and add the answer: "12*3" → "12*3 = 36", "12*3=" → "12*3=36".
+            let b = before
+            insert(b.hasSuffix("=") ? s.word : (b.hasSuffix(" ") ? "= \(s.word)" : " = \(s.word)"))
+            lastCommit = nil
+            lastCorrection = nil
+            updateHunches()
+            return
+        }
         let prev = previousWord(skipCurrent: true)
         if let g = glideWord, before.hasSuffix(g) {
             deleteBack(g.count)

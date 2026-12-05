@@ -8,6 +8,8 @@ struct Suggestion: Equatable {
     var isCorrection = false
     /// A Tricks expansion, shown with ↪.
     var isShortcut = false
+    /// The answer to a sum typed before the cursor ("12*3" → 36).
+    var isCalculation = false
 }
 
 /// Where each letter of the typed word was tapped, and where the letter keys are.
