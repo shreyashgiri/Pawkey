@@ -14,6 +14,10 @@
         <ListPreference app:key="theme" app:title="Theme" app:defaultValue="system"
             app:entries="@array/theme_names" app:entryValues="@array/theme_values"
             app:useSimpleSummaryProvider="true" app:iconSpaceReserved="false" />
+        <MultiSelectListPreference app:key="languages" app:title="Languages"
+            app:summary="Pick two to type in both without switching (bilingual typing)"
+            app:entries="@array/language_names" app:entryValues="@array/language_values"
+            app:defaultValue="@array/language_default" app:iconSpaceReserved="false" />
         <ListPreference app:key="key_layout" app:title="Keyboard layout" app:defaultValue="qwerty"
             app:entries="@array/key_layout_names" app:entryValues="@array/key_layout_values"
             app:useSimpleSummaryProvider="true" app:iconSpaceReserved="false" />

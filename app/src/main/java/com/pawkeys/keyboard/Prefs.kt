@@ -25,6 +25,11 @@ class Prefs(context: Context) {
                 .filter { it.pinnable }
         }
         set(v) = sp.edit().putString(TOOLBAR, v.joinToString(",") { it.name }).apply()
+    /** Typing languages, e.g. ["en", "es"]; more than one means bilingual typing. */
+    var languages: List<String>
+        get() = sp.getStringSet(LANGUAGES, null)?.let { set -> LANGUAGE_NAMES.map { it.first }.filter { it in set } }
+            ?.ifEmpty { null } ?: listOf("en")
+        set(v) = sp.edit().putStringSet(LANGUAGES, v.toSet()).apply()
     /** Letter layout: "qwerty", "qwertz", "azerty", "dvorak" or "colemak". */
     var keyLayout: String
         get() = sp.getString(KEY_LAYOUT, "qwerty")!!
@@ -124,6 +129,16 @@ class Prefs(context: Context) {
         const val KEY_BORDERS = "key_borders"
         const val NUMBER_ROW = "number_row"
         const val KEY_LAYOUT = "key_layout"
+        const val LANGUAGES = "languages"
+        val LANGUAGE_NAMES = listOf(
+            "en" to "English", "es" to "Español", "fr" to "Français", "de" to "Deutsch", "pt" to "Português", "it" to "Italiano",
+        )
+        /** Spacebar label: null for plain English, else the language names. */
+        fun languageLabel(langs: List<String>): String? = when {
+            langs == listOf("en") -> null
+            langs.size == 1 -> LANGUAGE_NAMES.first { it.first == langs[0] }.second
+            else -> langs.joinToString(" · ") { it.uppercase() }
+        }
         const val HINT_CHARS = "hint_chars"
         const val HEIGHT = "keyboard_height"
         const val ONE_HANDED = "one_handed"

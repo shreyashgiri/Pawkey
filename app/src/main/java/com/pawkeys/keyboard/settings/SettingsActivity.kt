@@ -16,6 +16,7 @@ import androidx.preference.Preference
 import com.pawkeys.keyboard.Prefs
 import androidx.preference.SeekBarPreference
 import androidx.preference.ListPreference
+import androidx.preference.MultiSelectListPreference
 import androidx.preference.PreferenceFragmentCompat
 import com.google.android.material.appbar.MaterialToolbar
 import com.google.android.material.textfield.TextInputEditText
@@ -67,7 +68,19 @@ class SettingsActivity : AppCompatActivity() {
             findPreference<ListPreference>("size_preset")?.setOnPreferenceChangeListener { _, v ->
                 findPreference<SeekBarPreference>(Prefs.HEIGHT)?.value = (v as String).toInt()
                 updateSizeSummary()
+            findPreference<MultiSelectListPreference>(Prefs.LANGUAGES)?.summary = languageSummary(Prefs(requireContext()).languages.toSet())
                 true
+            }
+            findPreference<MultiSelectListPreference>(Prefs.LANGUAGES)?.setOnPreferenceChangeListener { p, v ->
+                @Suppress("UNCHECKED_CAST")
+                val chosen = (v as Set<String>)
+                if (chosen.isEmpty()) {
+                    Toast.makeText(requireContext(), "Pick at least one language", Toast.LENGTH_SHORT).show()
+                    false
+                } else {
+                    p.summary = languageSummary(chosen)
+                    true
+                }
             }
             findPreference<SeekBarPreference>(Prefs.HEIGHT)?.setOnPreferenceChangeListener { _, v ->
                 updateSizeSummary(v as Int)
@@ -87,6 +100,11 @@ class SettingsActivity : AppCompatActivity() {
                     .setNegativeButton(android.R.string.cancel, null)
                     .show()
             }
+        }
+
+        private fun languageSummary(chosen: Set<String>): String {
+            val names = Prefs.LANGUAGE_NAMES.filter { it.first in chosen }.map { it.second }
+            return names.joinToString(" + ") + if (names.size > 1) " · bilingual typing" else ""
         }
 
         private fun updateSizeSummary(value: Int? = null) {

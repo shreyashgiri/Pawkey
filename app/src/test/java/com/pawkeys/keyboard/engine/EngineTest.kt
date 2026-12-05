@@ -156,4 +156,13 @@ class EngineTest {
         assertTrue(n.predict("thank").contains("you"))
         assertEquals(listOf("mine", "You", "so"), NextWords.merge(listOf("mine", "You"), listOf("you", "so", "much")))
     }
+
+    @Test fun bilingualEnglishAndSpanish() {
+        val d = Dictionary.merged(listOf("en", "es").map { File("src/main/assets/words_$it.txt").inputStream() })
+        assertTrue(d.contains("gracias") && d.contains("thanks"))
+        assertEquals("gracias", d.autocorrect("graciaz", emptyMap()))
+        assertEquals("the", d.autocorrect("teh", emptyMap()))
+        // Accents don't need typing: "manana" offers "mañana".
+        assertTrue(d.suggest("manana", 3, emptyMap()).any { it.word == "mañana" })
+    }
 }

@@ -144,9 +144,16 @@ class PawKeysIME : InputMethodService(),
         userDict = UserDictionary(filesDir)
         prefs.sp.registerOnSharedPreferenceChangeListener(this)
         OtpStore.onChanged = { android.os.Handler(mainLooper).post { refreshOtp() } }
+        loadDictionary()
+    }
+
+    /** Loads the word lists for the chosen languages (merged for bilingual typing). */
+    private fun loadDictionary() {
+        val langs = prefs.languages
         thread(name = "pawkeys-dictionary") {
-            val d = assets.open("words_en.txt").use { Dictionary(it) }
-            nextWords = runCatching { assets.open("next_en.txt").use { NextWords(it) } }.getOrNull()
+            val streams = langs.mapNotNull { runCatching { assets.open("words_$it.txt") }.getOrNull() }
+            val d = try { Dictionary.merged(streams) } finally { streams.forEach { it.close() } }
+            if (nextWords == null) nextWords = runCatching { assets.open("next_en.txt").use { NextWords(it) } }.getOrNull()
             dictionary = d
             glide = GlideDecoder(d)
         }
@@ -244,6 +251,7 @@ class PawKeysIME : InputMethodService(),
             deleteSwipe = prefs.deleteSwipe
             keyPreview = prefs.keyPreview
             tapEffect = prefs.tapEffect
+            languageLabel = Prefs.languageLabel(prefs.languages)
             longPressMs = prefs.longPressMs
             pawTrail = prefs.pawTrail
             invisible = prefs.viewMode == "invisible"
@@ -270,6 +278,10 @@ class PawKeysIME : InputMethodService(),
             Prefs.GESTURE_MODE, Prefs.SPACE_CURSOR, Prefs.DELETE_SWIPE, Prefs.KEY_PREVIEW,
             Prefs.LONG_PRESS_MS, Prefs.PAW_TRAIL -> applyKeyboardSettings()
             SettingsActivity.KEY_LEARNED_RESET -> userDict.clear()
+            Prefs.LANGUAGES -> {
+                loadDictionary()
+                if (root != null) keyboardView.languageLabel = Prefs.languageLabel(prefs.languages)
+            }
             Prefs.TOOLBAR -> if (root != null) strip.buttons = prefs.toolbarButtons
         }
     }
@@ -948,7 +960,8 @@ class PawKeysIME : InputMethodService(),
         }
         val prev = if (prefs.nextWordPrediction) previousWord() else null
         val learned = if (learningOn) prev?.let { userDict.predictNext(it) }.orEmpty() else emptyList()
-        val builtIn = prev?.let { p -> nextWords?.predict(p, wordBefore(p))?.filter { !isBlocked(it) } }.orEmpty()
+        val builtIn = if ("en" !in prefs.languages) emptyList()
+            else prev?.let { p -> nextWords?.predict(p, wordBefore(p))?.filter { !isBlocked(it) } }.orEmpty()
         // Only right after a space, so a word still being typed isn't predicted over.
         val predictions = if (textBefore(1) == " ") NextWords.merge(learned, builtIn) else emptyList()
         if (predictions.isNotEmpty()) {

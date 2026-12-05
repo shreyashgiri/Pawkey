@@ -1,0 +1,6 @@
+The word lists words_en.txt, words_es.txt, words_fr.txt, words_de.txt, words_pt.txt
+and words_it.txt are derived from FrequencyWords (content/2018/<lang>/<lang>_50k.txt)
+by Hermit Dave, https://github.com/hermitdave/FrequencyWords
+Licensed under CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0/).
+Changes: kept alphabetic words (the top 30,000), dropped contraction fragments,
+added common English contractions.

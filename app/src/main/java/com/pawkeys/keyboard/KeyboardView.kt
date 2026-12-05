@@ -65,6 +65,9 @@ class KeyboardView(context: Context, private val listener: Listener) : View(cont
     var enterIcon = R.drawable.ic_keyboard_return
         set(v) { field = v; invalidate() }
     var spaceLabel = "pawkeys"
+    /** Set when typing in other or several languages ("English · Español"); shown on the spacebar. */
+    var languageLabel: String? = null
+        set(v) { field = v; invalidate() }
     /** Breed (style): key shape, spacing, enter key and labels. */
     var breed: Breed = Breed.PAWKEYS
         set(v) { field = v; requestLayout(); invalidate() }
@@ -328,7 +331,7 @@ class KeyboardView(context: Context, private val listener: Listener) : View(cont
 
     /** PawKeys shows a quiet wordmark; other breeds use their own spacebar label. */
     private fun drawSpace(canvas: Canvas, cx: Float, cy: Float) {
-        val native = breed.spaceLabel
+        val native = if (languageLabel != null && breed != Breed.IPHONE) languageLabel else breed.spaceLabel
         labelPaint.color = if (breed == Breed.IPHONE) theme.keyText else theme.hintText
         labelPaint.textSize = sp(if (native != null) 14f else 11.5f)
         labelPaint.typeface = if (native != null) regular else medium

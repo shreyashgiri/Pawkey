@@ -30,7 +30,9 @@ class Touches(
  * Word list with frequency-based completion and proximity-aware typo correction.
  * Pure Kotlin so it can be unit tested on the JVM.
  */
-class Dictionary(stream: InputStream) {
+class Dictionary private constructor(entries: List<Pair<String, Int>>) {
+    constructor(stream: InputStream) : this(parse(stream))
+
     private val words: Array<String>
     private val freqs: IntArray
     /** Lower-case, apostrophe-free form, used for matching "dont" against "don't". */
@@ -41,19 +43,8 @@ class Dictionary(stream: InputStream) {
     private val byLower = HashMap<String, Int>()
 
     init {
-        val w = ArrayList<String>(32000)
-        val f = ArrayList<Int>(32000)
-        stream.bufferedReader().useLines { lines ->
-            lines.forEach { line ->
-                val tab = line.indexOf('\t')
-                if (tab > 0) {
-                    w += line.substring(0, tab)
-                    f += line.substring(tab + 1).trim().toIntOrNull() ?: 1
-                }
-            }
-        }
-        words = w.toTypedArray()
-        freqs = f.toIntArray()
+        words = Array(entries.size) { entries[it].first }
+        freqs = IntArray(entries.size) { entries[it].second }
         keys = Array(words.size) { normalize(words[it]) }
         for (i in words.indices) {
             byKey.putIfAbsent(keys[i], i)
@@ -223,10 +214,50 @@ class Dictionary(stream: InputStream) {
         /** How much one key-width² of tap error costs, in log-frequency units. */
         private const val SPATIAL_WEIGHT = 2.0
 
+        /** Lower case, no apostrophes and no accents: "Don't" → "dont", "está" → "esta". */
         fun normalize(word: String): String {
             val sb = StringBuilder(word.length)
-            for (c in word) if (c != '\'' && c != '’') sb.append(c.lowercaseChar())
-            return sb.toString()
+            var plain = true
+            for (c in word) {
+                if (c == '\'' || c == '’') continue
+                if (c.code > 0x7F) plain = false
+                sb.append(c.lowercaseChar())
+            }
+            if (plain) return sb.toString()
+            return java.text.Normalizer.normalize(sb, java.text.Normalizer.Form.NFD).filter { Character.getType(it) != Character.NON_SPACING_MARK.toInt() }
+        }
+
+        private fun parse(stream: InputStream): List<Pair<String, Int>> {
+            val out = ArrayList<Pair<String, Int>>(32000)
+            stream.bufferedReader().useLines { lines ->
+                lines.forEach { line ->
+                    val tab = line.indexOf('\t')
+                    if (tab > 0) out += line.substring(0, tab) to (line.substring(tab + 1).trim().toIntOrNull() ?: 1)
+                }
+            }
+            return out
+        }
+
+        /** Word counts are scaled to the English list's size so languages mix fairly. */
+        private const val ENGLISH_TOTAL = 709_307_655.0
+
+        /**
+         * One dictionary for several languages (bilingual typing): each list is scaled to the
+         * same size, then merged; a word in two languages keeps its higher frequency.
+         */
+        fun merged(streams: List<InputStream>): Dictionary {
+            if (streams.size == 1) return Dictionary(streams[0])
+            val best = LinkedHashMap<String, Int>()
+            for (st in streams) {
+                val list = parse(st)
+                val total = list.sumOf { it.second.toDouble() }.coerceAtLeast(1.0)
+                val scale = ENGLISH_TOTAL / total
+                for ((w, f) in list) {
+                    val v = (f * scale).toLong().coerceIn(1, Int.MAX_VALUE.toLong()).toInt()
+                    if ((best[w] ?: 0) < v) best[w] = v
+                }
+            }
+            return Dictionary(best.entries.map { it.key to it.value }.sortedByDescending { it.second })
         }
 
         /** Applies the capitalisation the user typed ("Hel" -> "Hello", "HEL" -> "HELLO"). */

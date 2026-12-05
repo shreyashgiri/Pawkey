@@ -360,6 +360,8 @@ class ScreenshotTest {
     @Test fun letterLayouts() {
         for (name in listOf("azerty", "qwertz", "dvorak", "colemak")) render(startIme { it.keyLayout = name }.second, "74_layout_$name")
         Prefs(Robolectric.setupService(PawKeysIME::class.java)).keyLayout = "qwerty"
+        render(startIme { it.languages = listOf("en", "es"); it.breed = Breed.SAMSUNG }.second, "75_bilingual")
+        Prefs(Robolectric.setupService(PawKeysIME::class.java)).apply { languages = listOf("en"); breed = Breed.PAWKEYS }
     }
 
     @Test fun sizesAndEffects() {
