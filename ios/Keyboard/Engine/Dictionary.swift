@@ -197,13 +197,19 @@ final class WordDictionary {
 
 /// QWERTY geometry: hitting a neighbouring key counts as a smaller mistake.
 enum KeyProximity {
-    private static let pos: [UInt8: (Float, Float)] = {
+    private static var pos: [UInt8: (Float, Float)] = rowsToPositions(["qwertyuiop", "asdfghjkl", "zxcvbnm"])
+
+    /** Letter rows of the current layout, top to bottom; each centred under a ten-key row. */
+    static func setRows(_ rows: [String]) { pos = rowsToPositions(rows) }
+
+    private static func rowsToPositions(_ rows: [String]) -> [UInt8: (Float, Float)] {
         var m: [UInt8: (Float, Float)] = [:]
-        for (i, c) in "qwertyuiop".utf8.enumerated() { m[c] = (Float(i), 0) }
-        for (i, c) in "asdfghjkl".utf8.enumerated() { m[c] = (Float(i) + 0.5, 1) }
-        for (i, c) in "zxcvbnm".utf8.enumerated() { m[c] = (Float(i) + 1.5, 2) }
+        for (r, row) in rows.enumerated() {
+            let offset = Float(10 - row.utf8.count) / 2
+            for (i, c) in row.utf8.enumerated() { m[c] = (Float(i) + offset, Float(r)) }
+        }
         return m
-    }()
+    }
 
     static func adjacent(_ a: UInt8, _ b: UInt8) -> Bool {
         guard let pa = pos[a], let pb = pos[b] else { return false }

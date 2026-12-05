@@ -59,8 +59,23 @@ enum Layouts {
     /// Minimal mode: the bottom row shrinks to 123 · space · return.
     private static var minimal = false
 
-    static func build(_ id: LayoutId, numberRow: Bool, variant: FieldVariant, breed: Breed, globe: Bool, minimal: Bool = false) -> KeyboardLayout {
+    private static var letterRows = ["qwertyuiop", "asdfghjkl", "zxcvbnm"]
+
+    /// Letter rows of each layout. Glide and autocorrect read the real key positions, so all of them work alike.
+    static let letterLayouts: [String: [String]] = [
+        "qwerty": ["qwertyuiop", "asdfghjkl", "zxcvbnm"],
+        "qwertz": ["qwertzuiop", "asdfghjkl", "yxcvbnm"],
+        "azerty": ["azertyuiop", "qsdfghjklm", "wxcvbn'"],
+        "dvorak": ["',.pyfgcrl", "aoeuidhtns", "qjkxbmwvz"],
+        "colemak": ["qwfpgjluy", "arstdhneio", "zxcvbkm"],
+    ]
+    static let layoutNames: [(String, String)] = [("qwerty", "QWERTY"), ("qwertz", "QWERTZ"), ("azerty", "AZERTY"), ("dvorak", "Dvorak"), ("colemak", "Colemak")]
+    static func letters(for name: String) -> [String] { letterLayouts[name] ?? letterLayouts["qwerty"]! }
+
+    static func build(_ id: LayoutId, numberRow: Bool, variant: FieldVariant, breed: Breed, globe: Bool, minimal: Bool = false,
+                      letters: String = "qwerty") -> KeyboardLayout {
         self.minimal = minimal
+        self.letterRows = Self.letters(for: letters)
         return buildLayout(id, numberRow: numberRow, variant: variant, breed: breed, globe: globe)
     }
 
@@ -77,11 +92,15 @@ enum Layouts {
     private static func qwerty(_ numberRow: Bool, _ v: FieldVariant, _ b: Breed, _ globe: Bool) -> KeyboardLayout {
         var rows: [[Key]] = []
         if numberRow { rows.append(chars("1 2 3 4 5 6 7 8 9 0")) }
-        rows.append(Array("qwertyuiop").enumerated().map { letter($1, numberRow ? nil : row1Hints[$0]) })
-        rows.append(Array("asdfghjkl").enumerated().map { letter($1, row2Hints[$0]) })
-        rows.append([Key(Code.shift, "", width: 1.5, type: .function, symbol: "shift")]
-                    + Array("zxcvbnm").enumerated().map { letter($1, row3Hints[$0]) }
-                    + [Key(Code.delete, "", width: 1.5, type: .function, symbol: "delete.left")])
+        func hint(_ list: [String], _ i: Int) -> String? { i < list.count ? list[i] : nil }
+        let r3 = Array(letterRows[2])
+        // Shift and delete fill the rest of the row (at least one key wide).
+        let side = max(1, CGFloat(10 - r3.count) / 2)
+        rows.append(Array(letterRows[0]).enumerated().map { letter($1, numberRow ? nil : hint(row1Hints, $0)) })
+        rows.append(Array(letterRows[1]).enumerated().map { letter($1, hint(row2Hints, $0)) })
+        rows.append([Key(Code.shift, "", width: side, type: .function, symbol: "shift")]
+                    + r3.enumerated().map { letter($1, hint(row3Hints, $0)) }
+                    + [Key(Code.delete, "", width: side, type: .function, symbol: "delete.left")])
         rows.append(bottomRow(b, b.symbolsLabel, Code.symbols, v, globe))
         return KeyboardLayout(id: .qwerty, rows: rows)
     }

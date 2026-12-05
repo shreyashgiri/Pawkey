@@ -78,6 +78,18 @@ final class PawKeysTests: XCTestCase {
         XCTAssertGreaterThan(full.rows.last!.count, 3)
     }
 
+    func testLetterLayouts() {
+        for (name, _) in Layouts.layoutNames {
+            let l = Layouts.build(.qwerty, numberRow: false, variant: .text, breed: .samsung, globe: false, letters: name)
+            XCTAssertEqual(l.rows[0].map { $0.label }.joined(), Layouts.letters(for: name)[0], name)
+            XCTAssertEqual(l.rows[2].first?.code, Code.shift)
+        }
+        KeyProximity.setRows(Layouts.letters(for: "azerty"))
+        XCTAssertTrue(KeyProximity.adjacent(UInt8(ascii: "a"), UInt8(ascii: "z")))
+        KeyProximity.setRows(Layouts.letters(for: "qwerty"))
+        XCTAssertFalse(KeyProximity.adjacent(UInt8(ascii: "a"), UInt8(ascii: "z")))
+    }
+
     func testEmojiSearch() {
         XCTAssertTrue(EmojiSearch.search("pizza").contains("🍕"))
         XCTAssertTrue(EmojiSearch.search("india").contains("🇮🇳"))

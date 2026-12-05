@@ -231,6 +231,13 @@ extension KeyboardViewController {
             .section("Look"),
             .choice("Breed", prefs.breed.label, { [weak self] in self?.openPanel(.breeds) }),
             .choice("Theme", prefs.coat == "system" ? "Auto" : Coat.resolve(prefs.coat, breed: breed, dark: isDark).name, { [weak self] in self?.openPanel(.coats) }),
+            .choice("Keyboard layout", Layouts.layoutNames.first { $0.0 == prefs.keyLayout }?.1 ?? "QWERTY", { [weak self] in
+                guard let self = self else { return }
+                let ids = Layouts.layoutNames.map { $0.0 }
+                let i = ids.firstIndex(of: self.prefs.keyLayout) ?? 0
+                self.prefs.keyLayout = ids[(i + 1) % ids.count]
+                reopen()
+            }),
             .choice("Keyboard view", ["minimal": "Minimal", "invisible": "Invisible"][prefs.viewMode] ?? "Full", { [weak self] in
                 guard let self = self else { return }
                 self.prefs.viewMode = ["full": "minimal", "minimal": "invisible"][self.prefs.viewMode] ?? "full"

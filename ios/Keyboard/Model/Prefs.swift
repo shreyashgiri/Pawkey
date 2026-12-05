@@ -14,6 +14,8 @@ final class Prefs {
     var numberRow: Bool { get { bool("numberRow", false) } set { d.set(newValue, forKey: "numberRow") } }
     var hints: Bool { get { bool("hints", false) } set { d.set(newValue, forKey: "hints") } }
     var keyOutlines: Bool { get { bool("keyOutlines", false) } set { d.set(newValue, forKey: "keyOutlines") } }
+    /// Letter layout: "qwerty", "qwertz", "azerty", "dvorak" or "colemak".
+    var keyLayout: String { get { str("keyLayout", "qwerty") } set { d.set(newValue, forKey: "keyLayout") } }
     /// Typing effect: "none", "pop", "ripple" or "glow".
     var tapEffect: String { get { str("tapEffect", "none") } set { d.set(newValue, forKey: "tapEffect") } }
     /// Size presets: Original, Small and Tiny.

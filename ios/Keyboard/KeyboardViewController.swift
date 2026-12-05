@@ -211,7 +211,9 @@ final class KeyboardViewController: UIInputViewController, KeyboardViewDelegate,
         layoutId = id
         let minimal = prefs.viewMode != "full" && id != .numpad && id != .phone
         keyboardView.slimLastRow = minimal
-        keyboardView.layout = Layouts.build(id, numberRow: prefs.numberRow, variant: variant, breed: breed, globe: needsInputModeSwitchKey, minimal: minimal)
+        KeyProximity.setRows(Layouts.letters(for: prefs.keyLayout))
+        keyboardView.layout = Layouts.build(id, numberRow: prefs.numberRow, variant: variant, breed: breed, globe: needsInputModeSwitchKey,
+                                            minimal: minimal, letters: prefs.keyLayout)
         keyboardView.shift = id == .qwerty ? shift : .off
         heightConstraint?.constant = topHeight + keyboardView.keysHeight
     }
