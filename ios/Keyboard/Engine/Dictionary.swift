@@ -30,12 +30,43 @@ final class WordDictionary {
     private var byKey: [[UInt8]: Int] = [:]
     private var byLower: [String: Int] = [:]
 
-    init(text: String) {
+    convenience init(text: String) {
+        self.init(entries: Self.parse(text))
+    }
+
+    /// Word counts are scaled to the English list's size so languages mix fairly.
+    private static let englishTotal = 709_307_655.0
+
+    /// One dictionary for several languages (bilingual typing): each list is scaled to the
+    /// same size, then merged; a word in two languages keeps its higher frequency.
+    convenience init(texts: [String]) {
+        if texts.count == 1 { self.init(text: texts[0]); return }
+        var best: [String: Int] = [:]
+        for t in texts {
+            let list = Self.parse(t)
+            let total = max(1, list.reduce(0.0) { $0 + Double($1.1) })
+            let scale = englishTotal / total
+            for (w, f) in list {
+                let v = Int(min(Double(Int32.max), max(1, Double(f) * scale)))
+                if (best[w] ?? 0) < v { best[w] = v }
+            }
+        }
+        self.init(entries: best.sorted { $0.value > $1.value }.map { ($0.key, $0.value) })
+    }
+
+    private static func parse(_ text: String) -> [(String, Int)] {
+        var out: [(String, Int)] = []
+        out.reserveCapacity(32000)
         for line in text.split(separator: "\n", omittingEmptySubsequences: true) {
             guard let tab = line.firstIndex(of: "\t") else { continue }
-            words.append(String(line[..<tab]))
-            freqs.append(Int(line[line.index(after: tab)...].trimmingCharacters(in: .whitespaces)) ?? 1)
+            out.append((String(line[..<tab]), Int(line[line.index(after: tab)...].trimmingCharacters(in: .whitespaces)) ?? 1))
         }
+        return out
+    }
+
+    private init(entries: [(String, Int)]) {
+        words = entries.map { $0.0 }
+        freqs = entries.map { $0.1 }
         keys = words.map { WordDictionary.normalize($0) }
         for i in words.indices {
             if byKey[keys[i]] == nil { byKey[keys[i]] = i }
@@ -181,10 +212,15 @@ final class WordDictionary {
 
     static func less(_ a: [UInt8], _ b: [UInt8]) -> Bool { a.lexicographicallyPrecedes(b) }
 
+    /// Lower case, no apostrophes and no accents: "Don't" → "dont", "está" → "esta".
     static func normalize(_ word: String) -> [UInt8] {
         var out: [UInt8] = []
         out.reserveCapacity(word.utf8.count)
-        for c in word.lowercased().utf8 where c != UInt8(ascii: "'") { out.append(c) }
+        var w = word.lowercased()
+        if w.utf8.contains(where: { $0 > 0x7F }) {
+            w = w.folding(options: .diacriticInsensitive, locale: nil)
+        }
+        for c in w.utf8 where c != UInt8(ascii: "'") { out.append(c) }
         // Curly apostrophe (U+2019 = E2 80 99) is dropped too.
         if let r = out.firstRange(of: [0xE2, 0x80, 0x99]) { out.removeSubrange(r) }
         return out

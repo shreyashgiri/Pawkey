@@ -111,6 +111,15 @@ final class PawKeysTests: XCTestCase {
         XCTAssertEqual(NextWords.merge(["mine", "You"], ["you", "so", "much"]), ["mine", "You", "so"])
     }
 
+    func testBilingualAndAccents() {
+        let d = WordDictionary(texts: ["thanks\t1000\nthe\t5000\n", "gracias\t800\nmañana\t300\nde\t9000\n"])
+        XCTAssertTrue(d.contains("gracias") && d.contains("thanks"))
+        XCTAssertEqual(WordDictionary.normalize("Está"), Array("esta".utf8))
+        XCTAssertTrue(d.suggest("manana", limit: 3, extra: [:], blocked: { _ in false }, touches: nil).contains { $0.word == "mañana" })
+        XCTAssertEqual(Prefs.languageLabel(["en", "es"]), "EN · ES")
+        XCTAssertNil(Prefs.languageLabel(["en"]))
+    }
+
     func testEmojiSearch() {
         XCTAssertTrue(EmojiSearch.search("pizza").contains("🍕"))
         XCTAssertTrue(EmojiSearch.search("india").contains("🇮🇳"))

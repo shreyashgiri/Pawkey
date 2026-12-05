@@ -53,6 +53,16 @@ targets:
         buildPhase: resources
       - path: ../app/src/main/assets/next_en.txt
         buildPhase: resources
+      - path: ../app/src/main/assets/words_es.txt
+        buildPhase: resources
+      - path: ../app/src/main/assets/words_fr.txt
+        buildPhase: resources
+      - path: ../app/src/main/assets/words_de.txt
+        buildPhase: resources
+      - path: ../app/src/main/assets/words_pt.txt
+        buildPhase: resources
+      - path: ../app/src/main/assets/words_it.txt
+        buildPhase: resources
       - path: ../app/src/main/res/raw/key_click.wav
         buildPhase: resources
       - path: ../app/src/main/res/raw/key_kitten.wav
@@ -94,6 +104,16 @@ targets:
       - path: ../app/src/main/assets/words_en.txt
         buildPhase: resources
       - path: ../app/src/main/assets/next_en.txt
+        buildPhase: resources
+      - path: ../app/src/main/assets/words_es.txt
+        buildPhase: resources
+      - path: ../app/src/main/assets/words_fr.txt
+        buildPhase: resources
+      - path: ../app/src/main/assets/words_de.txt
+        buildPhase: resources
+      - path: ../app/src/main/assets/words_pt.txt
+        buildPhase: resources
+      - path: ../app/src/main/assets/words_it.txt
         buildPhase: resources
     settings:
       base:

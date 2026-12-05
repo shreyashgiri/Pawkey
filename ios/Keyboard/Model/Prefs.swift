@@ -14,6 +14,24 @@ final class Prefs {
     var numberRow: Bool { get { bool("numberRow", false) } set { d.set(newValue, forKey: "numberRow") } }
     var hints: Bool { get { bool("hints", false) } set { d.set(newValue, forKey: "hints") } }
     var keyOutlines: Bool { get { bool("keyOutlines", false) } set { d.set(newValue, forKey: "keyOutlines") } }
+    /// Typing languages, e.g. ["en", "es"]; more than one means bilingual typing.
+    var languages: [String] {
+        get {
+            let saved = d.stringArray(forKey: "languages") ?? ["en"]
+            let list = Self.languageNames.map { $0.0 }.filter { saved.contains($0) }
+            return list.isEmpty ? ["en"] : list
+        }
+        set { d.set(newValue, forKey: "languages") }
+    }
+    static let languageNames: [(String, String)] = [
+        ("en", "English"), ("es", "Español"), ("fr", "Français"), ("de", "Deutsch"), ("pt", "Português"), ("it", "Italiano"),
+    ]
+    /// Spacebar label: nil for plain English, else the language names.
+    static func languageLabel(_ langs: [String]) -> String? {
+        if langs == ["en"] { return nil }
+        if langs.count == 1 { return languageNames.first { $0.0 == langs[0] }?.1 }
+        return langs.map { $0.uppercased() }.joined(separator: " · ")
+    }
     /// Letter layout: "qwerty", "qwertz", "azerty", "dvorak" or "colemak".
     var keyLayout: String { get { str("keyLayout", "qwerty") } set { d.set(newValue, forKey: "keyLayout") } }
     /// Typing effect: "none", "pop", "ripple" or "glow".

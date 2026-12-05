@@ -225,12 +225,26 @@ extension KeyboardViewController {
 
     func settingsRows() -> [SettingsPanel.Row] {
         let reopen: () -> Void = { [weak self] in self?.applyLook(); self?.openPanel(.settings) }
-        return [
+        var rows: [SettingsPanel.Row] = [
             .note(hasFullAccess ? "Full Access is on: sounds, Clipboard, stickers, GIFs and paste all work."
                   : "Turn on Allow Full Access (Settings → General → Keyboard → Keyboards → PawKeys) for sounds, Clipboard, stickers, GIFs and paste."),
             .section("Look"),
             .choice("Breed", prefs.breed.label, { [weak self] in self?.openPanel(.breeds) }),
             .choice("Theme", prefs.coat == "system" ? "Auto" : Coat.resolve(prefs.coat, breed: breed, dark: isDark).name, { [weak self] in self?.openPanel(.coats) }),
+            .section("Languages"),
+        ]
+        rows += Prefs.languageNames.map { code, name in
+            SettingsPanel.Row.toggle(name, prefs.languages.contains(code), { [weak self] on in
+                guard let self = self else { return }
+                var l = self.prefs.languages
+                if on { l.append(code) } else { l.removeAll { $0 == code } }
+                if l.isEmpty { self.toast("Pick at least one language"); reopen(); return }
+                self.prefs.languages = l
+                self.applyLook()
+            })
+        }
+        rows += [
+            .note("Pick two to type in both without switching (bilingual typing)."),
             .choice("Keyboard layout", Layouts.layoutNames.first { $0.0 == prefs.keyLayout }?.1 ?? "QWERTY", { [weak self] in
                 guard let self = self else { return }
                 let ids = Layouts.layoutNames.map { $0.0 }
@@ -298,6 +312,7 @@ extension KeyboardViewController {
             .choice("GIPHY key", prefs.giphyKey.isEmpty ? "Not set" : "Set", { [weak self] in self?.editGiphyKey() }),
             .note("Create a free key at developers.giphy.com, copy it, then tap GIPHY key → Paste."),
         ]
+        return rows
     }
 
     func editGiphyKey() {

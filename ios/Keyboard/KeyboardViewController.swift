@@ -10,6 +10,7 @@ final class KeyboardViewController: UIInputViewController, KeyboardViewDelegate,
     let memory = UserDictionary()
     private(set) var dictionary: WordDictionary?
     private(set) var nextWords: NextWords?
+    private var loadedLanguages: [String] = []
     private var glide: GlideDecoder?
 
     let keyboardView = KeyboardView()
@@ -106,10 +107,19 @@ final class KeyboardViewController: UIInputViewController, KeyboardViewDelegate,
             panelHost.bottomAnchor.constraint(equalTo: root.bottomAnchor),
         ])
 
+        loadDictionary()
+    }
+
+    /// Loads the word lists for the chosen languages (merged for bilingual typing).
+    func loadDictionary() {
+        let langs = prefs.languages
+        loadedLanguages = langs
         DispatchQueue.global(qos: .userInitiated).async { [weak self] in
-            guard let url = Bundle.main.url(forResource: "words_en", withExtension: "txt"),
-                  let text = try? String(contentsOf: url, encoding: .utf8) else { return }
-            let d = WordDictionary(text: text)
+            let texts = langs.compactMap { l in
+                Bundle.main.url(forResource: "words_\(l)", withExtension: "txt").flatMap { try? String(contentsOf: $0, encoding: .utf8) }
+            }
+            guard !texts.isEmpty else { return }
+            let d = WordDictionary(texts: texts)
             let g = GlideDecoder(dictionary: d)
             let n = Bundle.main.url(forResource: "next_en", withExtension: "txt")
                 .flatMap { try? String(contentsOf: $0, encoding: .utf8) }.map { NextWords(text: $0) }
@@ -172,6 +182,8 @@ final class KeyboardViewController: UIInputViewController, KeyboardViewDelegate,
         keyboardView.scratch = prefs.scratch
         keyboardView.keyPopup = prefs.keyPopup
         keyboardView.tapEffect = prefs.tapEffect
+        keyboardView.languageLabel = Prefs.languageLabel(prefs.languages)
+        if prefs.languages != loadedLanguages && !loadedLanguages.isEmpty { loadDictionary() }
         keyboardView.runningCat = prefs.runningCat
         keyboardView.invisible = prefs.viewMode == "invisible"
         // Minimal and Invisible hide the toolbar for the most screen space.
@@ -728,7 +740,7 @@ final class KeyboardViewController: UIInputViewController, KeyboardViewDelegate,
         }
         if prefs.nextWord, let prev = previousWord(skipCurrent: false), before.hasSuffix(" ") {
             let learned = learningOn ? memory.predictNext(prev) : []
-            let builtIn = (nextWords?.predict(prev, before: wordBefore(prev)) ?? []).filter { !isBlocked($0) }
+            let builtIn = prefs.languages.contains("en") ? (nextWords?.predict(prev, before: wordBefore(prev)) ?? []).filter { !isBlocked($0) } : []
             let next = NextWords.merge(learned, builtIn)
             if !next.isEmpty {
                 currentHunches = next.map { Suggestion(word: applyShift($0)) }

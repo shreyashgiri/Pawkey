@@ -44,6 +44,8 @@ final class KeyboardView: UIView {
     /// Invisible mode: keys still work but aren't drawn.
     var invisible = false { didSet { setNeedsDisplay() } }
     static let slimRow: CGFloat = 0.62
+    /// Set when typing in other or several languages ("EN · ES"); shown on the spacebar.
+    var languageLabel: String? { didSet { setNeedsDisplay() } }
     /// Typing effect on each key tap: "none", "pop", "ripple" or "glow".
     var tapEffect = "none"
     private struct TapFx { let rect: CGRect; let point: CGPoint; let start: CFTimeInterval }
@@ -215,9 +217,10 @@ final class KeyboardView: UIView {
             drawSymbol(enterSymbol, in: r, color: fg)
         default:
             if key.type == .space {
-                let label = breed.spaceLabel ?? "pawkeys"
-                drawText(label, in: r, size: breed.spaceLabel == nil ? 11.5 : 14, weight: breed.spaceLabel == nil ? .medium : .regular,
-                         color: breed == .iphone ? coat.keyText : coat.hintText, kern: breed.spaceLabel == nil ? 1.4 : 0)
+                let native = languageLabel != nil && breed != .iphone ? languageLabel : breed.spaceLabel
+                let label = native ?? "pawkeys"
+                drawText(label, in: r, size: native == nil ? 11.5 : 14, weight: native == nil ? .medium : .regular,
+                         color: breed == .iphone ? coat.keyText : coat.hintText, kern: native == nil ? 1.4 : 0)
             } else if let s = key.symbol {
                 drawSymbol(s, in: r, color: fg)
             } else {
