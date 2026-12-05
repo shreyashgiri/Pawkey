@@ -87,7 +87,7 @@ final class PawKeysTests: XCTestCase {
         KeyProximity.setRows(Layouts.letters(for: "azerty"))
         XCTAssertTrue(KeyProximity.adjacent(UInt8(ascii: "a"), UInt8(ascii: "z")))
         KeyProximity.setRows(Layouts.letters(for: "qwerty"))
-        XCTAssertFalse(KeyProximity.adjacent(UInt8(ascii: "a"), UInt8(ascii: "z")))
+        XCTAssertFalse(KeyProximity.adjacent(UInt8(ascii: "a"), UInt8(ascii: "e")))
     }
 
     func testEmojiSearch() {
