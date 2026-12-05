@@ -1,29 +1,43 @@
 # PawKeys 🐾
 
-An Android keyboard with a calm, minimal look; **Fleksy's gestures**; **Samsung Keyboard's features**; and a light cat theme.
+A keyboard for Android and iPhone with a calm, minimal look; **Fleksy's gestures**; **Samsung Keyboard's features**; and a light cat theme.
 
 <p>
   <img src="docs/ui/01_keyboard.png" width="49%" alt="PawKeys keyboard">
   <img src="docs/ui/18_swipe_typing.png" width="49%" alt="Prowl: swipe typing with a running cat">
 </p>
 <p>
-  <img src="docs/ui/20_paw_menu.png" width="49%" alt="The Den">
+  <img src="docs/ui/20_paw_menu.png" width="49%" alt="The Menu">
   <img src="docs/ui/62_translate.png" width="49%" alt="Translate">
 </p>
 
-📘 **[Full UI guide and feature list → docs/UI.md](docs/UI.md)**: every screen, with PawKeys' names for each feature.
+📘 **[Full UI guide and feature list → docs/UI.md](docs/UI.md)**: every screen and feature.
 
 ## Highlights
 
-- **Breeds** (styles): PawKeys (minimal), Samsung, iPhone and Google look and feel. Features stay the same in every breed.
-- **Coats** (colours): Calico, Tuxedo, Siamese, Ragdoll, Panther, High contrast, or Auto.
-- **Prowl** swipe typing with a curved trail and a little cat chasing your finger.
-- **Flicks**: swipe right for space, left to delete a word, down/up to cycle Hunches (suggestions).
-- **Hunches** and **Auto-fix**, which learn your words. Backspace undoes a fix.
-- **Den**: every tool in one place, with a customizable **Whisker bar**.
-- Emoji with search, **Whiskers** cat stickers, GIFs (GIPHY), on-device **Translate** and **Voice** typing.
-- **Stash** (clipboard history) and **Groom** (cursor, select, copy, paste, undo).
-- **Stretch**, **Single paw** and **Perch** (floating) keyboard.
+No ads, no account, no upsells: everything is included and typing stays on your phone.
+
+**Typing**
+- Suggestions and autocorrect that look at *where* you tapped (spatial), fix missing spaces ("thecat" → "the cat") and learn your words. Backspace undoes a fix.
+- Next-word prediction out of the box, mixed with what it learns from you.
+- Languages: English, Spanish, French, German, Portuguese, Italian, with **bilingual typing** (no switching) and optional accents (`manana` → mañana).
+- Layouts: QWERTY, QWERTZ, AZERTY, Dvorak, Colemak.
+- Inline calculator (`12*3` → = 36), back to letters after a symbol and space, text shortcuts.
+- One-time codes from your messages appear on the toolbar: one tap to paste.
+
+**Gestures**
+- **Flicks**: swipe right for space, left to delete a word, down/up for the next suggestion.
+- **Prowl** swipe typing with a curved trail and a little cat chasing your finger. Flicks and Prowl work together.
+- Two-finger swipe down for **Minimal** and **Invisible** keyboards; slide the spacebar to move the cursor; slide from backspace to delete words.
+
+**Look**
+- **Breeds** (styles): PawKeys (minimal), Samsung, iPhone and Google. Features stay the same in every breed.
+- Twelve themes plus Auto; keyboard sizes Original / Small / Tiny; typing effects Pop, Ripple, Glow.
+- One-handed mode and **Perch** (floating keyboard).
+
+**Tools**
+- Emoji with search, **Whiskers** cat stickers, GIFs (GIPHY), on-device Translate and Voice typing.
+- Clipboard history with pins, and text editing (cursor, select, copy, paste, undo).
 - Key sounds: click, kitten, cat or duck.
 
 ## iPhone version 🍎
@@ -39,7 +53,7 @@ PawKeys also runs on iPhone (iOS 16+). The Swift code is in [`ios/`](ios).
 - stickers and GIFs are copied for you to paste;
 - there's no voice typing or Perch;
 - Translate uses Apple's on-device translation (iOS 18+);
-- sounds, Stash and paste need "Allow Full Access".
+- sounds, Clipboard and paste need "Allow Full Access".
 
 ## Install and set up (Android)
 
@@ -60,28 +74,29 @@ python3 tools/make_sounds.py        # regenerate the key sounds
 ```
 
 The tests:
-- `EngineTest`: Auto-fix, Hunches, Prowl decoding, Memory, emoji search.
-- `TypingTest`: drives the real keyboard service against a real text field (Auto-fix and undo, Flicks, Groom copy/paste, Translate, Voice, stickers, GIFs).
+- `EngineTest`: Autocorrect, suggestions, Prowl decoding, learned words, emoji search.
+- `TypingTest`: drives the real keyboard service against a real text field (Autocorrect and undo, Flicks, Text editing copy/paste, Translate, Voice, stickers, GIFs).
 - `ScreenshotTest`: renders every screen into `app/build/screenshots/`. These renders are the images in `docs/ui`.
 
 ## Code layout
 
 ```
 app/src/main/java/com/pawkeys/keyboard/
-  PawKeysIME.kt        the keyboard service: typing, Auto-fix, gestures, panels, translate, voice
+  PawKeysIME.kt        the keyboard service: typing, Autocorrect, gestures, panels, translate, voice
   KeyboardView.kt      draws the keys; taps, pop-ups, Flicks, Prowl, Scoot, Scratch
   ProwlTrail.kt        the curved swipe trail and the running cat
-  CandidateStrip.kt    the Whisker bar (tools and Hunches)
+  CandidateStrip.kt    the toolbar (tools and suggestions)
   Breed.kt             keyboard styles      KeyboardTheme.kt  coats (colours)
   Key.kt               layouts              Feedback.kt       sounds and haptics
-  engine/              dictionary, Auto-fix, Prowl decoder, Memory
-  panels/              Den, emoji (+search), Stash, Groom, Coats, Breeds, Stretch, Perch
+  engine/              dictionary, Autocorrect, Prowl decoder, learned words
+  panels/              Menu, emoji (+search), Clipboard, Text editing, Themes, Breeds, Keyboard size, Perch
   stickers/ gifs/ translate/ voice/ settings/
 tools/make_sounds.py   generates the click / kitten / cat / duck sounds
 ```
 
 ## Credits
-- Word frequencies come from [FrequencyWords](https://github.com/hermitdave/FrequencyWords) by Hermit Dave (CC BY-SA 4.0).
+- Word lists for all six languages come from [FrequencyWords](https://github.com/hermitdave/FrequencyWords) by Hermit Dave (CC BY-SA 4.0); see `app/src/main/assets/words.NOTICE.txt`.
+- The next-word phrase list was written for PawKeys.
 - Icons are from [Material Symbols](https://github.com/google/material-design-icons) (Apache 2.0).
 - Translation uses [Google ML Kit](https://developers.google.com/ml-kit/language/translation).
 - GIFs are powered by [GIPHY](https://giphy.com).

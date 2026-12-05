@@ -1,32 +1,20 @@
 # PawKeys: UI guide and feature list
 
-PawKeys is an Android keyboard with a minimal, spacious look; Fleksy-style gestures; Samsung-keyboard features; and a light cat theme. This guide describes every part of the UI, what it's called, how it looks and how it behaves.
+PawKeys is a keyboard for Android and iPhone with a minimal, spacious look; Fleksy-style gestures; Samsung-keyboard features; and a light cat theme. This guide describes every part of the UI, what it's called, how it looks and how it behaves.
 
 Every image is a real render of the app made by `ScreenshotTest`. To refresh them, run `./gradlew :app:testDebugUnitTest --tests '*ScreenshotTest*'` and copy `app/build/screenshots/*` into `docs/ui/`.
 
-## PawKeys names
+## Names
 
-PawKeys uses its own names for its features. Universal things (Emoji, Stickers, GIFs, Translate, Voice) keep their usual names.
+Standard features use their usual names (Suggestions, Autocorrect, Clipboard, Themes, Keyboard size, One-handed…). A few things are PawKeys' own and keep their names:
 
-| PawKeys name | What it is |
+| Name | What it is |
 |---|---|
-| **Whisker bar** | The bar above the keys |
-| **Hunches** | Word suggestions and next-word predictions |
-| **Auto-fix** | Autocorrect |
-| **Den** | The menu with every tool (the paw button) |
 | **Breeds** | Keyboard styles: PawKeys, Samsung, iPhone, Google |
-| **Coats** | Colour themes |
-| **Stash** | Clipboard history |
-| **Groom** | Text editing panel (cursor, select, copy, paste) |
-| **Stretch** | Keyboard size |
-| **Single paw** | One-handed mode |
-| **Perch** | Floating keyboard |
-| **Flicks** | Swipe gestures on the letters |
+| **Flicks** | Quick swipe gestures on the letters (space, delete word, next suggestion) |
 | **Prowl** | Swipe typing, with the running-cat trail |
-| **Scoot** | Slide on the spacebar to move the cursor |
-| **Scratch** | Slide left from backspace to erase words |
-| **Tricks** | Text shortcuts (type `omw` → "On my way!") |
-| **Memory** | Words PawKeys has learned from you |
+| **Whiskers** | The built-in cat sticker pack |
+| **Perch** | Floating keyboard |
 
 ## Contents
 1. [Layout of the keyboard](#1-layout-of-the-keyboard)
@@ -35,24 +23,29 @@ PawKeys uses its own names for its features. Universal things (Emoji, Stickers, 
 4. [Shift and caps lock](#4-shift-and-caps-lock)
 5. [Symbols](#5-symbols)
 6. [Layouts for special fields](#6-layouts-for-special-fields)
-7. [Whisker bar and Hunches](#7-whisker-bar-and-hunches)
-8. [Customize the Whisker bar](#8-customize-the-whisker-bar)
+7. [Toolbar and suggestions](#7-toolbar-and-suggestions)
+8. [Customize the toolbar](#8-customize-the-toolbar)
 9. [Key pop-up and long-press](#9-key-pop-up-and-long-press)
-10. [Gestures: Flicks, Prowl, Scoot, Scratch](#10-gestures-flicks-prowl-scoot-scratch)
-11. [Den](#11-den)
+10. [Gestures: Flicks, Prowl, Cursor control, Swipe to delete](#10-gestures-flicks-prowl-cursor-control-swipe-to-delete)
+11. [Menu](#11-menu)
 12. [Emoji and emoji search](#12-emoji-and-emoji-search)
 13. [Stickers](#13-stickers)
 14. [GIFs](#14-gifs)
-15. [Stash (clipboard)](#15-stash-clipboard)
-16. [Groom (text editing)](#16-groom-text-editing)
+15. [Clipboard](#15-clipboard)
+16. [Text editing](#16-text-editing)
 17. [Translate](#17-translate)
 18. [Voice](#18-voice)
-19. [Coats (colour themes)](#19-coats-colour-themes)
-20. [Stretch, Single paw and Perch](#20-stretch-single-paw-and-perch)
+19. [Themes](#19-themes)
+20. [Keyboard size, One-handed and Perch](#20-keyboard-size-one-handed-and-perch)
 21. [Key sounds](#21-key-sounds)
 22. [Settings app](#22-settings-app)
-23. [Feature list](#23-feature-list)
-24. [iPhone version](#24-iphone-version)
+23. [Keyboard view: Minimal and Invisible](#23-keyboard-view-minimal-and-invisible)
+24. [Sizes, typing effects and more themes](#24-sizes-typing-effects-and-more-themes)
+25. [Layouts and languages](#25-layouts-and-languages)
+26. [Smarter typing](#26-smarter-typing)
+27. [One-time codes](#27-one-time-codes)
+28. [Feature list](#28-feature-list)
+29. [iPhone version](#29-iphone-version)
 
 ---
 
@@ -60,23 +53,23 @@ PawKeys uses its own names for its features. Universal things (Emoji, Stickers, 
 
 ```
 ┌──────────────────────────────────────────────┐
-│ Whisker bar (48dp)                           │ ← becomes the Translate, Voice, search
-│ 🐾 Den · pinned tools · ⌄ Hide  /  Hunches   │   or Stretch bar while those are in use
+│ toolbar (48dp)                           │ ← becomes the Translate, Voice, search
+│ 🐾 Menu · pinned tools · ⌄ Hide  /  Suggestions   │   or Keyboard size bar while those are in use
 ├──────────────────────────────────────────────┤
 │                                              │
-│ Keys, or a panel of the same height          │ ← Den, Emoji, Stickers, GIFs, Stash,
-│                                              │   Groom, Coats, Breeds, languages
+│ Keys, or a panel of the same height          │ ← Menu, Emoji, Stickers, GIFs, Clipboard,
+│                                              │   Text editing, Themes, Breeds, languages
 └──────────────────────────────────────────────┘
 ```
 
 - **Panels** take exactly the keys' height, so nothing jumps when they open.
-- **Single paw** narrows the keys to 82% with a side rail.
+- **One-handed** narrows the keys to 82% with a side rail.
 - **Perch** turns the whole keyboard into a floating card.
-- **Key pop-ups** float above the top row, over the Whisker bar.
+- **Key pop-ups** float above the top row, over the toolbar.
 
 ## 2. Breeds: keyboard styles
 
-A breed sets the key shape, spacing, enter key, labels, bottom row and native colours. Every feature stays PawKeys' own whichever breed you pick. With the **Auto** coat each breed uses its own light/dark colours; any other coat repaints the breed in that coat.
+A breed sets the key shape, spacing, enter key, labels, bottom row and native colours. Every feature stays PawKeys' own whichever breed you pick. With the **Auto** theme each breed uses its own light/dark colours; any other theme repaints the breed in that theme.
 
 | | Light | Dark |
 |---|---|---|
@@ -85,7 +78,7 @@ A breed sets the key shape, spacing, enter key, labels, bottom row and native co
 | **iPhone**: thin key shadow, `123 · 🙂 · space · return` row, text enter key that turns blue for send, search and go | ![](ui/50_breed_iphone.png) | ![](ui/51_breed_iphone_dark.png) |
 | **Google**: Gboard row with an emoji key, pill-shaped enter key, `?123` | ![](ui/50_breed_google.png) | ![](ui/51_breed_google_dark.png) |
 
-Pick a breed in **Den → Breeds** or **Settings → Look → Breed**.
+Pick a breed in **Menu → Breeds** or **Settings → Look → Breed**.
 
 | Breeds panel | iPhone symbols page (`#+=`, blue "search") |
 |---|---|
@@ -105,7 +98,7 @@ Pick a breed in **Den → Breeds** or **Settings → Look → Breed**.
 
 - **Rows:** `q w e r t y u i o p` · `a s d f g h j k l` (inset half a key) · Shift, `z x c v b n m`, Backspace · `123`, `,`, Space, `.`, Enter.
 - **Letters:** 21sp regular. Function labels are 14sp medium with slight letter spacing; icons are 22dp.
-- **Colours:** letter keys use the coat's key colour; Shift, Backspace and `123` use the darker function colour.
+- **Colours:** letter keys use the theme's key colour; Shift, Backspace and `123` use the darker function colour.
 - **Corner hints** (the long-press symbol on each key) are off by default for a cleaner look. Turn them on in Settings → Look.
 - **Number row:** optional; it appears automatically in password fields.
 
@@ -137,38 +130,38 @@ Long-press a symbol for related ones. For example, `$` gives € £ ¥ ₹ ₩ �
 |---|---|
 | ![](ui/08_email.png) | ![](ui/09_url.png) |
 
-- **Email and web fields:** Auto-fix and auto capitals are off. Long-press `.` for `.com .net .org .io`.
-- **Password fields:** the number row shows automatically, there are no Hunches, and nothing is learned.
+- **Email and web fields:** Autocorrect and auto capitals are off. Long-press `.` for `.com .net .org .io`.
+- **Password fields:** the number row shows automatically, there are no Suggestions, and nothing is learned.
 
 ![Password field](ui/10_password.png)
 
-## 7. Whisker bar and Hunches
+## 7. Toolbar and suggestions
 
 **When you're not typing**, the bar holds:
-- 🐾 **Den** on the left;
-- your pinned tools (default: Emoji, Stash, Groom, Translate, Voice);
+- 🐾 **Menu** on the left;
+- your pinned tools (default: Emoji, Clipboard, Text editing, Translate, Voice);
 - ⌄ **Hide** on the right.
 
 Icons are 21dp. The open panel's tool sits on a soft accent-coloured pill.
 
-**While typing**, it shows three **Hunches**:
+**While typing**, it shows three **Suggestions**:
 - The strongest is in the middle, in medium weight.
-- The word **Auto-fix** will use is in the accent colour, with your literal typing on the left so you can keep it.
-- **Tricks** expansions start with `↪`.
-- Long-press a hunch to stop PawKeys suggesting it.
+- The word **Autocorrect** will use is in the accent colour, with your literal typing on the left so you can keep it.
+- **Text shortcuts** expansions start with `↪`.
+- Long-press a suggestion to stop PawKeys suggesting it.
 
-| Auto-fix ready | Completions | Trick (text shortcut) |
+| Autocorrect ready | Completions | Trick (text shortcut) |
 |---|---|---|
 | ![](ui/12_suggestions_autocorrect.png) | ![](ui/13_suggestions_completions.png) | ![](ui/14_suggestions_shortcut.png) |
 
-## 8. Customize the Whisker bar
+## 8. Customize the toolbar
 
-**Den → Customize** switches the Den to pinning mode:
+**Menu → Customize** switches the Menu to pinning mode:
 - Tap tools to pin or unpin them. Badges number each pinned tool by its position on the bar; `+` means not pinned.
 - Up to 5 tools fit. **Reset bar** restores the defaults.
 - The bar above updates live.
 
-| Customize mode | A custom bar (Emoji, Stash, Coats, Sound) |
+| Customize mode | A custom bar (Emoji, Clipboard, Themes, Sound) |
 |---|---|
 | ![](ui/55_den_customize.png) | ![](ui/54_custom_bar.png) |
 
@@ -181,9 +174,9 @@ Icons are 21dp. The open panel's tool sits on a soft accent-coloured pill.
 - **Key pop-up:** a white bubble with a 28sp letter and a soft shadow.
 - **Long-press:** after 300ms (adjustable from 150 to 800ms) a row of alternatives appears. Slide to choose, then lift. The selected cell is filled with the accent colour. The popup wraps into two rows if needed and never leaves the screen.
 
-## 10. Gestures: Flicks, Prowl, Scoot, Scratch
+## 10. Gestures: Flicks, Prowl, Cursor control, Swipe to delete
 
-Choose under **Settings → Gestures → Swipe on letters**: **Flicks + Prowl** (default), Flicks only, Prowl only, or off. Cycle it from the Den with the Gestures tool.
+Choose under **Settings → Gestures → Swipe on letters**: **Flicks + Prowl** (default), Flicks only, Prowl only, or off. Cycle it from the Menu with the Gestures tool.
 
 **Flicks + Prowl** tells the two apart by how you swipe:
 - **Flick:** quick (under 0.26 s), short (under about 2.4 keys) and straight.
@@ -193,17 +186,17 @@ Choose under **Settings → Gestures → Swipe on letters**: **Flicks + Prowl** 
 
 | Flick | Does |
 |---|---|
-| Right | Space (and applies Auto-fix) |
+| Right | Space (and applies Autocorrect) |
 | Right again | Full stop + space |
 | Down / up after a full stop | Cycles `. , ? ! : ;` |
 | Left | Deletes the previous word |
-| Down / up after a word | Swaps it for the next or previous hunch |
+| Down / up after a word | Swaps it for the next or previous suggestion |
 | Up, with nothing to cycle | Shift |
 
 **Prowl** (swipe typing). Draw the word across the letters:
 - **Trail:** a smooth curve that's thin and faint at the tail, bold at the finger, and fades out when you lift.
 - **Cat:** a small cat in the accent colour gallops after your fingertip. Its legs cycle as it moves, the tail sways, it turns to face the way you're going and tilts on up/down strokes. Turn it off in Settings → Gestures → Running cat.
-- **Choosing words:** the best match is inserted with an automatic space; alternatives appear as Hunches.
+- **Choosing words:** the best match is inserted with an automatic space; alternatives appear as Suggestions.
 - **Backspace** straight after removes the whole word.
 
 | Running right… | …turning left |
@@ -211,17 +204,17 @@ Choose under **Settings → Gestures → Swipe on letters**: **Flicks + Prowl** 
 | ![](ui/18_swipe_typing.png) | ![](ui/18b_swipe_typing_turn.png) |
 
 **These work in every mode:**
-- **Scoot:** slide along the spacebar to move the cursor.
-- **Scratch:** slide left from Backspace to select whole words; lift to erase them, or slide back to cancel.
+- **Cursor control:** slide along the spacebar to move the cursor.
+- **Swipe to delete:** slide left from Backspace to select whole words; lift to erase them, or slide back to cancel.
 - **Hold Backspace** to repeat, speeding up.
 - **Long-press the spacebar** to switch keyboards.
 
-## 11. Den
+## 11. Menu
 
-![Den](ui/20_paw_menu.png)
+![Menu](ui/20_paw_menu.png)
 
-- **Layout:** five columns of tools, scrollable. Each tool is an icon in a soft circle with a small label. Tools that are switched on (Single paw, Perch, Number row, Gestures, Sound, Haptics) get an accent-tinted circle.
-- **Tools:** Emoji · Stickers · GIFs · Translate · Voice · Stash · Groom · Single paw · Perch · Stretch · Coats · Breeds · Number row · Gestures (Flicks / Prowl / off) · Sound (Silent / Click / Kitten / Cat / Duck) · Haptics · Tricks · Settings.
+- **Layout:** five columns of tools, scrollable. Each tool is an icon in a soft circle with a small label. Tools that are switched on (One-handed, Perch, Number row, Gestures, Sound, Haptics) get an accent-tinted circle.
+- **Tools:** Emoji · Stickers · GIFs · Translate · Voice · Clipboard · Text editing · One-handed · Perch · Keyboard size · Themes · Breeds · Number row · Gestures (Flicks / Prowl / off) · Sound (Silent / Click / Kitten / Cat / Duck) · Haptics · Text shortcuts · Settings.
 
 ## 12. Emoji and emoji search
 
@@ -256,9 +249,9 @@ Choose under **Settings → Gestures → Swipe on letters**: **Flicks + Prowl** 
 - **Your key:** GIFs need **your own free GIPHY key**. Create one at developers.giphy.com, then paste it into **Settings → GIFs → GIPHY key**. It stays on your phone.
 - **"Powered by GIPHY"** is shown, as GIPHY's terms require.
 
-## 15. Stash (clipboard)
+## 15. Clipboard
 
-| Stash | Pinned clip |
+| Clipboard | Pinned clip |
 |---|---|
 | ![](ui/23_clipboard.png) | ![](ui/23b_clipboard_pinned.png) |
 
@@ -266,9 +259,9 @@ Choose under **Settings → Gestures → Swipe on letters**: **Flicks + Prowl** 
 - **Pin and delete:** 📌 pins a clip to keep it forever; 🗑 deletes it. **Clear all** keeps pinned clips.
 - **Passwords:** text marked sensitive by the app it came from (e.g. password managers) is never kept.
 
-## 16. Groom (text editing)
+## 16. Text editing
 
-| Groom | Select mode on |
+| Text editing | Select mode on |
 |---|---|
 | ![](ui/24_text_editing.png) | ![](ui/24b_text_editing_select.png) |
 
@@ -283,7 +276,7 @@ Choose under **Settings → Gestures → Swipe on letters**: **Flicks + Prowl** 
 |---|---|
 | ![](ui/62_translate.png) | ![](ui/63_translate_languages.png) |
 
-- **Bar:** Translate replaces the Whisker bar with `[From ▾] ⇄ [To ▾] ✕` and a line showing what you type and the live translation.
+- **Bar:** Translate replaces the toolbar with `[From ▾] ⇄ [To ▾] ✕` and a line showing what you type and the live translation.
 - **Inserting:** your typing goes into the bar, not the app. **Insert** (or Enter) puts the translation into the app.
 - **Languages:** 26 to choose from; swap direction with ⇄. The default is English → Hindi.
 - **On-device:** uses Google ML Kit. Each language downloads once (~30 MB), then translation works offline and your text never leaves the phone.
@@ -296,9 +289,9 @@ Choose under **Settings → Gestures → Swipe on letters**: **Flicks + Prowl** 
 - **Typing:** words appear in the app as you speak and are committed when you pause, with automatic spacing and sentence capitals.
 - **Recognizer:** uses the phone's own speech recognizer. The first use asks for microphone permission. Typing any key stops listening.
 
-## 19. Coats (colour themes)
+## 19. Themes
 
-![Coats panel](ui/25_themes_panel.png)
+![Themes panel](ui/25_themes_panel.png)
 
 | Calico | Tuxedo | Siamese |
 |---|---|---|
@@ -308,7 +301,7 @@ Choose under **Settings → Gestures → Swipe on letters**: **Flicks + Prowl** 
 |---|---|---|
 | ![](ui/30_theme_ragdoll.png) | ![](ui/30_theme_panther.png) | ![](ui/30_theme_contrast.png) |
 
-| Coat | Background | Key | Function key | Text | Accent |
+| Theme | Background | Key | Function key | Text | Accent |
 |---|---|---|---|---|---|
 | Calico | `#F1F2F5` | `#FFFFFF` | `#E2E4E9` | `#1A1B1F` | `#D9773A` ginger |
 | Tuxedo | `#111113` | `#242428` | `#1A1A1D` | `#EDEDF0` | `#EFA262` |
@@ -319,21 +312,21 @@ Choose under **Settings → Gestures → Swipe on letters**: **Flicks + Prowl** 
 
 **Auto** (the default) uses the breed's own light and dark colours.
 
-## 20. Stretch, Single paw and Perch
+## 20. Keyboard size, One-handed and Perch
 
-| Stretch (keys resize live) | Stretch at 85% |
+| Keyboard size (keys resize live) | Keyboard size at 85% |
 |---|---|
 | ![](ui/26_keyboard_size.png) | ![](ui/29_size_small.png) |
 
-| Single paw: right | Single paw: left |
+| One-handed: right | One-handed: left |
 |---|---|
 | ![](ui/27_one_handed_right.png) | ![](ui/28_one_handed_left.png) |
 
-**Stretch**
+**Keyboard size**
 - `−` and `+` change the height in 5% steps from 70% to 140%; Reset goes back to 100%; ✓ saves.
 - In landscape the keyboard is drawn at 78% of the chosen height.
 
-**Single paw**
+**One-handed**
 - The keys take 82% of the width on your side.
 - The rail has "full width" and "move to the other side" buttons.
 
@@ -346,7 +339,7 @@ Choose under **Settings → Gestures → Swipe on letters**: **Flicks + Prowl** 
 
 ## 21. Key sounds
 
-Pick in **Settings → Feel → Sound** (with a volume slider), or tap **Sound** in the Den to cycle through them; each plays a preview.
+Pick in **Settings → Feel → Sound** (with a volume slider), or tap **Sound** in the Menu to cycle through them; each plays a preview.
 
 | Sound | Character |
 |---|---|
@@ -361,7 +354,7 @@ Pick in **Settings → Feel → Sound** (with a volume slider), or tap **Sound**
 
 ## 22. Settings app
 
-| Settings | Tricks |
+| Settings | Text shortcuts |
 |---|---|
 | ![](ui/40_settings.png) | ![](ui/41_text_shortcuts.png) |
 
@@ -369,16 +362,77 @@ Pick in **Settings → Feel → Sound** (with a volume slider), or tap **Sound**
 
 | Section | Settings |
 |---|---|
-| **Look** | Breed, Coat, Key outlines, Number row, Corner hints, Stretch, Single paw |
-| **Typing** | Hunches, Auto-fix, Next-word hunches, Memory, Clean hunches, Auto capitals, Double-space full stop, Smart spacing, Tricks, Clear memory |
-| **Gestures** | Swipe on letters (Flicks / Prowl / off), Scoot, Scratch, Running cat |
+| **Look** | Breed, Theme, Key outlines, Number row, Corner hints, Keyboard size, One-handed |
+| **Typing** | Suggestions, Autocorrect, Next-word suggestions, Memory, Clean suggestions, Auto capitals, Double-space full stop, Smart spacing, Text shortcuts, Clear memory |
+| **Gestures** | Swipe on letters (Flicks / Prowl / off), Cursor control, Swipe to delete, Running cat |
 | **Feel** | Key sound, Sound, Sound volume, Haptics, Haptic strength, Key pop-up, Long-press delay |
 | **GIFs** | GIPHY key |
-| **Stash** | Keep copied text |
+| **Clipboard** | Keep copied text |
 
 ---
 
-## 23. Feature list
+## 23. Keyboard view: Minimal and Invisible
+
+Swipe **down with two fingers** on the keys to step from the full keyboard to **Minimal**, then **Invisible**; swipe **up with two fingers** to go back. Fast two-thumb typing still types both letters. Also in Settings → Keyboard view.
+
+- **Minimal** hides the toolbar and shrinks the bottom row to 123 · space · enter.
+- **Invisible** hides the keys but keeps them working: for people who type by memory, with autocorrect doing the rest.
+
+| Minimal | Invisible |
+|---|---|
+| ![](ui/70_minimal.png) | ![](ui/71_invisible.png) |
+
+## 24. Sizes, typing effects and more themes
+
+**Keyboard size** has three presets, **Original**, **Small** and **Tiny**, plus − / + for fine steps (toolbar → Keyboard size, or Settings).
+
+**Typing effect** (Settings → Typing effect): **Pop** (the key swells), **Ripple** (a circle spreads from your finger) or **Glow** (the key lights up), in the theme's accent colour.
+
+Six new themes: **Sage**, **Rose**, **Lavender** (light) and **Midnight**, **Ocean**, **Graphite** (dark).
+
+| Tiny, with the size bar | Ripple effect |
+|---|---|
+| ![](ui/72_size_tiny.png) | ![](ui/73_ripple.png) |
+
+| Sage | Rose | Lavender |
+|---|---|---|
+| ![](ui/30_theme_sage.png) | ![](ui/30_theme_rose.png) | ![](ui/30_theme_lavender.png) |
+
+| Midnight | Ocean | Graphite |
+|---|---|---|
+| ![](ui/30_theme_midnight.png) | ![](ui/30_theme_ocean.png) | ![](ui/30_theme_graphite.png) |
+
+## 25. Layouts and languages
+
+**Keyboard layout** (Settings): QWERTY, **QWERTZ**, **AZERTY**, **Dvorak** or **Colemak**. Prowl, Flicks and autocorrect all read the real key positions, so they work the same on every layout.
+
+| AZERTY | QWERTZ |
+|---|---|
+| ![](ui/74_layout_azerty.png) | ![](ui/74_layout_qwertz.png) |
+
+| Dvorak | Colemak |
+|---|---|
+| ![](ui/74_layout_dvorak.png) | ![](ui/74_layout_colemak.png) |
+
+**Languages** (Settings): English, Español, Français, Deutsch, Português, Italiano. Pick two or more for **bilingual typing**: suggestions, autocorrect and Prowl use all of them at once, with no switching. Accents are optional: type `manana` and PawKeys offers **mañana**. The spacebar shows your languages (EN · ES).
+
+![Bilingual typing](ui/75_bilingual.png)
+
+## 26. Smarter typing
+
+- **Spatial autocorrect.** Autocorrect looks at *where* you tapped, not just which key: a tap on the edge of f towards g makes "fot" → **got**, not "for".
+- **Missing spaces.** "thecat" or "thebcat" (space bar missed) becomes **the cat**.
+- **Next-word prediction out of the box.** After a space, the bar suggests the next word ("how are" → **you**), from a built-in phrase list mixed with what PawKeys learns from you (yours come first).
+- **Back to letters after a symbol.** On the symbols page, typing a symbol and then a space returns you to the letters.
+- **Calculator.** Type a sum like `12*3`, `(4+6)/4`, `2^10` or `15% of 80`: the answer appears in the bar; tap it to add **= 36**. Dates and phone numbers are ignored.
+
+## 27. One-time codes
+
+When a text with a sign-in code arrives, the code appears on the toolbar: **🔑 482 910 · Paste**. One tap types it. Turn on in Settings → One-time codes (Android needs Notification access, so PawKeys can read the code; nothing leaves your phone). On iPhone, tap **Copy code** on the message notification and the code shows on the toolbar.
+
+![One-time code chip](ui/69_otp_chip.png)
+
+## 28. Feature list
 
 **F** = from Fleksy · **S** = from Samsung Keyboard · **🐾** = PawKeys' own · ✅ = built and tested
 
@@ -387,39 +441,49 @@ Pick in **Settings → Feel → Sound** (with a volume slider), or tap **Sound**
 |---|---|---|
 | ✅ | Minimal, spacious PawKeys breed | 🐾 |
 | ✅ | Breeds: Samsung, iPhone, Google styles with native colours | 🐾 |
-| ✅ | Six coats + Auto, key outlines, high contrast | S + 🐾 |
-| ✅ | Stretch (keyboard size), Single paw, Perch (floating) | S |
+| ✅ | Twelve themes + Auto, key outlines, high contrast | S + 🐾 |
+| ✅ | Keyboard sizes Original / Small / Tiny | F |
+| ✅ | Typing effects: Pop, Ripple, Glow | F |
+| ✅ | Minimal and Invisible keyboard (two-finger swipe) | F |
+| ✅ | Keyboard size (keyboard size), One-handed, Perch (floating) | S |
 | ✅ | Number row, corner hints | S |
 
 ### Typing
 | | Feature | From |
 |---|---|---|
-| ✅ | Three Hunches, best in the middle | S |
-| ✅ | Auto-fix with backspace undo; typos on neighbouring keys weigh less | S/F |
-| ✅ | Memory: learns new words; next-word hunches | S |
-| ✅ | Long-press a hunch to remove it; clean hunches | S |
-| ✅ | Tricks (text shortcuts) with an editor | S |
+| ✅ | Three Suggestions, best in the middle | S |
+| ✅ | Autocorrect with backspace undo; typos on neighbouring keys weigh less | S/F |
+| ✅ | Memory: learns new words; next-word suggestions | S |
+| ✅ | Long-press a suggestion to remove it; clean suggestions | S |
+| ✅ | Text shortcuts (text shortcuts) with an editor | S |
 | ✅ | Auto capitals, double-space full stop, smart spacing | S/F |
-| ✅ | Backspacing into a word brings its hunches back | S |
+| ✅ | Backspacing into a word brings its suggestions back | S |
 | ✅ | Password and incognito fields: no learning | S |
+| ✅ | Spatial autocorrect (uses where you tapped) and missing-space fixes | F |
+| ✅ | Built-in next-word prediction | F |
+| ✅ | Layouts: QWERTY, QWERTZ, AZERTY, Dvorak, Colemak | F |
+| ✅ | Languages: English, Spanish, French, German, Portuguese, Italian; bilingual typing | F |
+| ✅ | Back to letters after a symbol and a space | F |
+| ✅ | Inline calculator in the suggestion bar | F |
+| ✅ | One-time codes on the toolbar | S |
 
 ### Gestures
 | | Feature | From |
 |---|---|---|
 | ✅ | Flicks + Prowl together (default): quick short swipes are Flicks, longer or turning ones are Prowl | 🐾 |
-| ✅ | Flicks: space, full stop, delete word, cycle hunches and punctuation | F |
+| ✅ | Flicks: space, full stop, delete word, cycle suggestions and punctuation | F |
 | ✅ | Prowl: swipe typing with a curved trail and a running cat | S + 🐾 |
-| ✅ | Scoot, Scratch, hold-to-repeat backspace, long-press space to switch keyboards | S |
+| ✅ | Cursor control, Swipe to delete, hold-to-repeat backspace, long-press space to switch keyboards | S |
 
 ### Tools
 | | Feature | From |
 |---|---|---|
-| ✅ | Den with every tool; customizable Whisker bar | S |
+| ✅ | Menu with every tool; customizable toolbar | S |
 | ✅ | Emoji with categories, recents, a Cats tab and search | S + 🐾 |
 | ✅ | Stickers: the Whiskers cat pack | S + 🐾 |
 | ✅ | GIFs from GIPHY (your own key) | S |
-| ✅ | Stash: clipboard history with pins | S |
-| ✅ | Groom: cursor, select, copy, cut, paste, undo, redo | S |
+| ✅ | Clipboard: clipboard history with pins | S |
+| ✅ | Text editing: cursor, select, copy, cut, paste, undo, redo | S |
 | ✅ | Translate, on-device | S |
 | ✅ | Voice typing | S |
 | ✅ | Key sounds: click, kitten, cat, duck | 🐾 |
@@ -427,13 +491,13 @@ Pick in **Settings → Feel → Sound** (with a volume slider), or tap **Sound**
 ### Not built yet
 | Feature | Notes |
 |---|---|
-| Other languages for typing | Needs a word list and layout per language |
+| More languages | Each needs a word list; layouts already exist |
 | Handwriting | Large separate feature |
 | Bitmoji / AR emoji | Needs Snap's SDK or Samsung's own services |
 
 ---
 
-## 24. iPhone version
+## 29. iPhone version
 
 The iPhone version in `ios/` uses the same design, names, word list and logic, with iPhone-native icons. Its images are rendered on GitHub's iPhone simulator. To install it, see [ios/INSTALL.md](../ios/INSTALL.md).
 
@@ -441,15 +505,15 @@ The iPhone version in `ios/` uses the same design, names, word list and logic, w
 |---|---|
 | ![](ui/ios_breed_pawkeys.png) | ![](ui/ios_breed_iphone_dark.png) |
 
-| Google breed | Hunches with Auto-fix |
+| Google breed | Suggestions with Autocorrect |
 |---|---|
 | ![](ui/ios_breed_google.png) | ![](ui/ios_hunches.png) |
 
-| Den | Emoji |
+| Menu | Emoji |
 |---|---|
 | ![](ui/ios_den.png) | ![](ui/ios_emoji.png) |
 
-| Groom | Stickers |
+| Text editing | Stickers |
 |---|---|
 | ![](ui/ios_groom.png) | ![](ui/ios_stickers.png) |
 
@@ -460,9 +524,9 @@ The iPhone version in `ios/` uses the same design, names, word list and logic, w
 | | iPhone |
 |---|---|
 | Stickers, GIFs | Copied for you to paste |
-| Groom | No select mode; keyboards can't select text |
-| Scratch | Shows "Erase N words", then deletes on release |
+| Text editing | No select mode; keyboards can't select text |
+| Swipe to delete | Shows "Erase N words", then deletes on release |
 | Translate | Apple's on-device translation, iOS 18+ |
 | Voice, Perch | Not available on iPhone |
 | Settings | Inside the keyboard (paw → Settings) |
-| Sounds, haptics, Stash, paste, GIFs | Need Allow Full Access |
+| Sounds, haptics, Clipboard, paste, GIFs | Need Allow Full Access |
