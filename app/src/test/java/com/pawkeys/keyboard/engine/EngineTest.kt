@@ -134,4 +134,18 @@ class EngineTest {
         assertEquals("the cat", dict.autocorrect("thebcat"))
         assertNull(dict.autocorrect("together"))
     }
+
+    @Test fun calculatorFindsSums() {
+        assertEquals("36", Calculator.find("12*3")?.value)
+        assertEquals("36", Calculator.find("it costs 12 x 3")?.value)
+        assertEquals("2.5", Calculator.find("(4+6)/4=")?.value)
+        assertEquals("1024", Calculator.find("2^10")?.value)
+        assertEquals("12", Calculator.find("15% of 80")?.value)
+        assertEquals("0.3333333333", Calculator.find("1÷3")?.value)
+        assertNull(Calculator.find("2026"))
+        assertNull(Calculator.find("call me at 555-1234"))
+        assertNull(Calculator.find("on 12/03/2026"))
+        assertNull(Calculator.find("box 3"))
+        assertNull(Calculator.find("hello"))
+    }
 }

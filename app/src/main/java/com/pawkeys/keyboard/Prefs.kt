@@ -97,6 +97,10 @@ class Prefs(context: Context) {
     val learnWords get() = sp.getBoolean(LEARN_WORDS, true)
     val blockOffensive get() = sp.getBoolean(BLOCK_OFFENSIVE, true)
     val nextWordPrediction get() = sp.getBoolean(NEXT_WORD, true)
+    /** Offer the answer when a sum is typed ("12*3" → "= 36"). */
+    val calculator get() = sp.getBoolean(CALCULATOR, true)
+    /** After a symbol and a space, go back to the letters. */
+    val autoReturn get() = sp.getBoolean(AUTO_RETURN, true)
 
     /** "both" (Flicks + Prowl), "fleksy" (Flicks only), "glide" (Prowl only) or "off". */
     var gestureMode: String
@@ -142,6 +146,8 @@ class Prefs(context: Context) {
         const val LEARN_WORDS = "learn_words"
         const val BLOCK_OFFENSIVE = "block_offensive"
         const val NEXT_WORD = "next_word"
+        const val CALCULATOR = "calculator"
+        const val AUTO_RETURN = "auto_return"
         const val GESTURE_MODE = "gesture_mode"
         const val SPACE_CURSOR = "space_cursor"
         const val DELETE_SWIPE = "delete_swipe"

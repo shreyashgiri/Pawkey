@@ -45,6 +45,12 @@
         <SwitchPreferenceCompat app:key="next_word" app:title="Next-word suggestions"
             app:summary="Predict the next word from how you write" app:defaultValue="true"
             app:dependency="suggestions" app:iconSpaceReserved="false" />
+        <SwitchPreferenceCompat app:key="calculator" app:title="Calculator"
+            app:summary="Type a sum like 12*3 and the answer appears in the suggestion bar" app:defaultValue="true"
+            app:iconSpaceReserved="false" />
+        <SwitchPreferenceCompat app:key="auto_return" app:title="Back to letters after a symbol"
+            app:summary="After typing a symbol and a space, show the letters again" app:defaultValue="true"
+            app:iconSpaceReserved="false" />
         <SwitchPreferenceCompat app:key="learn_words" app:title="Memory"
             app:summary="Learn new words. Stays on this phone." app:defaultValue="true" app:iconSpaceReserved="false" />
         <SwitchPreferenceCompat app:key="block_offensive" app:title="Block offensive words"

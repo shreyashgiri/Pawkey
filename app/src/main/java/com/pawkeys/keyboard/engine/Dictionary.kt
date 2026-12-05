@@ -12,6 +12,8 @@ data class Suggestion(
     val isCorrection: Boolean = false,
     /** Set for text-shortcut expansions so the strip can show them differently. */
     val isShortcut: Boolean = false,
+    /** The answer to a sum typed before the cursor ("12*3" → 36). */
+    val isCalculation: Boolean = false,
 )
 
 /**

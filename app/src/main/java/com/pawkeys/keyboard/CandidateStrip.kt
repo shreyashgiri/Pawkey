@@ -240,7 +240,11 @@ class CandidateStrip(context: Context, private val listener: Listener) : View(co
             textPaint.color = if (auto) theme.accent else theme.stripText
             textPaint.typeface = if (idx == 0) medium else regular
             if (idx == 0 && !auto) textPaint.color = theme.keyText
-            val label = if (sug.isShortcut) "↪ ${sug.word}" else sug.word
+            val label = when {
+                sug.isShortcut -> "↪ ${sug.word}"
+                sug.isCalculation -> "= ${sug.word}"
+                else -> sug.word
+            }
             val text = TextUtils.ellipsize(label, textPaint, r.width() - dp(16f), TextUtils.TruncateAt.END).toString()
             canvas.drawText(text, r.centerX(), r.centerY() - (textPaint.descent() + textPaint.ascent()) / 2f, textPaint)
         }

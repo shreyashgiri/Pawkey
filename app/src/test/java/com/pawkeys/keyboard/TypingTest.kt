@@ -353,6 +353,26 @@ class TypingTest {
         com.pawkeys.keyboard.engine.KeyProximity.setRows(Layouts.lettersFor("qwerty"))
     }
 
+    @Test fun calculatorAnswerAndBackToLetters() {
+        type("12")
+        ime.onKey(Key('*'.code, "*"))
+        type("3")
+        ShadowLooper.idleMainLooper()
+        val strip = PawKeysIME::class.java.getDeclaredField("currentSuggestions").apply { isAccessible = true }.get(ime) as List<*>
+        val answer = strip.first() as com.pawkeys.keyboard.engine.Suggestion
+        assertEquals("36", answer.word)
+        ime.onSuggestionPicked(0, answer)
+        assertEquals("12*3 = 36", text)
+
+        // Symbols, then a symbol and a space: back on the letters.
+        field.setText("")
+        ime.onKey(Key(Codes.SYMBOLS, ""))
+        ime.onKey(Key('!'.code, "!"))
+        ime.onKey(keys.getValue(Codes.SPACE))
+        val layoutId = PawKeysIME::class.java.getDeclaredField("layoutId").apply { isAccessible = true }.get(ime)
+        assertEquals(LayoutId.QWERTY, layoutId)
+    }
+
     @Test fun oneTimeCodeChipPastesOnce() {
         ime.onCreateInputView()
         ime.onStartInputView(EditorInfo().apply { inputType = InputType.TYPE_CLASS_NUMBER }, false)

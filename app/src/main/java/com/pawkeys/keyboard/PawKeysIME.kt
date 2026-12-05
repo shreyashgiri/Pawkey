@@ -26,6 +26,7 @@ import android.widget.FrameLayout
 import android.widget.LinearLayout
 import android.widget.Toast
 import androidx.core.view.WindowCompat
+import com.pawkeys.keyboard.engine.Calculator
 import com.pawkeys.keyboard.engine.Dictionary
 import com.pawkeys.keyboard.engine.KeyProximity
 import com.pawkeys.keyboard.engine.GlideDecoder
@@ -96,6 +97,8 @@ class PawKeysIME : InputMethodService(),
     // ---- editor ----
     private var baseLayout = LayoutId.QWERTY
     private var layoutId = LayoutId.QWERTY
+    /** Something was typed on the symbols page since it opened (for returning to letters after a space). */
+    private var typedOnSymbols = false
     private var variant = FieldVariant.TEXT
     private var suggestionsOn = false
     private var autocorrectOn = false
@@ -382,6 +385,7 @@ class PawKeysIME : InputMethodService(),
 
     private fun setLayout(id: LayoutId) {
         layoutId = id
+        typedOnSymbols = false
         if (root == null) return
         val minimal = prefs.viewMode != "full" && id != LayoutId.NUMPAD && id != LayoutId.PHONE
         keyboardView.slimLastRow = minimal
@@ -437,6 +441,7 @@ class PawKeysIME : InputMethodService(),
         if (translating) { translateType(raw); return }
         if (searchingEmoji) { emojiQuery.append(raw); refreshEmojiSearch(); return }
         val ic = currentInputConnection ?: return
+        if (layoutId == LayoutId.SYMBOLS || layoutId == LayoutId.SYMBOLS_MORE) typedOnSymbols = true
         punctIndex = -1
         var text = raw
         if (layoutId == LayoutId.QWERTY && shift != ShiftState.OFF && text.length == 1 && text[0].isLetter()) text = text.uppercase()
@@ -540,6 +545,10 @@ class PawKeysIME : InputMethodService(),
         lastAutoSpace = false
         lastKeyWasSpace = true
         manualShift = false
+        // Back to the letters after a symbol and a space ("Hi :) |" or "it's 5$ |").
+        if (typedOnSymbols && prefs.autoReturn && variant == FieldVariant.TEXT &&
+            (layoutId == LayoutId.SYMBOLS || layoutId == LayoutId.SYMBOLS_MORE)
+        ) setLayout(LayoutId.QWERTY)
         updateShift()
         updateSuggestions()
     }
@@ -899,6 +908,12 @@ class PawKeysIME : InputMethodService(),
             return
         }
         val dict = dictionary
+        val calc = if (prefs.calculator && !isPassword) Calculator.find(textBefore(64)) else null
+        if (calc != null) {
+            currentSuggestions = listOf(Suggestion(calc.value, 0.0, isCalculation = true))
+            strip.setSuggestions(currentSuggestions, -1)
+            return
+        }
         if (composing.isNotEmpty()) {
             val typed = composing.toString()
             if (glideAlternatives.isNotEmpty()) {
@@ -953,6 +968,24 @@ class PawKeysIME : InputMethodService(),
     override fun onSuggestionPicked(index: Int, suggestion: Suggestion) {
         val ic = currentInputConnection ?: return
         feedback.tick()
+        if (suggestion.isCalculation) {
+            // Keep the sum as typed and add the answer: "12*3" → "12*3 = 36", "12*3=" → "12*3=36".
+            ic.beginBatchEdit()
+            if (composing.isNotEmpty()) { ic.finishComposingText(); composing.clear() }
+            val before = textBefore(1)
+            ic.commitText(when {
+                before == "=" -> suggestion.word
+                before == " " -> "= ${suggestion.word}"
+                else -> " = ${suggestion.word}"
+            }, 1)
+            ic.endBatchEdit()
+            composingExact = false
+            glideAlternatives = emptyList()
+            lastCommit = null
+            lastCorrection = null
+            updateSuggestions()
+            return
+        }
         val prev = previousWord()
         if (composing.isEmpty()) {
             // Next-word prediction.
