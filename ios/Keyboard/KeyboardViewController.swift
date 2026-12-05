@@ -9,6 +9,7 @@ final class KeyboardViewController: UIInputViewController, KeyboardViewDelegate,
     let feedback = Feedback()
     let memory = UserDictionary()
     private(set) var dictionary: WordDictionary?
+    private(set) var nextWords: NextWords?
     private var glide: GlideDecoder?
 
     let keyboardView = KeyboardView()
@@ -110,7 +111,9 @@ final class KeyboardViewController: UIInputViewController, KeyboardViewDelegate,
                   let text = try? String(contentsOf: url, encoding: .utf8) else { return }
             let d = WordDictionary(text: text)
             let g = GlideDecoder(dictionary: d)
-            DispatchQueue.main.async { self?.dictionary = d; self?.glide = g }
+            let n = Bundle.main.url(forResource: "next_en", withExtension: "txt")
+                .flatMap { try? String(contentsOf: $0, encoding: .utf8) }.map { NextWords(text: $0) }
+            DispatchQueue.main.async { self?.dictionary = d; self?.glide = g; self?.nextWords = n }
         }
     }
 
@@ -280,6 +283,15 @@ final class KeyboardViewController: UIInputViewController, KeyboardViewDelegate,
 
     func insert(_ s: String) { textDocumentProxy.insertText(s) }
     func deleteBack(_ n: Int) { for _ in 0..<max(0, n) { textDocumentProxy.deleteBackward() } }
+
+    /// The word before `previous` at the cursor ("how are |" → "how"), for two-word predictions.
+    private func wordBefore(_ previous: String) -> String? {
+        var b = String(before.reversed().drop { $0 == " " }.reversed())
+        guard b.hasSuffix(previous) else { return nil }
+        b = String(b.dropLast(previous.count).reversed().drop { $0 == " " }.reversed())
+        let w = String(b.reversed().prefix { Self.isWordChar($0) }.reversed())
+        return w.contains { $0.isLetter } ? w : nil
+    }
 
     private func previousWord(skipCurrent: Bool) -> String? {
         var b = before
@@ -714,8 +726,10 @@ final class KeyboardViewController: UIInputViewController, KeyboardViewDelegate,
             whisker.show(hunches: currentHunches, autoIndex: auto)
             return
         }
-        if prefs.nextWord && learningOn, let prev = previousWord(skipCurrent: false), before.hasSuffix(" ") {
-            let next = memory.predictNext(prev)
+        if prefs.nextWord, let prev = previousWord(skipCurrent: false), before.hasSuffix(" ") {
+            let learned = learningOn ? memory.predictNext(prev) : []
+            let builtIn = (nextWords?.predict(prev, before: wordBefore(prev)) ?? []).filter { !isBlocked($0) }
+            let next = NextWords.merge(learned, builtIn)
             if !next.isEmpty {
                 currentHunches = next.map { Suggestion(word: applyShift($0)) }
                 whisker.show(hunches: currentHunches, autoIndex: -1)

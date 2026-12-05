@@ -104,6 +104,13 @@ final class PawKeysTests: XCTestCase {
         XCTAssertNil(Calculator.find("hello"))
     }
 
+    func testNextWords() {
+        let n = NextWords(text: "# comment\nare\tyou\twe\nhow are\tyou\tthings\nsee you\tsoon\tlater\t\n")
+        XCTAssertEqual(n.predict("are", before: "how"), ["you", "things", "we"])
+        XCTAssertEqual(n.predict("you", before: "see").first, "soon")
+        XCTAssertEqual(NextWords.merge(["mine", "You"], ["you", "so", "much"]), ["mine", "You", "so"])
+    }
+
     func testEmojiSearch() {
         XCTAssertTrue(EmojiSearch.search("pizza").contains("🍕"))
         XCTAssertTrue(EmojiSearch.search("india").contains("🇮🇳"))

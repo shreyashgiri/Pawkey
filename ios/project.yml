@@ -51,6 +51,8 @@ targets:
       # Shared with the Android app: the word list and the key sounds.
       - path: ../app/src/main/assets/words_en.txt
         buildPhase: resources
+      - path: ../app/src/main/assets/next_en.txt
+        buildPhase: resources
       - path: ../app/src/main/res/raw/key_click.wav
         buildPhase: resources
       - path: ../app/src/main/res/raw/key_kitten.wav
@@ -90,6 +92,8 @@ targets:
         excludes:
           - Info.plist
       - path: ../app/src/main/assets/words_en.txt
+        buildPhase: resources
+      - path: ../app/src/main/assets/next_en.txt
         buildPhase: resources
     settings:
       base:
