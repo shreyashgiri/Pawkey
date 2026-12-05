@@ -45,7 +45,7 @@ final class WordDictionary {
         for t in texts {
             let list = Self.parse(t)
             let total = max(1, list.reduce(0.0) { $0 + Double($1.1) })
-            let scale = englishTotal / total
+            let scale = WordDictionary.englishTotal / total
             for (w, f) in list {
                 let v = Int(min(Double(Int32.max), max(1, Double(f) * scale)))
                 if (best[w] ?? 0) < v { best[w] = v }
