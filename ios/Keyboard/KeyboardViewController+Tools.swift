@@ -267,6 +267,8 @@ extension KeyboardViewController {
                 self.prefs.singlePaw = ["off": "right", "right": "left"][self.prefs.singlePaw] ?? "off"
                 reopen()
             }),
+        ]
+        rows += [
             .section("Typing"),
             .toggle("Suggestions", prefs.hunches, { [weak self] v in self?.prefs.hunches = v }),
             .toggle("Autocorrect", prefs.autoFix, { [weak self] v in self?.prefs.autoFix = v }),
@@ -281,6 +283,8 @@ extension KeyboardViewController {
             .toggle("Smart spacing", prefs.smartSpacing, { [weak self] v in self?.prefs.smartSpacing = v }),
             .choice("Text shortcuts", "\(prefs.tricks.count)", { [weak self] in self?.openPanel(.tricks) }),
             .choice("Clear learned words", "Clear", { [weak self] in self?.memory.clear(); self?.toast("Learned words cleared") }),
+        ]
+        rows += [
             .section("Gestures"),
             .choice("Swipe on letters", ["both": "Flicks + Prowl", "prowl": "Prowl", "off": "Off"][prefs.gestures] ?? "Flicks", { [weak self] in
                 guard let self = self else { return }
@@ -290,6 +294,8 @@ extension KeyboardViewController {
             .toggle("Cursor control", prefs.scoot, { [weak self] v in self?.prefs.scoot = v; self?.applyLook() }),
             .toggle("Swipe to delete", prefs.scratch, { [weak self] v in self?.prefs.scratch = v; self?.applyLook() }),
             .toggle("Running cat", prefs.runningCat, { [weak self] v in self?.prefs.runningCat = v; self?.applyLook() }),
+        ]
+        rows += [
             .section("Feel"),
             .choice("Key sound", Feedback.label(prefs.sound), { [weak self] in
                 guard let self = self else { return }
@@ -305,9 +311,13 @@ extension KeyboardViewController {
                 self.prefs.tapEffect = ["none": "pop", "pop": "ripple", "ripple": "glow"][self.prefs.tapEffect] ?? "none"
                 reopen()
             }),
+        ]
+        rows += [
             .section("One-time codes"),
             .toggle("Offer copied codes", prefs.otpChip, { [weak self] v in self?.prefs.otpChip = v; self?.checkForCopiedCode() }),
             .note("Tap \"Copy code\" on a message notification, and the code shows on the toolbar to paste."),
+        ]
+        rows += [
             .section("GIFs"),
             .choice("GIPHY key", prefs.giphyKey.isEmpty ? "Not set" : "Set", { [weak self] in self?.editGiphyKey() }),
             .note("Create a free key at developers.giphy.com, copy it, then tap GIPHY key → Paste."),
