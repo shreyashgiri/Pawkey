@@ -45,8 +45,20 @@ struct Coat {
                               text: 0xE8E8EA, hint: 0x6E6E75, accent: 0xC6A6FF, onAccent: 0x0E0718, border: UIColor(white: 1, alpha: 0.15), strip: 0xA9A9B0, popup: 0x222226)
     static let contrast = Coat("contrast", "High contrast", dark: true, bg: 0x000000, key: 0x000000, fn: 0x000000, pressed: 0x333300,
                                text: 0xFFE600, hint: 0xFFFFFF, accent: 0xFFE600, onAccent: 0x000000, border: UIColor(hex: 0xFFE600), strip: 0xFFE600, popup: 0x1A1A1A)
+    static let sage = Coat("sage", "Sage", dark: false, bg: 0xEEF2EE, key: 0xFFFFFF, fn: 0xDCE5DC, pressed: 0xC8D6C8,
+                          text: 0x1B241C, hint: 0x8D9A8E, accent: 0x3F8F5B, onAccent: 0xFFFFFF, border: UIColor(hex: 0x1B241C, alpha: 0.08), strip: 0x4B574C, popup: 0xFFFFFF)
+    static let rose = Coat("rose", "Rose", dark: false, bg: 0xF8EEF0, key: 0xFFFFFF, fn: 0xEFDDE1, pressed: 0xE2C7CD,
+                          text: 0x2A1C20, hint: 0xA48D93, accent: 0xD64F72, onAccent: 0xFFFFFF, border: UIColor(hex: 0x2A1C20, alpha: 0.08), strip: 0x5E4A50, popup: 0xFFFFFF)
+    static let lavender = Coat("lavender", "Lavender", dark: false, bg: 0xF1EFF8, key: 0xFFFFFF, fn: 0xE1DCF0, pressed: 0xCEC6E6,
+                          text: 0x1F1B2E, hint: 0x9690AA, accent: 0x7A5AE0, onAccent: 0xFFFFFF, border: UIColor(hex: 0x1F1B2E, alpha: 0.08), strip: 0x504A66, popup: 0xFFFFFF)
+    static let midnight = Coat("midnight", "Midnight", dark: true, bg: 0x0E1424, key: 0x1C2438, fn: 0x151C2E, pressed: 0x2B3550,
+                          text: 0xE6EAF4, hint: 0x7A8399, accent: 0x6EA8FF, onAccent: 0x07142B, border: UIColor(hex: 0xFFFFFF, alpha: 0.12), strip: 0xAEB6C8, popup: 0x232C42)
+    static let ocean = Coat("ocean", "Ocean", dark: true, bg: 0x0B1A1C, key: 0x15292C, fn: 0x102225, pressed: 0x22393D,
+                          text: 0xE2F1F1, hint: 0x6F8E90, accent: 0x3CC8B4, onAccent: 0x04201C, border: UIColor(hex: 0xFFFFFF, alpha: 0.12), strip: 0xA6C2C3, popup: 0x1B3236)
+    static let graphite = Coat("graphite", "Graphite", dark: true, bg: 0x1C1C1E, key: 0x2C2C2E, fn: 0x232325, pressed: 0x3A3A3D,
+                          text: 0xF2F2F4, hint: 0x8A8A90, accent: 0xFFFFFF, onAccent: 0x000000, border: UIColor(hex: 0xFFFFFF, alpha: 0.12), strip: 0xC0C0C6, popup: 0x333336)
 
-    static let all = [calico, tuxedo, siamese, ragdoll, panther, contrast]
+    static let all = [calico, tuxedo, siamese, ragdoll, panther, sage, rose, lavender, midnight, ocean, graphite, contrast]
 
     /// "system" (Auto) follows dark mode using the breed's own colours.
     static func resolve(_ id: String, breed: Breed, dark: Bool) -> Coat {

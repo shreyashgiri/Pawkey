@@ -14,6 +14,11 @@ final class Prefs {
     var numberRow: Bool { get { bool("numberRow", false) } set { d.set(newValue, forKey: "numberRow") } }
     var hints: Bool { get { bool("hints", false) } set { d.set(newValue, forKey: "hints") } }
     var keyOutlines: Bool { get { bool("keyOutlines", false) } set { d.set(newValue, forKey: "keyOutlines") } }
+    /// Typing effect: "none", "pop", "ripple" or "glow".
+    var tapEffect: String { get { str("tapEffect", "none") } set { d.set(newValue, forKey: "tapEffect") } }
+    /// Size presets: Original, Small and Tiny.
+    static let sizePresets: [(String, Int)] = [("Original", 100), ("Small", 85), ("Tiny", 72)]
+    static func sizeName(_ percent: Int) -> String { sizePresets.first { $0.1 == percent }?.0 ?? "Custom (\(percent)%)" }
     /// Stretch: keyboard height in percent.
     var height: Int { get { int("height", 100) } set { d.set(min(140, max(70, newValue)), forKey: "height") } }
     /// "full", "minimal" (no toolbar, slim bottom row) or "invisible" (keys not drawn).

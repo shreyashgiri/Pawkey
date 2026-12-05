@@ -44,6 +44,10 @@ final class KeyboardView: UIView {
     /// Invisible mode: keys still work but aren't drawn.
     var invisible = false { didSet { setNeedsDisplay() } }
     static let slimRow: CGFloat = 0.62
+    /// Typing effect on each key tap: "none", "pop", "ripple" or "glow".
+    var tapEffect = "none"
+    private struct TapFx { let rect: CGRect; let point: CGPoint; let start: CFTimeInterval }
+    private var effects: [TapFx] = []
     /// Height of the transparent area above the keys (the Whisker bar).
     var topInset: CGFloat = 48 { didSet { layoutKeys() } }
 
@@ -154,8 +158,9 @@ final class KeyboardView: UIView {
         } else {
             layout?.rows.forEach { $0.forEach { drawKey(ctx, $0) } }
         }
+        let fxRunning = drawEffects(ctx)
         prowl.showCat = runningCat
-        if prowl.draw(in: ctx, color: coat.accent, eye: coat.background) { startDisplayLink() } else { stopDisplayLink() }
+        if prowl.draw(in: ctx, color: coat.accent, eye: coat.background) || fxRunning { startDisplayLink() } else { stopDisplayLink() }
         if !invisible, let k = previewKey { drawPreview(ctx, k) }
         if popupKey != nil { drawPopup(ctx) }
     }
@@ -553,9 +558,53 @@ final class KeyboardView: UIView {
         return CACurrentMediaTime() - downTime > Self.flickMaxTime || l > unitWidth * Self.flickMaxKeys || (l > unitWidth * 1.2 && straightness() < 0.85)
     }
 
+    private func addEffect(_ key: Key, at p: CGPoint) {
+        guard tapEffect != "none", !invisible else { return }
+        effects.append(TapFx(rect: keyRect(key), point: p, start: CACurrentMediaTime()))
+        if effects.count > 12 { effects.removeFirst() }
+        startDisplayLink()
+    }
+
+    /// Pop: the key swells and fades. Ripple: a circle spreads from the finger. Glow: the key lights up.
+    private func drawEffects(_ ctx: CGContext) -> Bool {
+        guard !effects.isEmpty else { return false }
+        let now = CACurrentMediaTime()
+        let duration: CFTimeInterval = tapEffect == "ripple" ? 0.32 : (tapEffect == "glow" ? 0.26 : 0.2)
+        effects.removeAll { now - $0.start >= duration }
+        for fx in effects {
+            let t = CGFloat((now - fx.start) / duration)
+            let fade = 1 - t
+            let radius = breed.radius
+            switch tapEffect {
+            case "pop":
+                let grow = 1 + 0.18 * t
+                let r = fx.rect.insetBy(dx: -fx.rect.width * (grow - 1) / 2, dy: -fx.rect.height * (grow - 1) / 2)
+                coat.accent.withAlphaComponent(0.28 * fade).setFill()
+                UIBezierPath(roundedRect: r, cornerRadius: radius * grow).fill()
+            case "ripple":
+                ctx.saveGState()
+                UIBezierPath(roundedRect: fx.rect, cornerRadius: radius).addClip()
+                let reach = hypot(fx.rect.width, fx.rect.height) * (0.25 + 0.85 * t)
+                coat.accent.withAlphaComponent(0.32 * fade).setFill()
+                ctx.fillEllipse(in: CGRect(x: fx.point.x - reach, y: fx.point.y - reach, width: reach * 2, height: reach * 2))
+                ctx.restoreGState()
+            case "glow":
+                let path = UIBezierPath(roundedRect: fx.rect, cornerRadius: radius)
+                coat.accent.withAlphaComponent(0.18 * fade).setFill()
+                path.fill()
+                path.lineWidth = 2
+                coat.accent.withAlphaComponent(0.9 * fade).setStroke()
+                path.stroke()
+            default: break
+            }
+        }
+        return !effects.isEmpty
+    }
+
     private func finishTap() {
         guard let k = downKey else { return }
         lastTap = downPoint
+        addEffect(k, at: downPoint)
         longPressWork?.cancel()
         repeatTimer?.invalidate()
         delegate?.keyTapped(k)

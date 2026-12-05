@@ -206,10 +206,13 @@ final class StretchBar: UIView {
     private let label = UILabel()
     private var value: Int
     private let onChange: (Int) -> Void
+    private var presets: [(UIButton, Int)] = []
+    private let coat: Coat
 
     init(coat: Coat, start: Int, onChange: @escaping (Int) -> Void, onDone: @escaping () -> Void) {
         value = start
         self.onChange = onChange
+        self.coat = coat
         super.init(frame: .zero)
         backgroundColor = coat.background
         label.font = .systemFont(ofSize: 14, weight: .semibold)
@@ -217,11 +220,15 @@ final class StretchBar: UIView {
         label.textAlignment = .center
         let minus = PanelKit.button(nil, symbol: "minus", coat: coat) { [weak self] in self?.set((self?.value ?? 100) - 5) }
         let plus = PanelKit.button(nil, symbol: "plus", coat: coat) { [weak self] in self?.set((self?.value ?? 100) + 5) }
-        let reset = PanelKit.button("Reset", coat: coat, size: 14) { [weak self] in self?.set(100) }
         let done = PanelKit.button(nil, symbol: "checkmark", coat: coat, background: coat.accent, tint: coat.onAccent) { onDone() }
-        let row = UIStackView(arrangedSubviews: [minus, label, plus, reset, done])
-        row.spacing = 6
-        for (v, w) in [(minus, 44.0), (plus, 44.0), (reset, 64.0), (done, 44.0)] { v.widthAnchor.constraint(equalToConstant: w).isActive = true }
+        // Presets, like Fleksy: Original, Small, Tiny.
+        presets = Prefs.sizePresets.map { name, percent in
+            (PanelKit.button(name, coat: coat, size: 12) { [weak self] in self?.set(percent) }, percent)
+        }
+        let row = UIStackView(arrangedSubviews: [minus, label, plus] + presets.map { $0.0 } + [done])
+        row.spacing = 5
+        for (v, w) in [(minus, 38.0), (plus, 38.0), (done, 40.0), (label, 44.0)] { v.widthAnchor.constraint(equalToConstant: w).isActive = true }
+        for p in presets.dropFirst() { p.0.widthAnchor.constraint(equalTo: presets[0].0.widthAnchor).isActive = true }
         PanelKit.pin(row, in: self, insets: UIEdgeInsets(top: 6, left: 6, bottom: 6, right: 6))
         update()
     }
@@ -229,7 +236,10 @@ final class StretchBar: UIView {
     required init?(coder: NSCoder) { fatalError() }
 
     private func set(_ v: Int) { value = min(140, max(70, v)); update(); onChange(value) }
-    private func update() { label.text = "Keyboard size  \(value)%" }
+    private func update() {
+        label.text = "\(value)%"
+        for (b, p) in presets { b.configuration?.baseForegroundColor = p == value ? coat.accent : coat.keyText }
+    }
 }
 
 /// Settings, inside the keyboard (iPhone keyboards and their apps can't share settings

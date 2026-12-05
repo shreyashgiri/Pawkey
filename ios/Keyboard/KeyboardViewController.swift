@@ -166,6 +166,7 @@ final class KeyboardViewController: UIInputViewController, KeyboardViewDelegate,
         keyboardView.scoot = prefs.scoot
         keyboardView.scratch = prefs.scratch
         keyboardView.keyPopup = prefs.keyPopup
+        keyboardView.tapEffect = prefs.tapEffect
         keyboardView.runningCat = prefs.runningCat
         keyboardView.invisible = prefs.viewMode == "invisible"
         // Minimal and Invisible hide the toolbar for the most screen space.

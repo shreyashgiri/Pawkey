@@ -240,7 +240,7 @@ extension KeyboardViewController {
             .toggle("Key outlines", prefs.keyOutlines, { [weak self] v in self?.prefs.keyOutlines = v; reopen() }),
             .toggle("Number row", prefs.numberRow, { [weak self] v in self?.prefs.numberRow = v; reopen() }),
             .toggle("Corner hints", prefs.hints, { [weak self] v in self?.prefs.hints = v; reopen() }),
-            .choice("Keyboard size", "\(prefs.height)%", { [weak self] in self?.showStretch() }),
+            .choice("Keyboard size", Prefs.sizeName(prefs.height), { [weak self] in self?.showStretch() }),
             .choice("One-handed", ["left": "Left hand", "right": "Right hand"][prefs.singlePaw] ?? "Off", { [weak self] in
                 guard let self = self else { return }
                 self.prefs.singlePaw = ["off": "right", "right": "left"][self.prefs.singlePaw] ?? "off"
@@ -276,6 +276,11 @@ extension KeyboardViewController {
             }),
             .toggle("Haptics", prefs.haptics, { [weak self] v in self?.prefs.haptics = v }),
             .toggle("Key pop-up", prefs.keyPopup, { [weak self] v in self?.prefs.keyPopup = v; self?.applyLook() }),
+            .choice("Typing effect", ["pop": "Pop", "ripple": "Ripple", "glow": "Glow"][prefs.tapEffect] ?? "None", { [weak self] in
+                guard let self = self else { return }
+                self.prefs.tapEffect = ["none": "pop", "pop": "ripple", "ripple": "glow"][self.prefs.tapEffect] ?? "none"
+                reopen()
+            }),
             .section("One-time codes"),
             .toggle("Offer copied codes", prefs.otpChip, { [weak self] v in self?.prefs.otpChip = v; self?.checkForCopiedCode() }),
             .note("Tap \"Copy code\" on a message notification, and the code shows on the toolbar to paste."),
