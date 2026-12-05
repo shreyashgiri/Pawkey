@@ -373,6 +373,12 @@ class TypingTest {
         assertEquals(LayoutId.QWERTY, layoutId)
     }
 
+    @Test fun predictsTheNextWordOutOfTheBox() {
+        type("how are ")
+        val list = PawKeysIME::class.java.getDeclaredField("currentSuggestions").apply { isAccessible = true }.get(ime) as List<*>
+        assertEquals("you", (list.first() as com.pawkeys.keyboard.engine.Suggestion).word)
+    }
+
     @Test fun oneTimeCodeChipPastesOnce() {
         ime.onCreateInputView()
         ime.onStartInputView(EditorInfo().apply { inputType = InputType.TYPE_CLASS_NUMBER }, false)

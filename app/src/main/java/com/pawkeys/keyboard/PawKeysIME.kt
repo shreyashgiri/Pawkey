@@ -29,6 +29,7 @@ import androidx.core.view.WindowCompat
 import com.pawkeys.keyboard.engine.Calculator
 import com.pawkeys.keyboard.engine.Dictionary
 import com.pawkeys.keyboard.engine.KeyProximity
+import com.pawkeys.keyboard.engine.NextWords
 import com.pawkeys.keyboard.engine.GlideDecoder
 import com.pawkeys.keyboard.engine.Offensive
 import com.pawkeys.keyboard.engine.Suggestion
@@ -97,6 +98,7 @@ class PawKeysIME : InputMethodService(),
     // ---- editor ----
     private var baseLayout = LayoutId.QWERTY
     private var layoutId = LayoutId.QWERTY
+    @Volatile private var nextWords: NextWords? = null
     /** Something was typed on the symbols page since it opened (for returning to letters after a space). */
     private var typedOnSymbols = false
     private var variant = FieldVariant.TEXT
@@ -144,6 +146,7 @@ class PawKeysIME : InputMethodService(),
         OtpStore.onChanged = { android.os.Handler(mainLooper).post { refreshOtp() } }
         thread(name = "pawkeys-dictionary") {
             val d = assets.open("words_en.txt").use { Dictionary(it) }
+            nextWords = runCatching { assets.open("next_en.txt").use { NextWords(it) } }.getOrNull()
             dictionary = d
             glide = GlideDecoder(d)
         }
@@ -943,8 +946,11 @@ class PawKeysIME : InputMethodService(),
             strip.setSuggestions(currentSuggestions, auto)
             return
         }
-        val prev = if (prefs.nextWordPrediction && learningOn) previousWord() else null
-        val predictions = prev?.let { userDict.predictNext(it) }.orEmpty()
+        val prev = if (prefs.nextWordPrediction) previousWord() else null
+        val learned = if (learningOn) prev?.let { userDict.predictNext(it) }.orEmpty() else emptyList()
+        val builtIn = prev?.let { p -> nextWords?.predict(p, wordBefore(p))?.filter { !isBlocked(it) } }.orEmpty()
+        // Only right after a space, so a word still being typed isn't predicted over.
+        val predictions = if (textBefore(1) == " ") NextWords.merge(learned, builtIn) else emptyList()
         if (predictions.isNotEmpty()) {
             currentSuggestions = predictions.map { Suggestion(applyShift(it), 0.0) }
             strip.setSuggestions(currentSuggestions, -1)
@@ -952,6 +958,16 @@ class PawKeysIME : InputMethodService(),
             currentSuggestions = emptyList()
             strip.showToolbar()
         }
+    }
+
+    /** The word before [previous] at the cursor ("how are |" → "how"), for two-word predictions. */
+    private fun wordBefore(previous: String): String? {
+        val before = textBefore(80).trimEnd(' ')
+        if (!before.endsWith(previous)) return null
+        val rest = before.dropLast(previous.length).trimEnd(' ')
+        var i = rest.length
+        while (i > 0 && isWordChar(rest[i - 1])) i--
+        return rest.substring(i).takeIf { it.isNotEmpty() && it.any { c -> c.isLetter() } }
     }
 
     /** The word before the cursor (ignoring the word being typed), for learning and predictions. */

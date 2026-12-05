@@ -1,0 +1,308 @@
+# Built-in next-word predictions for PawKeys (written for this project; public domain).
+# Format: previous word (or two words) <TAB> likely next words, best first.
+# The keyboard mixes these with what it learns from your own typing (yours win).
+a	lot	few	little	good	bit
+about	the	it	that	this	to
+after	the	that	all	work	school
+again	and	later	soon	tomorrow	thanks
+all	the	of	right	good	day
+almost	there	done	home	ready	finished
+already	done	home	there	know	have
+also	I	the	a	need	have
+always	been	be	the	have	love
+am	I	not	going	so	on
+an	hour	hour	idea	email	update
+and	I	the	then	we	you
+any	time	questions	idea	news	other
+anyone	else	know	have	want	seen
+anything	else	you	I	for	to
+are	you	we	they	there	not
+around	the	here	noon	5	the
+as	well	soon	a	much	long
+ask	you	him	her	them	for
+at	the	home	work	least	all
+back	to	home	in	at	soon
+be	there	a	the	able	back
+because	I	of	it	you	the
+been	a	so	there	working	busy
+before	the	I	you	we	that
+being	a	so	there	the	honest
+best	friend	wishes	regards	of	way
+better	than	now	to	late	off
+between	the	us	you	them	two
+both	of	the	us	you	ways
+busy	today	right	with	at	this
+but	I	the	it	you	we
+by	the	the	tomorrow	then	now
+call	me	you	him	her	back
+can	you	I	we	be	do
+can't	wait	believe	make	find	go
+come	to	back	over	on	home
+could	you	be	not	I	we
+day	and	is	of	to	off
+did	you	not	it	he	she
+didn't	know	have	get	want	see
+do	you	it	not	I	that
+does	it	not	he	she	that
+doesn't	matter	work	have	look	know
+doing	well	great	good	this	the
+don't	know	have	want	think	worry
+done	with	yet	now	for	already
+down	the	to	there	here	for
+each	other	time	day	one	of
+either	way	of	one	you	the
+else	is	I	would	can	in
+email	me	you	address	to	from
+enough	time	to	for	of	money
+even	though	if	more	better	the
+evening	and	everyone	to	plans	the
+ever	since	seen	heard	been	again
+every	day	time	week	night	one
+everyone	is	for	else	who	knows
+everything	is	okay	fine	else	alright
+excited	to	for	about	that	now
+feel	free	like	better	so	good
+few	days	minutes	weeks	more	things
+find	out	it	a	the	that
+fine	thanks	with	by	I	and
+first	time	of	thing	day	one
+for	the	you	a	me	your
+free	to	time	today	tomorrow	now
+friday	night	morning	evening	at	or
+from	the	you	home	work	my
+get	the	a	to	back	it
+gets	better	home	back	the	there
+give	me	you	it	up	us
+glad	you	to	that	it	we
+go	to	home	back	out	for
+going	to	on	out	home	well
+good	morning	night	luck	job	idea
+got	it	a	to	home	the
+great	job	day	time	idea	to
+had	a	to	the	been	no
+happy	birthday	to	for	new	anniversary
+has	been	to	a	the	anyone
+have	a	you	to	been	the
+haven't	seen	been	heard	had	done
+having	a	fun	the	dinner	lunch
+he	is	was	said	has	will
+hear	from	you	that	about	back
+help	me	you	with	us	out
+her	to	a	and	the	that
+here	is	and	to	are	in
+hey	how	are	what	guys	there
+hi	how	there	guys	everyone	all
+him	to	a	and	that	the
+his	own	name	way	wife	mom
+home	now	soon	and	at	safe
+hope	you	to	it	all	everything
+how	are	about	is	much	was
+how's	it	everything	work	your	the
+i	am	have	will	think	was
+i'll	be	call	let	send	see
+i'm	going	not	so	sorry	on
+i've	been	got	never	seen	had
+if	you	I	we	it	there
+in	the	a	my	your	an
+is	it	the	a	not	there
+isn't	it	that	he	she	there
+it	is	was	will	would	to
+it's	a	not	been	the	okay
+just	a	wanted	got	saw	need
+keep	in	me	it	up	going
+know	what	if	that	how	you
+last	night	week	time	year	one
+late	night	again	for	today	to
+later	today	tonight	then	on	than
+let	me	you	us	it	him
+let's	go	do	meet	see	get
+like	to	a	the	that	it
+look	at	forward	like	for	into
+looking	forward	for	at	good	into
+lot	of	more	better	to	the
+love	you	it	this	that	the
+lunch	today	tomorrow	at	with	break
+make	sure	it	a	the	this
+many	things	people	times	more	of
+maybe	we	I	you	tomorrow	next
+me	know	to	a	and	the
+meet	you	at	up	me	us
+meeting	at	today	tomorrow	is	in
+minutes	ago	late	away	to	left
+miss	you	it	the	that	them
+more	than	time	of	and	info
+morning	everyone	and	to	at	I
+most	of	likely	important	people	of
+much	better	more	for	as	appreciated
+my	name	phone	mom	friend	way
+need	to	a	help	the	you
+never	mind	been	seen	know	thought
+new	year	one	to	phone	place
+next	week	time	to	year	day
+nice	to	day	work	one	weekend
+night	and	everyone	out	in	to
+no	problem	worries	one	idea	way
+not	sure	yet	a	really	be
+nothing	to	much	else	new	special
+now	I	and	that	on	it
+of	the	course	my	your	it
+off	to	the	work	at	today
+oh	my	no	okay	yeah	wow
+ok	thanks	I	see	so	sure
+okay	thanks	I	see	so	sure
+on	the	my	your	it	a
+once	again	you	I	a	more
+one	of	more	day	thing	time
+only	one	a	thing	if	the
+or	not	something	the	a	two
+other	day	people	one	things	way
+our	team	family	way	new	house
+out	of	the	there	for	to
+over	the	there	here	to	again
+people	are	who	in	to	that
+please	let	call	send	don't	check
+pretty	good	much	sure	well	cool
+probably	be	not	the	going	just
+put	it	the	on	in	a
+quick	question	call	update	reminder	look
+quite	a	good	the	well	sure
+really	good	appreciate	like	want	need
+right	now	away	there	back	here
+safe	travels	trip	and	home	flight
+same	time	here	to	thing	day
+say	that	it	hi	something	I
+says	that	it	he	the	hi
+school	today	tomorrow	and	is	at
+see	you	the	if	it	what
+send	me	you	it	the	a
+she	is	was	said	has	will
+should	be	I	we	have	not
+since	the	I	then	last	you
+so	much	I	sorry	excited	good
+some	of	time	more	people	other
+someone	else	who	to	is	from
+something	else	like	to	for	new
+sometimes	I	it	you	the	we
+soon	as	I	and	thanks	to
+sorry	for	I	to	about	I'm
+sounds	good	great	like	fun	perfect
+start	the	with	to	a	at
+still	have	not	need	at	there
+such	a	as	an	good	great
+sunday	morning	night	at	or	evening
+sure	thing	that	I	you	we
+take	care	a	the	it	your
+talk	to	soon	later	about	tomorrow
+tell	me	you	him	her	them
+than	I	the	you	that	usual
+thank	you	god	goodness	u	everyone
+thanks	for	so	a	again	to
+that	is	I	was	you	would
+that's	a	what	great	why	it
+the	best	same	first	other	way
+their	own	way	home	house	new
+them	to	a	and	know	the
+then	I	we	you	the	it
+there	is	are	was	will	for
+there's	a	no	nothing	something	the
+these	are	days	things	people	two
+they	are	were	will	have	said
+thing	is	I	to	that	about
+things	are	to	I	that	like
+think	I	so	about	it	you
+this	is	week	weekend	morning	one
+those	are	who	were	things	days
+though	I	it	the	that	we
+through	the	it	this	to	a
+time	to	for	and	I	is
+to	the	be	get	go	see
+today	is	and	I	at	was
+together	and	with	again	soon	at
+tomorrow	morning	at	is	night	and
+tonight	at	and	is	for	I
+too	much	late	bad	many	long
+try	to	again	it	and	the
+trying	to	my	the	it	out
+two	weeks	days	of	more	hours
+until	the	I	you	then	next
+up	to	with	for	the	at
+us	know	to	a	and	the
+very	much	good	well	nice	happy
+wait	for	to	a	until	I
+want	to	you	a	me	it
+was	a	the	so	going	just
+wasn't	sure	able	there	that	me
+way	to	more	too	of	home
+we	are	can	have	will	should
+we'll	see	be	talk	have	need
+we're	going	all	not	on	here
+week	and	is	to	I	at
+weekend	and	plans	was	is	at
+welcome	to	home	back	everyone	aboard
+well	I	done	as	be	said
+were	you	not	going	in	the
+what	is	are	time	do	about
+what's	up	going	the	your	new
+when	you	I	is	are	we
+where	are	is	do	you	to
+which	is	one	I	was	means
+while	I	you	the	we	ago
+who	is	are	was	knows	else
+why	not	is	are	did	do
+will	be	you	have	not	do
+with	the	you	me	a	my
+without	the	you	a	any	me
+won't	be	have	let	happen	work
+work	today	tomorrow	on	and	at
+working	on	from	hard	today	at
+would	you	be	like	love	have
+wow	that	thanks	I	so	amazing
+yeah	I	that	it	sure	but
+yes	I	please	it	sir	that
+yesterday	I	and	was	morning	at
+yet	I	but	so	to	another
+you	are	can	have	know	too
+you'll	be	have	need	love	see
+you're	welcome	right	so	the	not
+your	own	help	time	phone	way
+# Two-word context.
+i am	going	not	so	sure	on
+i have	a	to	been	no	never
+i will	be	call	let	send	see
+i think	so	it	that	I	we
+i love	you	it	this	that	the
+i hope	you	it	all	everything	so
+i don't	know	think	have	want	care
+i can't	wait	believe	do	find	make
+i was	going	just	thinking	wondering	in
+i want	to	you	a	it	this
+i need	to	a	you	help	some
+i would	like	be	love	have	say
+how are	you	things	we	they	the
+what are	you	we	they	the	your
+see you	soon	later	tomorrow	there	tonight
+talk to	you	me	him	her	them
+let me	know	see	check	think	try
+thank you	so	for	very	again	all
+thanks for	the	your	everything	letting	sharing
+have a	good	great	nice	look	question
+on my	way	own	phone	side	list
+are you	okay	free	going	sure	coming
+do you	want	have	know	think	need
+in the	morning	evening	meantime	office	end
+at the	moment	end	same	office	time
+for the	first	next	help	update	weekend
+one of	the	my	those	them	us
+going to	be	the	go	get	do
+want to	go	be	get	see	know
+need to	be	get	go	talk	know
+how about	you	we	tomorrow	this	that
+as soon	as	possible
+by the	way	end	time
+good morning	everyone	to	and	how
+good night	and	everyone	sweet	sleep
+happy birthday	to	dear	my	and
+look forward	to
+looking forward	to
+on the	way	other	same	phone	weekend
+all the	best	time	way	same	other

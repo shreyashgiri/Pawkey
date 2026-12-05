@@ -148,4 +148,12 @@ class EngineTest {
         assertNull(Calculator.find("box 3"))
         assertNull(Calculator.find("hello"))
     }
+
+    @Test fun builtInNextWords() {
+        val n = File("src/main/assets/next_en.txt").inputStream().use { NextWords(it) }
+        assertEquals("you", n.predict("are", "how").first())
+        assertTrue("soon" in n.predict("you", "see"))
+        assertTrue(n.predict("thank").contains("you"))
+        assertEquals(listOf("mine", "You", "so"), NextWords.merge(listOf("mine", "You"), listOf("you", "so", "much")))
+    }
 }
