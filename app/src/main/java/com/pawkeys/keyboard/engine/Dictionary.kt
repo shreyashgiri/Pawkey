@@ -236,12 +236,19 @@ class Dictionary(stream: InputStream) {
     }
 }
 
-/** Physical layout of a QWERTY keyboard, used to weigh "near miss" typos as cheaper. */
+/** Physical layout of the keyboard (QWERTY unless set), used to weigh "near miss" typos as cheaper. */
 object KeyProximity {
-    private val pos = HashMap<Char, Pair<Float, Float>>().apply {
-        "qwertyuiop".forEachIndexed { i, c -> put(c, i.toFloat() to 0f) }
-        "asdfghjkl".forEachIndexed { i, c -> put(c, i + 0.5f to 1f) }
-        "zxcvbnm".forEachIndexed { i, c -> put(c, i + 1.5f to 2f) }
+    private val pos = HashMap<Char, Pair<Float, Float>>()
+
+    init { setRows(listOf("qwertyuiop", "asdfghjkl", "zxcvbnm")) }
+
+    /** Letter rows, top to bottom; each row is centred under a ten-key row. */
+    fun setRows(rows: List<String>) {
+        pos.clear()
+        rows.forEachIndexed { r, row ->
+            val offset = (10 - row.length) / 2f
+            row.forEachIndexed { i, c -> pos[c] = i + offset to r.toFloat() }
+        }
     }
 
     fun adjacent(a: Char, b: Char): Boolean {

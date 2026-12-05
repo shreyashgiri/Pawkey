@@ -67,9 +67,26 @@ object Layouts {
 
     /** Minimal mode: the bottom row shrinks to 123 · space · enter. */
     private var minimal = false
+    private var letterRows = listOf("qwertyuiop", "asdfghjkl", "zxcvbnm")
 
-    fun build(id: LayoutId, numberRow: Boolean, variant: FieldVariant, breed: Breed = Breed.PAWKEYS, minimal: Boolean = false): KeyboardLayout {
+    /** Letter rows of each layout. Glide and autocorrect read the real key positions, so all of them work alike. */
+    val LETTER_LAYOUTS = mapOf(
+        "qwerty" to listOf("qwertyuiop", "asdfghjkl", "zxcvbnm"),
+        "qwertz" to listOf("qwertzuiop", "asdfghjkl", "yxcvbnm"),
+        "azerty" to listOf("azertyuiop", "qsdfghjklm", "wxcvbn'"),
+        "dvorak" to listOf("',.pyfgcrl", "aoeuidhtns", "qjkxbmwvz"),
+        "colemak" to listOf("qwfpgjluy", "arstdhneio", "zxcvbkm"),
+    )
+    val LAYOUT_NAMES = listOf("qwerty" to "QWERTY", "qwertz" to "QWERTZ", "azerty" to "AZERTY", "dvorak" to "Dvorak", "colemak" to "Colemak")
+
+    fun lettersFor(name: String) = LETTER_LAYOUTS[name] ?: LETTER_LAYOUTS.getValue("qwerty")
+
+    fun build(
+        id: LayoutId, numberRow: Boolean, variant: FieldVariant, breed: Breed = Breed.PAWKEYS, minimal: Boolean = false,
+        letters: String = "qwerty",
+    ): KeyboardLayout {
         this.minimal = minimal
+        this.letterRows = lettersFor(letters)
         return buildLayout(id, numberRow, variant, breed)
     }
 
@@ -84,12 +101,15 @@ object Layouts {
     private fun qwerty(numberRow: Boolean, variant: FieldVariant, breed: Breed): KeyboardLayout {
         val rows = mutableListOf<List<Key>>()
         if (numberRow) rows.add(numberRowKeys())
-        rows.add("qwertyuiop".mapIndexed { i, c -> letter(c, if (numberRow) null else row1Hints[i].toString()) })
-        rows.add("asdfghjkl".mapIndexed { i, c -> letter(c, row2Hints[i]) })
+        val (r1, r2, r3) = letterRows
+        rows.add(r1.mapIndexed { i, c -> letter(c, if (numberRow) null else row1Hints.getOrNull(i)?.toString()) })
+        rows.add(r2.mapIndexed { i, c -> letter(c, row2Hints.getOrNull(i)) })
+        // Shift and delete fill the rest of the row (at least one key wide).
+        val side = maxOf(1f, (10 - r3.length) / 2f)
         rows.add(buildList {
-            add(Key(Codes.SHIFT, "", width = 1.5f, type = KeyType.FUNCTION, icon = R.drawable.ic_shift))
-            "zxcvbnm".forEachIndexed { i, c -> add(letter(c, row3Hints[i])) }
-            add(Key(Codes.DELETE, "", width = 1.5f, type = KeyType.FUNCTION, icon = R.drawable.ic_backspace))
+            add(Key(Codes.SHIFT, "", width = side, type = KeyType.FUNCTION, icon = R.drawable.ic_shift))
+            r3.forEachIndexed { i, c -> add(letter(c, row3Hints.getOrNull(i))) }
+            add(Key(Codes.DELETE, "", width = side, type = KeyType.FUNCTION, icon = R.drawable.ic_backspace))
         })
         rows.add(bottomRow(breed, breed.symbolsLabel, Codes.SYMBOLS, variant))
         return KeyboardLayout(LayoutId.QWERTY, rows)

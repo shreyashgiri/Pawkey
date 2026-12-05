@@ -357,6 +357,11 @@ class ScreenshotTest {
         Prefs(Robolectric.setupService(PawKeysIME::class.java)).viewMode = "full"
     }
 
+    @Test fun letterLayouts() {
+        for (name in listOf("azerty", "qwertz", "dvorak", "colemak")) render(startIme { it.keyLayout = name }.second, "74_layout_$name")
+        Prefs(Robolectric.setupService(PawKeysIME::class.java)).keyLayout = "qwerty"
+    }
+
     @Test fun sizesAndEffects() {
         val (ime, view) = startIme { it.heightPercent = 72 }
         ime.onToolbarAction(CandidateStrip.ToolbarAction.SIZE)

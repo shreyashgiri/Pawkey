@@ -27,6 +27,7 @@ import android.widget.LinearLayout
 import android.widget.Toast
 import androidx.core.view.WindowCompat
 import com.pawkeys.keyboard.engine.Dictionary
+import com.pawkeys.keyboard.engine.KeyProximity
 import com.pawkeys.keyboard.engine.GlideDecoder
 import com.pawkeys.keyboard.engine.Offensive
 import com.pawkeys.keyboard.engine.Suggestion
@@ -384,7 +385,9 @@ class PawKeysIME : InputMethodService(),
         if (root == null) return
         val minimal = prefs.viewMode != "full" && id != LayoutId.NUMPAD && id != LayoutId.PHONE
         keyboardView.slimLastRow = minimal
-        keyboardView.layout = Layouts.build(id, prefs.numberRow || isPassword, variant, prefs.breed, minimal)
+        val letters = prefs.keyLayout
+        KeyProximity.setRows(Layouts.lettersFor(letters))
+        keyboardView.layout = Layouts.build(id, prefs.numberRow || isPassword, variant, prefs.breed, minimal, letters)
         keyboardView.shiftState = if (id == LayoutId.QWERTY) shift else ShiftState.OFF
     }
 

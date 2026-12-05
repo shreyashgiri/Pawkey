@@ -14,6 +14,9 @@
         <ListPreference app:key="theme" app:title="Theme" app:defaultValue="system"
             app:entries="@array/theme_names" app:entryValues="@array/theme_values"
             app:useSimpleSummaryProvider="true" app:iconSpaceReserved="false" />
+        <ListPreference app:key="key_layout" app:title="Keyboard layout" app:defaultValue="qwerty"
+            app:entries="@array/key_layout_names" app:entryValues="@array/key_layout_values"
+            app:useSimpleSummaryProvider="true" app:iconSpaceReserved="false" />
         <ListPreference app:key="view_mode" app:title="Keyboard view" app:defaultValue="full"
             app:entries="@array/view_names" app:entryValues="@array/view_values"
             app:useSimpleSummaryProvider="true" app:iconSpaceReserved="false" />

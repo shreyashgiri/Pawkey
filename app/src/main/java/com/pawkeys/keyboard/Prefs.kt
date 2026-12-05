@@ -25,6 +25,10 @@ class Prefs(context: Context) {
                 .filter { it.pinnable }
         }
         set(v) = sp.edit().putString(TOOLBAR, v.joinToString(",") { it.name }).apply()
+    /** Letter layout: "qwerty", "qwertz", "azerty", "dvorak" or "colemak". */
+    var keyLayout: String
+        get() = sp.getString(KEY_LAYOUT, "qwerty")!!
+        set(v) = sp.edit().putString(KEY_LAYOUT, v).apply()
     var numberRow: Boolean
         get() = sp.getBoolean(NUMBER_ROW, false)
         set(v) = sp.edit().putBoolean(NUMBER_ROW, v).apply()
@@ -115,6 +119,7 @@ class Prefs(context: Context) {
         const val TOOLBAR = "toolbar_buttons"
         const val KEY_BORDERS = "key_borders"
         const val NUMBER_ROW = "number_row"
+        const val KEY_LAYOUT = "key_layout"
         const val HINT_CHARS = "hint_chars"
         const val HEIGHT = "keyboard_height"
         const val ONE_HANDED = "one_handed"
@@ -151,6 +156,6 @@ class Prefs(context: Context) {
         const val MAX_HEIGHT = 140
 
         /** Settings that change how the keyboard looks and require rebuilding the view. */
-        val VISUAL_KEYS = setOf(THEME, BREED, FLOATING, VIEW_MODE, KEY_BORDERS, NUMBER_ROW, HINT_CHARS, HEIGHT, ONE_HANDED, TAP_EFFECT)
+        val VISUAL_KEYS = setOf(THEME, BREED, FLOATING, VIEW_MODE, KEY_BORDERS, NUMBER_ROW, HINT_CHARS, HEIGHT, ONE_HANDED, TAP_EFFECT, KEY_LAYOUT)
     }
 }

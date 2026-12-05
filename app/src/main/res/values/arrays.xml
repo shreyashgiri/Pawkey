@@ -110,4 +110,18 @@
         <item>ripple</item>
         <item>glow</item>
     </string-array>
+    <string-array name="key_layout_names">
+        <item>QWERTY</item>
+        <item>QWERTZ (German)</item>
+        <item>AZERTY (French)</item>
+        <item>Dvorak</item>
+        <item>Colemak</item>
+    </string-array>
+    <string-array name="key_layout_values">
+        <item>qwerty</item>
+        <item>qwertz</item>
+        <item>azerty</item>
+        <item>dvorak</item>
+        <item>colemak</item>
+    </string-array>
 </resources>

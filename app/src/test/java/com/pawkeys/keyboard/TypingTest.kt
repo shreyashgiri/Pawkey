@@ -323,6 +323,36 @@ class TypingTest {
         assertEquals("hello ", text.lowercase())
     }
 
+    @Test fun otherLayoutsTypeAndGlide() {
+        for (name in listOf("dvorak", "azerty", "colemak", "qwertz")) {
+            Prefs(ime).keyLayout = name
+            ShadowLooper.idleMainLooper()
+            field.setText("")
+            ime.onCreateInputView()
+            ime.onStartInputView(EditorInfo().apply { inputType = InputType.TYPE_CLASS_TEXT }, false)
+            // Starting may rebuild the view after a style change; use the live one.
+            val live = PawKeysIME::class.java.getDeclaredField("root").apply { isAccessible = true }.get(ime) as android.view.View
+            val kv = keyboardFor(live)
+            assertEquals(Layouts.lettersFor(name)[0][1], kv.layout!!.rows[0][1].label[0])
+            val c = kv.letterCenters()
+            fun touch(action: Int, p: Pair<Float, Float>) {
+                val e = android.view.MotionEvent.obtain(0, android.os.SystemClock.uptimeMillis(), action, p.first, p.second, 0)
+                kv.dispatchTouchEvent(e); e.recycle()
+            }
+            // Prowl through t-h-e-r-e on this layout.
+            val path = "there".map { c.getValue(it) }
+            touch(android.view.MotionEvent.ACTION_DOWN, path[0])
+            for (i in 0 until path.size - 1) for (st in 1..8) {
+                val t = st / 8f
+                touch(android.view.MotionEvent.ACTION_MOVE, path[i].first + (path[i + 1].first - path[i].first) * t to path[i].second + (path[i + 1].second - path[i].second) * t)
+            }
+            touch(android.view.MotionEvent.ACTION_UP, path.last())
+            assertEquals(name, "there", text.lowercase().trim())
+        }
+        Prefs(ime).keyLayout = "qwerty"
+        com.pawkeys.keyboard.engine.KeyProximity.setRows(Layouts.lettersFor("qwerty"))
+    }
+
     @Test fun oneTimeCodeChipPastesOnce() {
         ime.onCreateInputView()
         ime.onStartInputView(EditorInfo().apply { inputType = InputType.TYPE_CLASS_NUMBER }, false)
