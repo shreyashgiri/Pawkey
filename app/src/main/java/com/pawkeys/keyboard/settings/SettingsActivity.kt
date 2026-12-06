@@ -32,7 +32,7 @@ class SettingsActivity : AppCompatActivity() {
         val dp = resources.displayMetrics.density
         val root = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
         root.addView(MaterialToolbar(this).apply {
-            title = "PawKeys"
+            title = "PawKeys Flex"
             subtitle = "Settings"
         })
         root.addView(TextInputLayout(this).apply {

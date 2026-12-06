@@ -1,4 +1,6 @@
-# PawKeys 🐾
+# PawKeys Flex Keyboard 🐾
+
+Store name: **PawKeys Flex Keyboard** (home screen: "PawKeys Flex"). In the code and docs it is called PawKeys for short.
 
 A keyboard for Android and iPhone with a calm, minimal look; **Fleksy's gestures**; **Samsung Keyboard's features**; and a light cat theme.
 
@@ -58,7 +60,7 @@ PawKeys also runs on iPhone (iOS 16+). The Swift code is in [`ios/`](ios).
 ## Install and set up (Android)
 
 1. Install the APK (see Build).
-2. Open **PawKeys** and follow **Get started**: turn PawKeys on, then switch to it.
+2. Open **PawKeys Flex** and follow **Get started**: turn PawKeys Flex Keyboard on, then switch to it.
 
 ## Build
 

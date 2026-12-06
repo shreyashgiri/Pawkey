@@ -1,7 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">PawKeys</string>
+    <string name="app_name">PawKeys Flex Keyboard</string>
+    <!-- Short name under the home-screen icon. -->
+    <string name="launcher_name">PawKeys Flex</string>
     <string name="subtype_en_us">English (US)</string>
     <string name="text_shortcuts">Tricks</string>
-    <string name="otp_listener_label">PawKeys: one-time codes</string>
+    <string name="otp_listener_label">PawKeys Flex: one-time codes</string>
 </resources>

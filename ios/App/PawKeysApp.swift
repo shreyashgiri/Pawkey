@@ -16,16 +16,16 @@ struct SetupView: View {
         NavigationStack {
             List {
                 Section {
-                    TextField("Try PawKeys here", text: $test, axis: .vertical)
+                    TextField("Try PawKeys Flex here", text: $test, axis: .vertical)
                         .lineLimit(2...5)
                 } footer: {
-                    Text("Tap the globe key 🌐 on your keyboard to switch to PawKeys.")
+                    Text("Tap the globe key 🌐 on your keyboard to switch to PawKeys Flex.")
                 }
 
                 Section("Get started") {
-                    step(1, "Open Settings", "Tap the button below. It opens PawKeys in the Settings app.")
-                    step(2, "Keyboards → turn on PawKeys", "Then turn on Allow Full Access for sounds, Clipboard, stickers and paste.")
-                    step(3, "Switch to PawKeys", "In any text box, hold the globe key 🌐 and pick PawKeys.")
+                    step(1, "Open Settings", "Tap the button below. It opens PawKeys Flex in the Settings app.")
+                    step(2, "Keyboards → turn on PawKeys Flex Keyboard", "Then turn on Allow Full Access for sounds, Clipboard, stickers and paste.")
+                    step(3, "Switch to PawKeys Flex", "In any text box, hold the globe key 🌐 and pick PawKeys Flex Keyboard.")
                     Button {
                         if let url = URL(string: UIApplication.openSettingsURLString) { UIApplication.shared.open(url) }
                     } label: {
@@ -43,7 +43,7 @@ struct SetupView: View {
                 }
 
                 Section("Settings") {
-                    Text("All PawKeys settings are inside the keyboard: tap the paw 🐾, then Settings.")
+                    Text("All settings are inside the keyboard: tap the paw 🐾, then Settings.")
                         .font(.footnote)
                         .foregroundStyle(.secondary)
                 }
@@ -53,7 +53,7 @@ struct SetupView: View {
                     Link("Help and support", destination: URL(string: "https://ttmmsplit.in/apps/pawkeys/support")!)
                 }
             }
-            .navigationTitle("PawKeys")
+            .navigationTitle("PawKeys Flex")
         }
         .tint(accent)
     }

@@ -1,6 +1,6 @@
 # PawKeys: UI guide and feature list
 
-PawKeys is a keyboard for Android and iPhone with a minimal, spacious look; Fleksy-style gestures; Samsung-keyboard features; and a light cat theme. This guide describes every part of the UI, what it's called, how it looks and how it behaves.
+PawKeys Flex Keyboard ("PawKeys" for short) is a keyboard for Android and iPhone with a minimal, spacious look; Fleksy-style gestures; Samsung-keyboard features; and a light cat theme. This guide describes every part of the UI, what it's called, how it looks and how it behaves.
 
 Every image is a real render of the app made by `ScreenshotTest`. To refresh them, run `./gradlew :app:testDebugUnitTest --tests '*ScreenshotTest*'` and copy `app/build/screenshots/*` into `docs/ui/`.
 

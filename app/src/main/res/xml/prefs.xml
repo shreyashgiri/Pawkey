@@ -126,7 +126,7 @@
         <Preference app:key="support" app:title="Help and support" app:iconSpaceReserved="false">
             <intent android:action="android.intent.action.VIEW" android:data="https://ttmmsplit.in/apps/pawkeys/support" />
         </Preference>
-        <Preference app:key="about" app:title="PawKeys" app:selectable="false" app:iconSpaceReserved="false"
+        <Preference app:key="about" app:title="PawKeys Flex Keyboard" app:selectable="false" app:iconSpaceReserved="false"
             app:summary="Word list derived from FrequencyWords by Hermit Dave (CC BY-SA 4.0). Icons: Material Symbols (Apache 2.0)." />
     </PreferenceCategory>
 </PreferenceScreen>

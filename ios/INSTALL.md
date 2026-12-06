@@ -1,6 +1,6 @@
-# Installing PawKeys on an iPhone
+# Installing PawKeys Flex Keyboard on an iPhone
 
-PawKeys for iPhone comes as **PawKeys.ipa**, the iPhone version of an .apk.
+PawKeys Flex Keyboard for iPhone comes as **PawKeys.ipa**, the iPhone version of an .apk.
 
 **Download:** the latest build is always at
 **https://github.com/shreyashgiri/Pawkey/releases/tag/ios-latest**
@@ -25,16 +25,16 @@ Apple only runs apps that are **signed** with an Apple ID. An .apk installs dire
 6. On the iPhone, open **Settings → General → VPN & Device Management**. Tap your Apple ID and then **Trust**.
 7. **iOS 16 and later:** turn on **Settings → Privacy & Security → Developer Mode** and restart the iPhone when asked.
 
-Free Apple IDs can have 3 sideloaded apps at a time. After 7 days PawKeys stops opening; plug in and press **Start** in Sideloadly again to refresh it.
+Free Apple IDs can have 3 sideloaded apps at a time. After 7 days the app stops opening; plug in and press **Start** in Sideloadly again to refresh it.
 
 **AltStore** (altstore.io) is an alternative to Sideloadly that can also refresh apps over Wi-Fi.
 
 ## Turn the keyboard on
 
-1. Open **PawKeys** and tap **Open Settings**. It opens PawKeys in the Settings app.
-2. Tap **Keyboards** and turn on **PawKeys**.
+1. Open **PawKeys Flex** and tap **Open Settings**. It opens PawKeys Flex in the Settings app.
+2. Tap **Keyboards** and turn on **PawKeys Flex Keyboard**.
 3. Turn on **Allow Full Access**. This is needed for key sounds, haptics, Clipboard, stickers and paste. PawKeys never sends what you type anywhere.
-4. In any text box, hold the 🌐 globe key and choose **PawKeys**.
+4. In any text box, hold the 🌐 globe key and choose **PawKeys Flex Keyboard**.
 
 All settings are inside the keyboard: tap the paw 🐾, then **Settings**.
 
