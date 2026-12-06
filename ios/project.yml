@@ -2,7 +2,7 @@
 # PawKeys.xcodeproj, then builds an unsigned .ipa (see .github/workflows/ios.yml).
 name: PawKeys
 options:
-  bundleIdPrefix: com.pawkeys
+  bundleIdPrefix: in.ttmmsplit
   deploymentTarget:
     iOS: "16.0"
 settings:
@@ -42,7 +42,7 @@ targets:
           - UIInterfaceOrientationLandscapeRight
     settings:
       base:
-        PRODUCT_BUNDLE_IDENTIFIER: com.pawkeys.app
+        PRODUCT_BUNDLE_IDENTIFIER: in.ttmmsplit.pawkeys
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
     dependencies:
       - target: PawKeysKeyboard
@@ -95,7 +95,7 @@ targets:
             RequestsOpenAccess: true
     settings:
       base:
-        PRODUCT_BUNDLE_IDENTIFIER: com.pawkeys.app.keyboard
+        PRODUCT_BUNDLE_IDENTIFIER: in.ttmmsplit.pawkeys.keyboard
         APPLICATION_EXTENSION_API_ONLY: YES
 
   # Runs on the iPhone simulator in CI: engine checks plus screenshots of the

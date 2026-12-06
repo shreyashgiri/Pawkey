@@ -9,6 +9,7 @@ Regenerate them with `python3 tools/store_screenshots.py <ios-renders-folder>`.
 - Contact email: ttmmsplitcat@gmail.com
 - Price: paid, one-time. Nothing inside the app is paid, and there are no ads.
 - Category: Tools (Play) · Utilities (App Store)
+- IDs: Android package `com.pawkeys.keyboard` · iOS app `in.ttmmsplit.pawkeys`, keyboard extension `in.ttmmsplit.pawkeys.keyboard` (team WFZ54GQMF8)
 
 ---
 
