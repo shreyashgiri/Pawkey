@@ -3,9 +3,11 @@ package com.pawkeys.keyboard
 import android.annotation.SuppressLint
 import android.content.Context
 import android.graphics.Canvas
+import android.graphics.LinearGradient
 import android.graphics.Path
 import android.graphics.Paint
 import android.graphics.RectF
+import android.graphics.Shader
 import android.graphics.Typeface
 import android.graphics.drawable.Drawable
 import android.os.Handler
@@ -129,6 +131,8 @@ class KeyboardView(context: Context, private val listener: Listener) : View(cont
     private val labelPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { textAlign = Paint.Align.CENTER }
     private val hintPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { textAlign = Paint.Align.RIGHT }
     private val tmpRect = RectF()
+    private val rimRect = RectF()
+    private val rimPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE; strokeWidth = dp(0.7f) }
     private val prowl = ProwlTrail(dm.density)
     private val icons = HashMap<Int, Drawable>()
 
@@ -231,8 +235,14 @@ class KeyboardView(context: Context, private val listener: Listener) : View(cont
     override fun onDraw(canvas: Canvas) {
         // Not drawColor(): the parents don't clip us (so previews can float above
         // the top row), and drawColor would paint over the suggestion strip too.
-        keyPaint.color = theme.background
-        canvas.drawRect(0f, 0f, width.toFloat(), height.toFloat(), keyPaint)
+        if (theme.glass) {
+            keyPaint.shader = LinearGradient(0f, 0f, 0f, height.toFloat(), theme.background, theme.backgroundBottom, Shader.TileMode.CLAMP)
+            canvas.drawRect(0f, 0f, width.toFloat(), height.toFloat(), keyPaint)
+            keyPaint.shader = null
+        } else {
+            keyPaint.color = theme.background
+            canvas.drawRect(0f, 0f, width.toFloat(), height.toFloat(), keyPaint)
+        }
         val rows = layout?.rows ?: return
         if (invisible) {
             // Keys still work; only a quiet hint shows where the keyboard is.
@@ -275,6 +285,7 @@ class KeyboardView(context: Context, private val listener: Listener) : View(cont
         }
         keyPaint.color = bg
         canvas.drawRoundRect(tmpRect, r, r, keyPaint)
+        if (theme.glass && !(isEnter && enterAccent)) drawGlassRim(canvas, r)
         if ((keyBorders && !breed.keyShadow) || theme.id == KeyboardTheme.HIGH_CONTRAST.id) {
             borderPaint.color = theme.border
             canvas.drawRoundRect(tmpRect, r, r, borderPaint)
@@ -436,6 +447,16 @@ class KeyboardView(context: Context, private val listener: Listener) : View(cont
             }
         }
         postInvalidateOnAnimation()
+    }
+
+    /** iOS 26 glass keys: a thin bright rim along the top that fades towards the bottom. */
+    private fun drawGlassRim(canvas: Canvas, r: Float) {
+        val inset = dp(0.35f)
+        rimRect.set(tmpRect.left + inset, tmpRect.top + inset, tmpRect.right - inset, tmpRect.bottom - inset)
+        rimPaint.shader = LinearGradient(0f, tmpRect.top, 0f, tmpRect.top + tmpRect.height() * 0.55f,
+            theme.border, theme.border and 0x00FFFFFF, Shader.TileMode.CLAMP)
+        canvas.drawRoundRect(rimRect, r, r, rimPaint)
+        rimPaint.shader = null
     }
 
     private fun withAlpha(color: Int, a: Float): Int = (((color ushr 24) * a.coerceIn(0f, 1f)).toInt() shl 24) or (color and 0xFFFFFF)

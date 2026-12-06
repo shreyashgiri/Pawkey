@@ -15,7 +15,7 @@ enum class Breed(
     val padSideDp: Float,
     val padTopDp: Float,
     val padBottomDp: Float,
-    /** iOS-style 1dp darker edge under each key. */
+    /** Classic iOS 1dp darker edge under each key (iOS 26 glass keys have none). */
     val keyShadow: Boolean,
     val enter: EnterStyle,
     val bottomRow: BottomRow,
@@ -55,23 +55,26 @@ enum class Breed(
         ),
     ),
     IPHONE(
-        "iphone", "iPhone", radiusDp = 5.5f, gapHDp = 3f, gapVDp = 6f, rowDp = 54f,
-        padSideDp = 3f, padTopDp = 6f, padBottomDp = 8f, keyShadow = true,
+        "iphone", "iPhone", radiusDp = 8.5f, gapHDp = 3f, gapVDp = 6f, rowDp = 54f,
+        padSideDp = 3f, padTopDp = 6f, padBottomDp = 8f, keyShadow = false,
         enter = EnterStyle.IOS_TEXT, bottomRow = BottomRow.IOS, spaceLabel = "space",
         symbolsLabel = "123", moreSymbolsLabel = "#+=", alphaLabel = "ABC",
+        // iOS 26 Liquid Glass: frosted backdrop, translucent keys.
         lightCoat = KeyboardTheme(
             id = "ios_light", name = "iPhone light", isDark = false,
-            background = 0xFFD1D3D9.toInt(), key = 0xFFFFFFFF.toInt(), functionKey = 0xFFABB0BA.toInt(),
-            keyPressed = 0xFFABB0BA.toInt(), keyText = 0xFF000000.toInt(), hintText = 0xFF8A8A8E.toInt(),
-            accent = 0xFF007AFF.toInt(), onAccent = 0xFFFFFFFF.toInt(), border = 0xFF898A8D.toInt(),
-            stripText = 0xFF2C2C2E.toInt(), popup = 0xFFFFFFFF.toInt(),
+            background = 0xFFE6E8EC.toInt(), backgroundBottom = 0xFFD3D6DC.toInt(), glass = true,
+            key = 0xD1FFFFFF.toInt(), functionKey = 0x73FFFFFF, keyPressed = 0x4DFFFFFF,
+            keyText = 0xFF000000.toInt(), hintText = 0xFF6E6E73.toInt(),
+            accent = 0xFF007AFF.toInt(), onAccent = 0xFFFFFFFF.toInt(), border = 0xD9FFFFFF.toInt(),
+            stripText = 0xFF1C1C1E.toInt(), popup = 0xFFFFFFFF.toInt(),
         ),
         darkCoat = KeyboardTheme(
             id = "ios_dark", name = "iPhone dark", isDark = true,
-            background = 0xFF2B2B2D.toInt(), key = 0xFF6B6B6D.toInt(), functionKey = 0xFF464648.toInt(),
-            keyPressed = 0xFF464648.toInt(), keyText = 0xFFFFFFFF.toInt(), hintText = 0xFFAEAEB2.toInt(),
-            accent = 0xFF0A84FF.toInt(), onAccent = 0xFFFFFFFF.toInt(), border = 0xFF1C1C1E.toInt(),
-            stripText = 0xFFE5E5EA.toInt(), popup = 0xFF6B6B6D.toInt(),
+            background = 0xFF36363A.toInt(), backgroundBottom = 0xFF1F1F21.toInt(), glass = true,
+            key = 0x42FFFFFF, functionKey = 0x21FFFFFF, keyPressed = 0x66FFFFFF,
+            keyText = 0xFFFFFFFF.toInt(), hintText = 0xFFAEAEB2.toInt(),
+            accent = 0xFF0A84FF.toInt(), onAccent = 0xFFFFFFFF.toInt(), border = 0x38FFFFFF,
+            stripText = 0xFFF2F2F7.toInt(), popup = 0xFF5A5A5E.toInt(),
         ),
     ),
     GOOGLE(

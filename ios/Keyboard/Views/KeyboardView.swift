@@ -150,8 +150,10 @@ final class KeyboardView: UIView {
 
     override func draw(_ rect: CGRect) {
         guard let ctx = UIGraphicsGetCurrentContext() else { return }
-        coat.background.setFill()
-        ctx.fill(CGRect(x: 0, y: topInset, width: bounds.width, height: bounds.height - topInset))
+        if !coat.glass {
+            coat.background.setFill()
+            ctx.fill(CGRect(x: 0, y: topInset, width: bounds.width, height: bounds.height - topInset))
+        }
         if invisible {
             let hint = "Invisible keyboard · two-finger swipe up to show keys" as NSString
             let attrs: [NSAttributedString.Key: Any] = [.font: UIFont.systemFont(ofSize: 12), .foregroundColor: coat.hintText]
@@ -162,7 +164,7 @@ final class KeyboardView: UIView {
         }
         let fxRunning = drawEffects(ctx)
         prowl.showCat = runningCat
-        if prowl.draw(in: ctx, color: coat.accent, eye: coat.background) || fxRunning { startDisplayLink() } else { stopDisplayLink() }
+        if prowl.draw(in: ctx, color: coat.accent, eye: coat.base) || fxRunning { startDisplayLink() } else { stopDisplayLink() }
         if !invisible, let k = previewKey { drawPreview(ctx, k) }
         if popupKey != nil { drawPopup(ctx) }
     }
@@ -192,6 +194,7 @@ final class KeyboardView: UIView {
         bg.setFill()
         let path = UIBezierPath(roundedRect: r, cornerRadius: radius)
         path.fill()
+        if coat.glass && !(isEnter && enterAccent) { drawGlassEdge(ctx, r, radius) }
         if (keyOutlines && !breed.keyShadow) || coat.id == Coat.contrast.id {
             coat.border.setStroke()
             path.lineWidth = 1
@@ -238,6 +241,24 @@ final class KeyboardView: UIView {
                 }
             }
         }
+    }
+
+    /// iOS 26 glass keys: a thin bright rim along the top that fades out towards the
+    /// bottom, like light catching the edge of glass.
+    private func drawGlassEdge(_ ctx: CGContext, _ r: CGRect, _ radius: CGFloat) {
+        let rim = UIBezierPath(roundedRect: r.insetBy(dx: 0.35, dy: 0.35), cornerRadius: radius)
+        rim.lineWidth = 0.7
+        ctx.saveGState()
+        ctx.addPath(rim.cgPath)
+        ctx.setLineWidth(0.7)
+        ctx.replacePathWithStrokedPath()
+        ctx.clip()
+        let top = coat.border, clear = coat.border.withAlphaComponent(0)
+        if let g = CGGradient(colorsSpace: CGColorSpaceCreateDeviceRGB(), colors: [top.cgColor, clear.cgColor, clear.cgColor] as CFArray,
+                              locations: [0, 0.55, 1]) {
+            ctx.drawLinearGradient(g, start: CGPoint(x: r.midX, y: r.minY), end: CGPoint(x: r.midX, y: r.maxY), options: [])
+        }
+        ctx.restoreGState()
     }
 
     private func drawText(_ s: String, in r: CGRect, size: CGFloat, weight: UIFont.Weight, color: UIColor, kern: CGFloat = 0) {

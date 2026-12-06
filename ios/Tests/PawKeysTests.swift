@@ -163,7 +163,7 @@ final class PawKeysTests: XCTestCase {
         let bar = WhiskerBar()
         bar.coat = coat
         let root = UIView()
-        root.backgroundColor = coat.background
+        root.backgroundColor = coat.glass ? coat.base : coat.background  // no blur in a layer render
         bar.frame = CGRect(x: 0, y: 0, width: 393, height: 48)
         root.addSubview(bar)
         root.addSubview(kv)

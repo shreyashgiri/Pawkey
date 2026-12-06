@@ -22,6 +22,12 @@ data class KeyboardTheme(
     val border: Int,
     val stripText: Int,
     val popup: Int,
+    /**
+     * iPhone (iOS 26) glass: [background] fades to [backgroundBottom] like frosted
+     * glass, and keys are translucent with a bright rim along the top.
+     */
+    val glass: Boolean = false,
+    val backgroundBottom: Int = background,
 ) {
     companion object {
         val CALICO = KeyboardTheme(

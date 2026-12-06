@@ -23,6 +23,11 @@ struct Coat {
     let border: UIColor
     let stripText: UIColor
     let popup: UIColor
+    /// Glass coats (iPhone, iOS 26 style) let the system's frosted keyboard backdrop
+    /// show through: background is clear and keys are translucent.
+    let glass: Bool
+    /// An opaque colour close to what the background looks like (for drawing on top).
+    let base: UIColor
 
     init(_ id: String, _ name: String, dark: Bool, bg: UInt32, key: UInt32, fn: UInt32, pressed: UInt32,
          text: UInt32, hint: UInt32, accent: UInt32, onAccent: UInt32, border: UIColor, strip: UInt32, popup: UInt32) {
@@ -30,6 +35,18 @@ struct Coat {
         background = UIColor(hex: bg); self.key = UIColor(hex: key); functionKey = UIColor(hex: fn)
         keyPressed = UIColor(hex: pressed); keyText = UIColor(hex: text); hintText = UIColor(hex: hint)
         self.accent = UIColor(hex: accent); self.onAccent = UIColor(hex: onAccent); self.border = border
+        stripText = UIColor(hex: strip); self.popup = UIColor(hex: popup)
+        glass = false; base = background
+    }
+
+    /// A glass coat: keys are white at the given opacities over the frosted backdrop.
+    init(glass id: String, _ name: String, dark: Bool, base: UInt32, key: CGFloat, fn: CGFloat, pressed: CGFloat,
+         text: UInt32, hint: UInt32, accent: UInt32, strip: UInt32, popup: UInt32) {
+        self.id = id; self.name = name; isDark = dark; glass = true
+        self.base = UIColor(hex: base); background = .clear
+        self.key = UIColor(white: 1, alpha: key); functionKey = UIColor(white: 1, alpha: fn); keyPressed = UIColor(white: 1, alpha: pressed)
+        keyText = UIColor(hex: text); hintText = UIColor(hex: hint); self.accent = UIColor(hex: accent); onAccent = .white
+        border = UIColor(white: 1, alpha: dark ? 0.22 : 0.85)
         stripText = UIColor(hex: strip); self.popup = UIColor(hex: popup)
     }
 

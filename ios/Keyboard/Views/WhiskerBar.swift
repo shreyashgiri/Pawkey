@@ -62,7 +62,8 @@ final class WhiskerBar: UIView {
 
     override init(frame: CGRect) {
         super.init(frame: frame)
-        isOpaque = true
+        isOpaque = false
+        backgroundColor = .clear
         contentMode = .redraw
     }
 
@@ -81,8 +82,10 @@ final class WhiskerBar: UIView {
     private func slotOrder(_ n: Int) -> [Int] { n == 1 ? [0] : (n == 2 ? [1, 0] : [1, 0, 2]) }
 
     override func draw(_ rect: CGRect) {
-        coat.background.setFill()
-        UIRectFill(bounds)
+        if !coat.glass {
+            coat.background.setFill()
+            UIRectFill(bounds)
+        }
         slots = []
         slotTools = []
         if let m = message {

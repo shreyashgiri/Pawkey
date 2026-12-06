@@ -25,6 +25,8 @@ final class KeyboardViewController: UIInputViewController, KeyboardViewDelegate,
     private var keyboardLeading: NSLayoutConstraint?
     private var keyboardTrailing: NSLayoutConstraint?
     var rail: UIView?
+    /// Frosted backdrop for glass coats (iPhone style).
+    var glassView: UIVisualEffectView?
     static let barHeight: CGFloat = 48
 
     var coat = Coat.calico
@@ -169,7 +171,8 @@ final class KeyboardViewController: UIInputViewController, KeyboardViewDelegate,
     func applyLook() {
         breed = prefs.breed
         coat = Coat.resolve(prefs.coat, breed: breed, dark: isDark)
-        inputView?.backgroundColor = coat.background
+        inputView?.backgroundColor = coat.glass ? .clear : coat.background
+        applyGlass()
         whisker.coat = coat
         whisker.tools = prefs.toolbar.compactMap { Tool(rawValue: $0) }.filter { $0.pinnable }
         keyboardView.coat = coat
@@ -196,6 +199,37 @@ final class KeyboardViewController: UIInputViewController, KeyboardViewDelegate,
         }
         applySinglePaw()
         setLayout(layoutId)
+    }
+
+    /// iPhone style on iOS 26 uses Liquid Glass behind the keys; older iOS gets the
+    /// frosted keyboard material.
+    private func applyGlass() {
+        guard coat.glass, let root = inputView else {
+            glassView?.removeFromSuperview()
+            glassView = nil
+            return
+        }
+        if glassView == nil {
+            let v = UIVisualEffectView(effect: Self.glassEffect(dark: coat.isDark))
+            v.translatesAutoresizingMaskIntoConstraints = false
+            v.isUserInteractionEnabled = false
+            root.insertSubview(v, at: 0)
+            NSLayoutConstraint.activate([
+                v.topAnchor.constraint(equalTo: root.topAnchor), v.bottomAnchor.constraint(equalTo: root.bottomAnchor),
+                v.leadingAnchor.constraint(equalTo: root.leadingAnchor), v.trailingAnchor.constraint(equalTo: root.trailingAnchor),
+            ])
+            glassView = v
+        } else {
+            glassView?.effect = Self.glassEffect(dark: coat.isDark)
+        }
+        glassView?.overrideUserInterfaceStyle = coat.isDark ? .dark : .light
+    }
+
+    static func glassEffect(dark: Bool) -> UIVisualEffect {
+        #if compiler(>=6.2)
+        if #available(iOS 26.0, *) { return UIGlassEffect(style: .regular) }
+        #endif
+        return UIBlurEffect(style: .systemThinMaterial)
     }
 
     private func applySinglePaw() {
