@@ -1,5 +1,7 @@
 # Builds, signs and uploads PawKeys Flex Keyboard to App Store Connect (TestFlight).
-# Run it by hand: GitHub → Actions → "iOS App Store upload" → Run workflow.
+# Run it by hand: GitHub → Actions → "iOS App Store upload" → Run workflow
+# (only once this file is on the default branch), or change ios/APPSTORE_UPLOAD
+# and push to the release branch.
 #
 # Needs these repository secrets (GitHub → Settings → Secrets and variables → Actions):
 #   APPLE_TEAM_ID     your 10-character Team ID (developer.apple.com → Membership)
@@ -13,6 +15,9 @@ name: iOS App Store upload
 
 on:
   workflow_dispatch:
+  push:
+    branches: [ccr-cc46145a-wxulzs]
+    paths: [ios/APPSTORE_UPLOAD]
 
 jobs:
   upload:
