@@ -12,3 +12,8 @@ ios/build/
 ios/Payload/
 ios/*.ipa
 ios/PawKeys.xcodeproj/
+
+# Release signing (keep the key and its passwords out of git)
+keystore.properties
+*.jks
+*.keystore
