@@ -146,7 +146,7 @@ final class DenPanel: UIView {
 }
 
 /// A one-line entry bar in place of the Whisker bar. Typing goes here instead of the
-/// app: used for emoji and GIF search, the GIPHY key and adding Tricks.
+/// app: used for emoji search and adding text shortcuts.
 final class EntryBar: UIView {
     private let field = UILabel()
     private let results = UIStackView()

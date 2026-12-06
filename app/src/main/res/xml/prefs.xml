@@ -112,13 +112,6 @@
             app:summary="Only the code is kept, in memory, for 5 minutes, and it's cleared once pasted. Message text is never stored or sent anywhere." />
     </PreferenceCategory>
 
-    <PreferenceCategory app:title="GIFs" app:iconSpaceReserved="false">
-        <EditTextPreference app:key="giphy_key" app:title="GIPHY key"
-            app:dialogMessage="Create a free key at developers.giphy.com (Create an App, then API), then paste it here."
-            app:useSimpleSummaryProvider="true" app:iconSpaceReserved="false" />
-        <Preference app:key="giphy_help" app:selectable="false" app:iconSpaceReserved="false"
-            app:summary="GIFs are searched on GIPHY. Your key stays on this phone." />
-    </PreferenceCategory>
 
     <PreferenceCategory app:title="Clipboard" app:iconSpaceReserved="false">
         <SwitchPreferenceCompat app:key="clipboard_history" app:title="Keep copied text"

@@ -13,7 +13,7 @@ import androidx.core.view.inputmethod.InputConnectionCompat
 import androidx.core.view.inputmethod.InputContentInfoCompat
 import java.io.File
 
-/** Sends images (stickers, GIFs) into the app the way keyboards are meant to. */
+/** Sends images (stickers) into the app the way keyboards are meant to. */
 object RichContent {
     /** Folder in the cache that the FileProvider shares (see res/xml/file_paths.xml). */
     fun shareDir(context: Context) = File(context.cacheDir, "share").apply { mkdirs() }

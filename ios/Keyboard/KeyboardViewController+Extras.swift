@@ -1,15 +1,12 @@
 import UIKit
 
-/// Stickers, GIFs and Translate.
+/// Stickers and Translate.
 extension KeyboardViewController {
     func openExtra(_ tool: Tool) {
         switch tool {
         case .stickers:
             showPanel(StickerPanel(coat: coat, onSticker: { [weak self] st in self?.sendSticker(st) },
                                    onBack: { [weak self] in self?.closePanel() }), tool: .stickers)
-        case .gifs:
-            gifQuery = nil
-            openGifs()
         case .translate:
             if translateBar != nil { stopTranslate() } else { startTranslate() }
         default:
@@ -17,9 +14,9 @@ extension KeyboardViewController {
         }
     }
 
-    // MARK: Stickers and GIFs
+    // MARK: Stickers
 
-    /// iPhone keyboards can't insert images directly, so stickers and GIFs go on the
+    /// iPhone keyboards can't insert images directly, so stickers go on the
     /// clipboard to paste (this needs Full Access).
     func sendSticker(_ st: Sticker) {
         feedback.tick()
@@ -27,32 +24,6 @@ extension KeyboardViewController {
         guard let png = StickerArt.render(st, size: 512).pngData() else { return }
         UIPasteboard.general.setData(png, forPasteboardType: "public.png")
         toast("Sticker copied. Paste it into your chat.")
-    }
-
-    func openGifs() {
-        let key = prefs.giphyKey
-        showPanel(GifPanel(coat: coat, giphy: key.isEmpty ? nil : Giphy(key: key), fullAccess: hasFullAccess, query: gifQuery,
-                           onGif: { [weak self] g in self?.sendGif(g) },
-                           onSearch: { [weak self] in self?.startGifSearch() },
-                           onSettings: { [weak self] in self?.openPanel(.settings) },
-                           onBack: { [weak self] in self?.closePanel() }), tool: .gifs)
-    }
-
-    func startGifSearch() {
-        startEntry(placeholder: "Search GIPHY, then return",
-                   onEnter: { [weak self] q in self?.gifQuery = q.trimmingCharacters(in: .whitespaces); self?.openGifs() },
-                   onClose: { [weak self] in self?.openGifs() })
-    }
-
-    func sendGif(_ gif: Gif) {
-        feedback.tick()
-        toast("Getting the GIF…")
-        Giphy.fetch(gif.full) { [weak self] data in
-            guard let self = self else { return }
-            guard let d = data else { self.toast("Couldn't download that GIF"); return }
-            UIPasteboard.general.setData(d, forPasteboardType: "com.compuserve.gif")
-            self.toast("GIF copied. Paste it into your chat.")
-        }
     }
 
     // MARK: Translate

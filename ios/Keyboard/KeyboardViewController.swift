@@ -806,14 +806,13 @@ final class KeyboardViewController: UIInputViewController, KeyboardViewDelegate,
     var activePanel: Tool?
     var panelView: UIView?
 
-    // Translate and GIF state (used in KeyboardViewController+Extras.swift).
+    // Translate state (used in KeyboardViewController+Extras.swift).
     let translateEngine = TranslateEngine()
     var translateBar: TranslateBar?
     var translateText = ""
     var translated = ""
     var translateStatus: String?
     var translateWork: DispatchWorkItem?
-    var gifQuery: String?
 
     func showBar(_ bar: UIView?, height: CGFloat = KeyboardViewController.barHeight) {
         barHost.subviews.forEach { $0.removeFromSuperview() }

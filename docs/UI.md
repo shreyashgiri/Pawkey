@@ -30,22 +30,21 @@ Standard features use their usual names (Suggestions, Autocorrect, Clipboard, Th
 11. [Menu](#11-menu)
 12. [Emoji and emoji search](#12-emoji-and-emoji-search)
 13. [Stickers](#13-stickers)
-14. [GIFs](#14-gifs)
-15. [Clipboard](#15-clipboard)
-16. [Text editing](#16-text-editing)
-17. [Translate](#17-translate)
-18. [Voice](#18-voice)
-19. [Themes](#19-themes)
-20. [Keyboard size, One-handed and Perch](#20-keyboard-size-one-handed-and-perch)
-21. [Key sounds](#21-key-sounds)
-22. [Settings app](#22-settings-app)
-23. [Keyboard view: Minimal and Invisible](#23-keyboard-view-minimal-and-invisible)
-24. [Sizes, typing effects and more themes](#24-sizes-typing-effects-and-more-themes)
-25. [Layouts and languages](#25-layouts-and-languages)
-26. [Smarter typing](#26-smarter-typing)
-27. [One-time codes](#27-one-time-codes)
-28. [Feature list](#28-feature-list)
-29. [iPhone version](#29-iphone-version)
+14. [Clipboard](#14-clipboard)
+15. [Text editing](#15-text-editing)
+16. [Translate](#16-translate)
+17. [Voice](#17-voice)
+18. [Themes](#18-themes)
+19. [Keyboard size, One-handed and Perch](#19-keyboard-size-one-handed-and-perch)
+20. [Key sounds](#20-key-sounds)
+21. [Settings app](#21-settings-app)
+22. [Keyboard view: Minimal and Invisible](#22-keyboard-view-minimal-and-invisible)
+23. [Sizes, typing effects and more themes](#23-sizes-typing-effects-and-more-themes)
+24. [Layouts and languages](#24-layouts-and-languages)
+25. [Smarter typing](#25-smarter-typing)
+26. [One-time codes](#26-one-time-codes)
+27. [Feature list](#27-feature-list)
+28. [iPhone version](#28-iphone-version)
 
 ---
 
@@ -57,7 +56,7 @@ Standard features use their usual names (Suggestions, Autocorrect, Clipboard, Th
 │ 🐾 Menu · pinned tools · ⌄ Hide  /  Suggestions   │   or Keyboard size bar while those are in use
 ├──────────────────────────────────────────────┤
 │                                              │
-│ Keys, or a panel of the same height          │ ← Menu, Emoji, Stickers, GIFs, Clipboard,
+│ Keys, or a panel of the same height          │ ← Menu, Emoji, Stickers, Clipboard,
 │                                              │   Text editing, Themes, Breeds, languages
 └──────────────────────────────────────────────┘
 ```
@@ -214,7 +213,7 @@ Choose under **Settings → Gestures → Swipe on letters**: **Flicks + Prowl** 
 ![Menu](ui/20_paw_menu.png)
 
 - **Layout:** five columns of tools, scrollable. Each tool is an icon in a soft circle with a small label. Tools that are switched on (One-handed, Perch, Number row, Gestures, Sound, Haptics) get an accent-tinted circle.
-- **Tools:** Emoji · Stickers · GIFs · Translate · Voice · Clipboard · Text editing · One-handed · Perch · Keyboard size · Themes · Breeds · Number row · Gestures (Flicks / Prowl / off) · Sound (Silent / Click / Kitten / Cat / Duck) · Haptics · Text shortcuts · Settings.
+- **Tools:** Emoji · Stickers · Translate · Voice · Clipboard · Text editing · One-handed · Perch · Keyboard size · Themes · Breeds · Number row · Gestures (Flicks / Prowl / off) · Sound (Silent / Click / Kitten / Cat / Duck) · Haptics · Text shortcuts · Settings.
 
 ## 12. Emoji and emoji search
 
@@ -237,19 +236,7 @@ Choose under **Settings → Gestures → Swipe on letters**: **Flicks + Prowl** 
 
 **Whiskers** is a pack of 12 original cat-face stickers drawn in code: Hi!, LOL, Love it, OMG, Sorry, Grr, Good night, Sure, Cool, Thanks, Yum, Miss you. Each has a caption and a white die-cut outline. Tap one to send it to the app as an image. If the app doesn't accept images, it's copied so you can paste it.
 
-## 14. GIFs
-
-| Without a key | With a key (tiles stand in for GIFs) |
-|---|---|
-| ![](ui/67_gifs_no_key.png) | ![](ui/68_gifs.png) |
-
-- **Panel:** trending GIFs from GIPHY in two columns, animated on Android 9+.
-- **Search:** opens the search bar; type a query and press enter.
-- **Sending:** tap a GIF to send it, or have it copied if the app can't take GIFs.
-- **Your key:** GIFs need **your own free GIPHY key**. Create one at developers.giphy.com, then paste it into **Settings → GIFs → GIPHY key**. It stays on your phone.
-- **"Powered by GIPHY"** is shown, as GIPHY's terms require.
-
-## 15. Clipboard
+## 14. Clipboard
 
 | Clipboard | Pinned clip |
 |---|---|
@@ -259,7 +246,7 @@ Choose under **Settings → Gestures → Swipe on letters**: **Flicks + Prowl** 
 - **Pin and delete:** 📌 pins a clip to keep it forever; 🗑 deletes it. **Clear all** keeps pinned clips.
 - **Passwords:** text marked sensitive by the app it came from (e.g. password managers) is never kept.
 
-## 16. Text editing
+## 15. Text editing
 
 | Text editing | Select mode on |
 |---|---|
@@ -270,7 +257,7 @@ Choose under **Settings → Gestures → Swipe on letters**: **Flicks + Prowl** 
 - **Actions:** Select all, Copy, Cut, Paste, Undo, Redo.
 - **How it works:** selection moves through the text field directly and copy/paste use the system clipboard, so they work in apps that ignore keyboard shortcut keys (including Samsung's own fields). The cursor steps over whole characters, so emoji stay intact.
 
-## 17. Translate
+## 16. Translate
 
 | Translate bar | Language picker |
 |---|---|
@@ -281,7 +268,7 @@ Choose under **Settings → Gestures → Swipe on letters**: **Flicks + Prowl** 
 - **Languages:** 26 to choose from; swap direction with ⇄. The default is English → Hindi.
 - **On-device:** uses Google ML Kit. Each language downloads once (~30 MB), then translation works offline and your text never leaves the phone.
 
-## 18. Voice
+## 17. Voice
 
 ![Voice](ui/64_voice.png)
 
@@ -289,7 +276,7 @@ Choose under **Settings → Gestures → Swipe on letters**: **Flicks + Prowl** 
 - **Typing:** words appear in the app as you speak and are committed when you pause, with automatic spacing and sentence capitals.
 - **Recognizer:** uses the phone's own speech recognizer. The first use asks for microphone permission. Typing any key stops listening.
 
-## 19. Themes
+## 18. Themes
 
 ![Themes panel](ui/25_themes_panel.png)
 
@@ -312,7 +299,7 @@ Choose under **Settings → Gestures → Swipe on letters**: **Flicks + Prowl** 
 
 **Auto** (the default) uses the breed's own light and dark colours.
 
-## 20. Keyboard size, One-handed and Perch
+## 19. Keyboard size, One-handed and Perch
 
 | Keyboard size (keys resize live) | Keyboard size at 85% |
 |---|---|
@@ -337,7 +324,7 @@ Choose under **Settings → Gestures → Swipe on letters**: **Flicks + Prowl** 
 
 ![Perch](ui/66_perch.png)
 
-## 21. Key sounds
+## 20. Key sounds
 
 Pick in **Settings → Feel → Sound** (with a volume slider), or tap **Sound** in the Menu to cycle through them; each plays a preview.
 
@@ -352,7 +339,7 @@ Pick in **Settings → Feel → Sound** (with a volume slider), or tap **Sound**
 - **Origin:** all sounds are original, generated by `tools/make_sounds.py`.
 - **Playback:** low-latency, with slight pitch variation per key so typing doesn't sound robotic. Backspace, space and enter use lower pitches.
 
-## 22. Settings app
+## 21. Settings app
 
 | Settings | Text shortcuts |
 |---|---|
@@ -366,12 +353,11 @@ Pick in **Settings → Feel → Sound** (with a volume slider), or tap **Sound**
 | **Typing** | Suggestions, Autocorrect, Next-word suggestions, Memory, Clean suggestions, Auto capitals, Double-space full stop, Smart spacing, Text shortcuts, Clear memory |
 | **Gestures** | Swipe on letters (Flicks / Prowl / off), Cursor control, Swipe to delete, Cat face on the trail |
 | **Feel** | Key sound, Sound, Sound volume, Haptics, Haptic strength, Key pop-up, Long-press delay |
-| **GIFs** | GIPHY key |
 | **Clipboard** | Keep copied text |
 
 ---
 
-## 23. Keyboard view: Minimal and Invisible
+## 22. Keyboard view: Minimal and Invisible
 
 Swipe **down with two fingers** on the keys to step from the full keyboard to **Minimal**, then **Invisible**; swipe **up with two fingers** to go back. Fast two-thumb typing still types both letters. Also in Settings → Keyboard view.
 
@@ -382,7 +368,7 @@ Swipe **down with two fingers** on the keys to step from the full keyboard to **
 |---|---|
 | ![](ui/70_minimal.png) | ![](ui/71_invisible.png) |
 
-## 24. Sizes, typing effects and more themes
+## 23. Sizes, typing effects and more themes
 
 **Keyboard size** has three presets, **Original**, **Small** and **Tiny**, plus − / + for fine steps (toolbar → Keyboard size, or Settings).
 
@@ -402,7 +388,7 @@ Six new themes: **Sage**, **Rose**, **Lavender** (light) and **Midnight**, **Oce
 |---|---|---|
 | ![](ui/30_theme_midnight.png) | ![](ui/30_theme_ocean.png) | ![](ui/30_theme_graphite.png) |
 
-## 25. Layouts and languages
+## 24. Layouts and languages
 
 **Keyboard layout** (Settings): QWERTY, **QWERTZ**, **AZERTY**, **Dvorak** or **Colemak**. Prowl, Flicks and autocorrect all read the real key positions, so they work the same on every layout.
 
@@ -418,7 +404,7 @@ Six new themes: **Sage**, **Rose**, **Lavender** (light) and **Midnight**, **Oce
 
 ![Bilingual typing](ui/75_bilingual.png)
 
-## 26. Smarter typing
+## 25. Smarter typing
 
 - **Spatial autocorrect.** Autocorrect looks at *where* you tapped, not just which key: a tap on the edge of f towards g makes "fot" → **got**, not "for".
 - **Missing spaces.** "thecat" or "thebcat" (space bar missed) becomes **the cat**.
@@ -426,13 +412,13 @@ Six new themes: **Sage**, **Rose**, **Lavender** (light) and **Midnight**, **Oce
 - **Back to letters after a symbol.** On the symbols page, typing a symbol and then a space returns you to the letters.
 - **Calculator.** Type a sum like `12*3`, `(4+6)/4`, `2^10` or `15% of 80`: the answer appears in the bar; tap it to add **= 36**. Dates and phone numbers are ignored.
 
-## 27. One-time codes
+## 26. One-time codes
 
 When a text with a sign-in code arrives, the code appears on the toolbar: **🔑 482 910 · Paste**. One tap types it. Turn on in Settings → One-time codes (Android needs Notification access, so PawKeys can read the code; nothing leaves your phone). On iPhone, tap **Copy code** on the message notification and the code shows on the toolbar.
 
 ![One-time code chip](ui/69_otp_chip.png)
 
-## 28. Feature list
+## 27. Feature list
 
 **F** = from Fleksy · **S** = from Samsung Keyboard · **🐾** = PawKeys' own · ✅ = built and tested
 
@@ -481,7 +467,6 @@ When a text with a sign-in code arrives, the code appears on the toolbar: **🔑
 | ✅ | Menu with every tool; customizable toolbar | S |
 | ✅ | Emoji with categories, recents, a Cats tab and search | S + 🐾 |
 | ✅ | Stickers: the Whiskers cat pack | S + 🐾 |
-| ✅ | GIFs from GIPHY (your own key) | S |
 | ✅ | Clipboard: clipboard history with pins | S |
 | ✅ | Text editing: cursor, select, copy, cut, paste, undo, redo | S |
 | ✅ | Translate, on-device | S |
@@ -497,7 +482,7 @@ When a text with a sign-in code arrives, the code appears on the toolbar: **🔑
 
 ---
 
-## 29. iPhone version
+## 28. iPhone version
 
 The iPhone version in `ios/` uses the same design, names, word list and logic, with iPhone-native icons. Its images are rendered on GitHub's iPhone simulator. To install it, see [ios/INSTALL.md](../ios/INSTALL.md).
 
@@ -523,10 +508,10 @@ The iPhone version in `ios/` uses the same design, names, word list and logic, w
 
 | | iPhone |
 |---|---|
-| Stickers, GIFs | Copied for you to paste |
+| Stickers | Copied for you to paste |
 | Text editing | No select mode; keyboards can't select text |
 | Swipe to delete | Shows "Erase N words", then deletes on release |
 | Translate | Apple's on-device translation, iOS 18+ |
 | Voice, Perch | Not available on iPhone |
 | Settings | Inside the keyboard (paw → Settings) |
-| Sounds, haptics, Clipboard, paste, GIFs | Need Allow Full Access |
+| Sounds, haptics, Clipboard, paste | Need Allow Full Access |

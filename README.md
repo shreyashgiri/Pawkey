@@ -36,7 +36,7 @@ No ads, no account, no upsells: everything is included and typing stays on your 
 - One-handed mode and **Perch** (floating keyboard).
 
 **Tools**
-- Emoji with search, **Whiskers** cat stickers, GIFs (GIPHY), on-device Translate and Voice typing.
+- Emoji with search, **Whiskers** cat stickers, on-device Translate and Voice typing.
 - Clipboard history with pins, and text editing (cursor, select, copy, paste, undo).
 - Key sounds: click, kitten, cat or duck.
 
@@ -50,7 +50,7 @@ PawKeys also runs on iPhone (iOS 16+). The Swift code is in [`ios/`](ios).
 **Install:** iPhones need the .ipa signed with your Apple ID. You don't need a Mac: use **Sideloadly** on Windows. Step-by-step: **[ios/INSTALL.md](ios/INSTALL.md)**.
 
 **Differences from Android:** Apple doesn't let keyboards insert images, use the microphone or float, so on iPhone:
-- stickers and GIFs are copied for you to paste;
+- stickers are copied for you to paste;
 - there's no voice typing or Perch;
 - Translate uses Apple's on-device translation (iOS 18+);
 - sounds, Clipboard and paste need "Allow Full Access".
@@ -59,7 +59,6 @@ PawKeys also runs on iPhone (iOS 16+). The Swift code is in [`ios/`](ios).
 
 1. Install the APK (see Build).
 2. Open **PawKeys** and follow **Get started**: turn PawKeys on, then switch to it.
-3. Optional: for GIFs, paste a free GIPHY key into **Settings → GIFs** (get one at developers.giphy.com).
 
 ## Build
 
@@ -75,7 +74,7 @@ python3 tools/make_sounds.py        # regenerate the key sounds
 
 The tests:
 - `EngineTest`: Autocorrect, suggestions, Prowl decoding, learned words, emoji search.
-- `TypingTest`: drives the real keyboard service against a real text field (Autocorrect and undo, Flicks, Text editing copy/paste, Translate, Voice, stickers, GIFs).
+- `TypingTest`: drives the real keyboard service against a real text field (Autocorrect and undo, Flicks, Text editing copy/paste, Translate, Voice, stickers).
 - `ScreenshotTest`: renders every screen into `app/build/screenshots/`. These renders are the images in `docs/ui`.
 
 ## Code layout
@@ -90,7 +89,7 @@ app/src/main/java/com/pawkeys/keyboard/
   Key.kt               layouts              Feedback.kt       sounds and haptics
   engine/              dictionary, Autocorrect, Prowl decoder, learned words
   panels/              Menu, emoji (+search), Clipboard, Text editing, Themes, Breeds, Keyboard size, Perch
-  stickers/ gifs/ translate/ voice/ settings/
+  stickers/ translate/ voice/ settings/
 tools/make_sounds.py   generates the click / kitten / cat / duck sounds
 ```
 
@@ -99,5 +98,4 @@ tools/make_sounds.py   generates the click / kitten / cat / duck sounds
 - The next-word phrase list was written for PawKeys.
 - Icons are from [Material Symbols](https://github.com/google/material-design-icons) (Apache 2.0).
 - Translation uses [Google ML Kit](https://developers.google.com/ml-kit/language/translation).
-- GIFs are powered by [GIPHY](https://giphy.com).
 - Stickers, sounds and the trail cat are original to PawKeys.

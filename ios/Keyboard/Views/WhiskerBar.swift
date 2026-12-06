@@ -2,13 +2,13 @@ import UIKit
 
 /// Every tool: all appear in the Den, any can be pinned to the Whisker bar.
 enum Tool: String, CaseIterable {
-    case den, emoji, stickers, gifs, translate, stash, groom, singlePaw, stretch, coats, breeds, numberRow, gestures, sound, haptics, tricks, settings, hide
+    case den, emoji, stickers, translate, stash, groom, singlePaw, stretch, coats, breeds, numberRow, gestures, sound, haptics, tricks, settings, hide
     /// The one-time-code chip and its dismiss button (automatic, not pinnable).
     case otpPaste, otpDismiss
 
     var label: String {
         switch self {
-        case .den: return "Menu"; case .emoji: return "Emoji"; case .stickers: return "Stickers"; case .gifs: return "GIFs"
+        case .den: return "Menu"; case .emoji: return "Emoji"; case .stickers: return "Stickers";
         case .translate: return "Translate"; case .stash: return "Clipboard"; case .groom: return "Text editing"; case .singlePaw: return "One-handed"
         case .stretch: return "Keyboard size"; case .coats: return "Themes"; case .breeds: return "Breeds"; case .numberRow: return "Number row"
         case .gestures: return "Gestures"; case .sound: return "Sound"; case .haptics: return "Haptics"; case .tricks: return "Text shortcuts"
@@ -20,7 +20,7 @@ enum Tool: String, CaseIterable {
     var symbol: String {
         switch self {
         case .den: return "pawprint.fill"; case .emoji: return "face.smiling"; case .stickers: return "rectangle.on.rectangle.angled"
-        case .gifs: return "photo.on.rectangle"; case .translate: return "character.bubble"; case .stash: return "doc.on.clipboard"
+        case .translate: return "character.bubble"; case .stash: return "doc.on.clipboard"
         case .groom: return "text.cursor"; case .singlePaw: return "hand.raised"; case .stretch: return "arrow.up.and.down"
         case .coats: return "paintpalette"; case .breeds: return "keyboard"; case .numberRow: return "number"
         case .gestures: return "scribble.variable"; case .sound: return "speaker.wave.2"; case .haptics: return "iphone.radiowaves.left.and.right"

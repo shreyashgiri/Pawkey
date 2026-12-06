@@ -33,7 +33,7 @@ Free Apple IDs can have 3 sideloaded apps at a time. After 7 days PawKeys stops 
 
 1. Open **PawKeys** and tap **Open Settings**. It opens PawKeys in the Settings app.
 2. Tap **Keyboards** and turn on **PawKeys**.
-3. Turn on **Allow Full Access**. This is needed for key sounds, haptics, Clipboard, stickers, GIFs and paste. PawKeys never sends what you type anywhere.
+3. Turn on **Allow Full Access**. This is needed for key sounds, haptics, Clipboard, stickers and paste. PawKeys never sends what you type anywhere.
 4. In any text box, hold the 🌐 globe key and choose **PawKeys**.
 
 All settings are inside the keyboard: tap the paw 🐾, then **Settings**.
@@ -44,7 +44,7 @@ Apple limits what keyboards can do, so a few features work differently from Andr
 
 | Feature | On iPhone |
 |---|---|
-| Stickers and GIFs | Copied for you to paste; keyboards can't insert images |
+| Stickers | Copied for you to paste; keyboards can't insert images |
 | Clipboard | Picks up new copies when you open it (needs Full Access) |
 | Text editing | Cursor, word and line jumps, copy, cut and paste. No select mode; keyboards can't select text |
 | Scratch (swipe-left delete) | Shows how many words will go, then deletes them when you let go |

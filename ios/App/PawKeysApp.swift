@@ -24,7 +24,7 @@ struct SetupView: View {
 
                 Section("Get started") {
                     step(1, "Open Settings", "Tap the button below. It opens PawKeys in the Settings app.")
-                    step(2, "Keyboards → turn on PawKeys", "Then turn on Allow Full Access for sounds, Clipboard, stickers, GIFs and paste.")
+                    step(2, "Keyboards → turn on PawKeys", "Then turn on Allow Full Access for sounds, Clipboard, stickers and paste.")
                     step(3, "Switch to PawKeys", "In any text box, hold the globe key 🌐 and pick PawKeys.")
                     Button {
                         if let url = URL(string: UIApplication.openSettingsURLString) { UIApplication.shared.open(url) }
@@ -37,7 +37,7 @@ struct SetupView: View {
                 }
 
                 Section("Why Full Access?") {
-                    Text("Without it, iPhone keyboards can't play sounds, read what you copied (clipboard), put stickers or GIFs on the clipboard, or load GIFs. PawKeys never sends what you type anywhere.")
+                    Text("Without it, iPhone keyboards can't play sounds, read what you copied (clipboard), or put stickers on the clipboard. PawKeys never sends what you type anywhere.")
                         .font(.footnote)
                         .foregroundStyle(.secondary)
                 }

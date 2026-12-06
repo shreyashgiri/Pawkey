@@ -23,7 +23,7 @@ class EmojiSearchBar(
     private val theme: KeyboardTheme,
     private val onPick: (String) -> Unit,
     onClose: () -> Unit,
-    /** Placeholder text; GIF search reuses this bar without the emoji row. */
+    /** Placeholder text. */
     private val hint: String = "Search emoji",
     private val showResults: Boolean = true,
 ) : LinearLayout(context) {

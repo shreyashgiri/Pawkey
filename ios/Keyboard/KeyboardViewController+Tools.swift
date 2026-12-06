@@ -226,8 +226,8 @@ extension KeyboardViewController {
     func settingsRows() -> [SettingsPanel.Row] {
         let reopen: () -> Void = { [weak self] in self?.applyLook(); self?.openPanel(.settings) }
         var rows: [SettingsPanel.Row] = [
-            .note(hasFullAccess ? "Full Access is on: sounds, Clipboard, stickers, GIFs and paste all work."
-                  : "Turn on Allow Full Access (Settings → General → Keyboard → Keyboards → PawKeys) for sounds, Clipboard, stickers, GIFs and paste."),
+            .note(hasFullAccess ? "Full Access is on: sounds, Clipboard, stickers and paste all work."
+                  : "Turn on Allow Full Access (Settings → General → Keyboard → Keyboards → PawKeys) for sounds, Clipboard, stickers and paste."),
             .section("Look"),
             .choice("Breed", prefs.breed.label, { [weak self] in self?.openPanel(.breeds) }),
             .choice("Theme", prefs.coat == "system" ? "Auto" : Coat.resolve(prefs.coat, breed: breed, dark: isDark).name, { [weak self] in self?.openPanel(.coats) }),
@@ -317,23 +317,6 @@ extension KeyboardViewController {
             .toggle("Offer copied codes", prefs.otpChip, { [weak self] v in self?.prefs.otpChip = v; self?.checkForCopiedCode() }),
             .note("Tap \"Copy code\" on a message notification, and the code shows on the toolbar to paste."),
         ]
-        rows += [
-            .section("GIFs"),
-            .choice("GIPHY key", prefs.giphyKey.isEmpty ? "Not set" : "Set", { [weak self] in self?.editGiphyKey() }),
-            .note("Create a free key at developers.giphy.com, copy it, then tap GIPHY key → Paste."),
-        ]
         return rows
-    }
-
-    func editGiphyKey() {
-        if hasFullAccess, let s = UIPasteboard.general.string?.trimmingCharacters(in: .whitespacesAndNewlines), s.count >= 20, !s.contains(" ") {
-            prefs.giphyKey = s
-            toast("GIPHY key pasted")
-            openPanel(.settings)
-            return
-        }
-        startEntry(placeholder: "Type your GIPHY key, then return", symbol: "key", initial: prefs.giphyKey,
-                   onEnter: { [weak self] t in self?.prefs.giphyKey = t; self?.openPanel(.settings) },
-                   onClose: { [weak self] in self?.openPanel(.settings) })
     }
 }

@@ -84,7 +84,7 @@ targets:
             IsASCIICapable: false
             PrefersRightToLeft: false
             PrimaryLanguage: en-US
-            # "Allow Full Access": needed for sounds, Stash, stickers, GIFs and paste.
+            # "Allow Full Access": needed for sounds, clipboard, stickers and paste.
             RequestsOpenAccess: true
     settings:
       base:
