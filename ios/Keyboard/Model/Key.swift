@@ -130,6 +130,7 @@ enum Layouts {
         switch b.bottomRow {
         case .ios:
             let emoji = Key(Code.emoji, "", width: 1.25, type: .function, symbol: "face.smiling")
+            // iOS 26 puts emoji below the keys, where only Apple can draw; keep it in the row.
             row = v == .text ? [sw(1.25), emoji, space(5), enter(2.5)]
                 : [sw(1.25), emoji, space(3), Key(Int(secondary.unicodeScalars.first!.value), secondary, popup: secondaryPopup), dot, enter(2.5)]
         case .gboard:

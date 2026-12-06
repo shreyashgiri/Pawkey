@@ -286,6 +286,25 @@ class TypingTest {
         assertEquals("hello ", text.lowercase())
     }
 
+    @Test fun iphoneStyleHasEmojiUnderTheKeys() {
+        // iOS 26: 123 · space · return, with emoji and mic in a strip below.
+        val bottom = Layouts.build(LayoutId.QWERTY, false, FieldVariant.TEXT, Breed.IPHONE).rows.last().map { it.code }
+        assertEquals(listOf(Codes.SYMBOLS, Codes.SPACE, Codes.ENTER), bottom)
+        Prefs(ime).breed = Breed.IPHONE
+        ShadowLooper.idleMainLooper()
+        ime.onCreateInputView()
+        ime.onStartInputView(EditorInfo().apply { inputType = InputType.TYPE_CLASS_TEXT }, false)
+        val live = PawKeysIME::class.java.getDeclaredField("root").apply { isAccessible = true }.get(ime) as android.view.View
+        val kv = keyboardFor(live)
+        val y = kv.layout!!.rows.last()[0].bounds.bottom + 10f
+        for (action in listOf(android.view.MotionEvent.ACTION_DOWN, android.view.MotionEvent.ACTION_UP)) {
+            val e = android.view.MotionEvent.obtain(0, android.os.SystemClock.uptimeMillis(), action, kv.unitWidth * 0.8f, y, 0)
+            kv.dispatchTouchEvent(e); e.recycle()
+        }
+        val panel = PawKeysIME::class.java.getDeclaredField("panel").apply { isAccessible = true }.get(ime)
+        assertEquals("EMOJI", panel.toString())
+    }
+
     @Test fun otherLayoutsTypeAndGlide() {
         for (name in listOf("dvorak", "azerty", "colemak", "qwertz")) {
             Prefs(ime).keyLayout = name

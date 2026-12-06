@@ -120,6 +120,12 @@ class KeyboardView(context: Context, private val listener: Listener) : View(cont
     private val gapH get() = dp(breed.gapHDp)
     private val gapV get() = dp(breed.gapVDp)
     private val radius get() = dp(breed.radiusDp)
+    /** iPhone: a strip under the keys with emoji (left) and mic (right); not in minimal mode. */
+    private val stripHeight get() = if (slimLastRow) 0f else dp(breed.homeStripDp)
+    private val stripKeys = listOf(
+        Key(Codes.EMOJI, "", type = KeyType.FUNCTION, icon = R.drawable.ic_mood),
+        Key(Codes.VOICE, "", type = KeyType.FUNCTION, icon = R.drawable.ic_mic),
+    )
 
     private val regular = Typeface.create("sans-serif", Typeface.NORMAL)
     private val medium = Typeface.create("sans-serif-medium", Typeface.NORMAL)
@@ -192,7 +198,7 @@ class KeyboardView(context: Context, private val listener: Listener) : View(cont
     }
 
     fun desiredHeight(rows: Int = layout?.rows?.size ?: 4) =
-        (padTop + padBottom + rows * rowHeight - if (slimLastRow) rowHeight * (1 - SLIM_ROW) else 0f).toInt()
+        (padTop + padBottom + stripHeight + rows * rowHeight - if (slimLastRow) rowHeight * (1 - SLIM_ROW) else 0f).toInt()
 
     override fun onSizeChanged(w: Int, h: Int, oldw: Int, oldh: Int) = layoutKeys()
 
@@ -216,6 +222,9 @@ class KeyboardView(context: Context, private val listener: Listener) : View(cont
                 x += w
             }
         }
+        val stripTop = padTop + rows.size * rowHeight
+        stripKeys[0].bounds.set(padSide, stripTop, padSide + 2f * unitWidth, stripTop + stripHeight)
+        stripKeys[1].bounds.set(width - padSide - 2f * unitWidth, stripTop, width - padSide, stripTop + stripHeight)
     }
 
     /** Centre of every letter key, for the glide decoder. */
@@ -228,6 +237,7 @@ class KeyboardView(context: Context, private val listener: Listener) : View(cont
     private fun keyAt(x: Float, y: Float): Key? {
         val rows = layout?.rows ?: return null
         if (rows.isEmpty()) return null
+        if (stripHeight > 0f && y >= stripKeys[0].bounds.top) return stripKeys.firstOrNull { x >= it.bounds.left && x < it.bounds.right }
         val r = rows.indexOfFirst { it.isNotEmpty() && y < it[0].bounds.bottom }.let { if (it < 0) rows.size - 1 else it }
         val row = rows[r]
         return row.firstOrNull { x >= it.bounds.left && x < it.bounds.right }
@@ -258,6 +268,7 @@ class KeyboardView(context: Context, private val listener: Listener) : View(cont
             canvas.drawText("Invisible keyboard · two-finger swipe up to show keys", width / 2f, padTop + sp(14f), labelPaint)
         } else {
             for (row in rows) for (key in row) drawKey(canvas, key)
+            if (stripHeight > 0f) for (key in stripKeys) drawStripKey(canvas, key)
             drawEffects(canvas)
         }
         drawTrail(canvas)
@@ -265,8 +276,24 @@ class KeyboardView(context: Context, private val listener: Listener) : View(cont
         if (popupKey != null) drawPopup(canvas)
     }
 
+    /** iPhone strip: a bare icon, with a soft circle while pressed. */
+    private fun drawStripKey(canvas: Canvas, key: Key) {
+        val cx = key.bounds.centerX()
+        val cy = key.bounds.centerY()
+        if (key === pressedKey) {
+            keyPaint.color = theme.keyPressed
+            canvas.drawCircle(cx, cy, dp(19f), keyPaint)
+        }
+        drawIcon(canvas, key.icon, cx, cy, dp(27f), theme.keyText)
+    }
+
     private fun drawKey(canvas: Canvas, key: Key) {
         tmpRect.set(key.bounds.left + gapH, key.bounds.top + gapV, key.bounds.right - gapH, key.bounds.bottom - gapV)
+        if (breed == Breed.IPHONE && key.type == KeyType.FUNCTION && key.width >= 1.4f && key.width < 2f &&
+            layout?.id != LayoutId.NUMPAD && layout?.id != LayoutId.PHONE) {
+            // iPhone shift/delete (and #+=) are narrower, with more room next to the letters.
+            if (key.bounds.left < width / 2f) tmpRect.right -= dp(8.5f) else tmpRect.left += dp(8.5f)
+        }
         val pressed = key === pressedKey
         val isEnter = key.code == Codes.ENTER
         // How the enter key looks depends on the breed.
@@ -301,6 +328,11 @@ class KeyboardView(context: Context, private val listener: Listener) : View(cont
         val cx = tmpRect.centerX()
         val cy = tmpRect.centerY()
 
+        if (isEnter && breed.enter == Breed.EnterStyle.IOS_TEXT && !enterIsAction) {
+            // iOS 26: a plain return key shows the return arrow.
+            drawIcon(canvas, R.drawable.ic_keyboard_return, cx, cy, dp(24f), fg)
+            return
+        }
         if (isEnter && breed.enter == Breed.EnterStyle.IOS_TEXT) {
             labelPaint.color = fg
             labelPaint.textSize = sp(15.5f)
@@ -313,26 +345,28 @@ class KeyboardView(context: Context, private val listener: Listener) : View(cont
             key.code == Codes.SHIFT -> {
                 val (res, tint) = when (shiftState) {
                     ShiftState.OFF -> R.drawable.ic_shift to fg
-                    ShiftState.ON -> R.drawable.ic_shift_fill1 to theme.accent
-                    ShiftState.LOCKED -> R.drawable.ic_shift_lock_fill1 to theme.accent
+                    // iPhone fills the arrow in the key's text colour; others use the accent.
+                    ShiftState.ON -> R.drawable.ic_shift_fill1 to if (breed == Breed.IPHONE) fg else theme.accent
+                    ShiftState.LOCKED -> R.drawable.ic_shift_lock_fill1 to if (breed == Breed.IPHONE) fg else theme.accent
                 }
-                drawIcon(canvas, res, cx, cy, dp(22f), tint)
+                drawIcon(canvas, res, cx, cy, dp(if (breed == Breed.IPHONE) 25f else 22f), tint)
             }
             key.code == Codes.ENTER -> drawIcon(canvas, enterIcon, cx, cy, dp(22f), fg)
             key.type == KeyType.SPACE -> drawSpace(canvas, cx, cy)
-            key.icon != 0 -> drawIcon(canvas, key.icon, cx, cy, dp(22f), fg)
+            key.icon != 0 -> drawIcon(canvas, key.icon, cx, cy, dp(if (breed == Breed.IPHONE) 25f else 22f), fg)
             else -> {
                 val label = if (key.isLetter && shiftState != ShiftState.OFF) key.label.uppercase() else key.label
+                val ios = breed == Breed.IPHONE
                 val size = when {
-                    key.type == KeyType.FUNCTION -> sp(14f)
+                    key.type == KeyType.FUNCTION -> sp(if (ios) 17f else 14f)
                     label.length > 1 -> sp(16f)
                     layout?.id == LayoutId.NUMPAD || layout?.id == LayoutId.PHONE -> sp(23f)
-                    else -> sp(21f)
+                    else -> sp(if (ios) 23.5f else 21f)
                 } * min(1.1f, max(0.85f, heightScale))
                 labelPaint.color = fg
                 labelPaint.textSize = size
-                labelPaint.letterSpacing = if (key.type == KeyType.FUNCTION) 0.04f else 0f
-                labelPaint.typeface = if (key.type == KeyType.FUNCTION) medium else regular
+                labelPaint.letterSpacing = if (key.type == KeyType.FUNCTION && !ios) 0.04f else 0f
+                labelPaint.typeface = if (key.type == KeyType.FUNCTION && !ios) medium else regular
                 canvas.drawText(label, cx, cy - (labelPaint.descent() + labelPaint.ascent()) / 2f, labelPaint)
                 labelPaint.letterSpacing = 0f
                 val hint = key.hint

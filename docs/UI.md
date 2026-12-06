@@ -74,7 +74,7 @@ A breed sets the key shape, spacing, enter key, labels, bottom row and native co
 |---|---|---|
 | **PawKeys** (default): the most spacious, 10dp corners, accent enter key, quiet `pawkeys` wordmark on the spacebar | ![](ui/50_breed_pawkeys.png) | ![](ui/51_breed_pawkeys_dark.png) |
 | **Samsung**: One UI proportions, grey enter key, `!#1`, "English (US)" | ![](ui/50_breed_samsung.png) | ![](ui/51_breed_samsung_dark.png) |
-| **iPhone**: iOS 26 Liquid Glass look (frosted backdrop, rounder translucent keys with a light rim; real glass on iPhone), `123 · 🙂 · space · return` row, text enter key that turns blue for send, search and go | ![](ui/50_breed_iphone.png) | ![](ui/51_breed_iphone_dark.png) |
+| **iPhone**: iOS 26 look, measured from a real iPhone: every key the same colour (shift, delete, 123 and return too), rounder keys, a blank spacebar, `123 · space · return` with the return arrow (blue with text for send, search and go), and emoji and mic in a strip under the keys. On the iPhone itself the emoji key stays in the row, since only Apple can draw below the keys. | ![](ui/50_breed_iphone.png) | ![](ui/51_breed_iphone_dark.png) |
 | **Google**: Gboard row with an emoji key, pill-shaped enter key, `?123` | ![](ui/50_breed_google.png) | ![](ui/51_breed_google_dark.png) |
 
 Pick a breed in **Menu → Breeds** or **Settings → Look → Breed**.

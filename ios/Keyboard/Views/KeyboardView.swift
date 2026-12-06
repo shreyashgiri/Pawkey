@@ -180,7 +180,12 @@ final class KeyboardView: UIView {
     private func keyRect(_ k: Key) -> CGRect { k.frame.insetBy(dx: breed.gapH, dy: breed.gapV) }
 
     private func drawKey(_ ctx: CGContext, _ key: Key) {
-        let r = keyRect(key)
+        var r = keyRect(key)
+        if breed == .iphone, key.type == .function, key.width >= 1.4, key.width < 2,
+           layout?.id != .numpad, layout?.id != .phone {
+            // iPhone shift/delete (and #+=) are narrower, with more room next to the letters.
+            if key.frame.minX < bounds.width / 2 { r.size.width -= 8.5 } else { r.origin.x += 8.5; r.size.width -= 8.5 }
+        }
         let pressed = key === pressedKey
         let isEnter = key.code == Code.enter
         let enterAccent: Bool
@@ -211,6 +216,10 @@ final class KeyboardView: UIView {
         if mode == .trackpad { return }  // trackpad: blank keys
         let fg = isEnter && enterAccent ? coat.onAccent : coat.keyText
 
+        if isEnter && breed.enter == .iosText && !enterIsAction {
+            drawSymbol("return", in: r, color: fg)  // iOS 26: plain return shows the arrow
+            return
+        }
         if isEnter && breed.enter == .iosText {
             drawText(enterLabel, in: r, size: 15.5, weight: .regular, color: fg)
             return
@@ -220,8 +229,8 @@ final class KeyboardView: UIView {
             let (name, tint): (String, UIColor) = {
                 switch shift {
                 case .off: return ("shift", fg)
-                case .on: return ("shift.fill", coat.accent)
-                case .locked: return ("capslock.fill", coat.accent)
+                case .on: return ("shift.fill", breed == .iphone ? fg : coat.accent)
+                case .locked: return ("capslock.fill", breed == .iphone ? fg : coat.accent)
                 }
             }()
             drawSymbol(name, in: r, color: tint)
@@ -238,11 +247,12 @@ final class KeyboardView: UIView {
             } else {
                 let label = key.isLetter && shift != .off ? key.label.uppercased() : key.label
                 let size: CGFloat
-                if key.type == .function { size = 14 }
+                let ios = breed == .iphone
+                if key.type == .function { size = ios ? 17 : 14 }
                 else if label.count > 1 { size = 16 }
                 else if layout?.id == .numpad || layout?.id == .phone { size = 23 }
-                else { size = 22 }
-                drawText(label, in: r, size: size, weight: key.type == .function ? .medium : .regular, color: fg)
+                else { size = ios ? 23 : 22 }
+                drawText(label, in: r, size: size, weight: key.type == .function && !ios ? .medium : .regular, color: fg)
                 if let h = key.hint, showHints || h.count > 1 {
                     let attrs: [NSAttributedString.Key: Any] = [.font: UIFont.systemFont(ofSize: 9.5), .foregroundColor: coat.hintText]
                     let sz = (h as NSString).size(withAttributes: attrs)

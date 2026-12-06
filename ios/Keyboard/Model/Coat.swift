@@ -46,7 +46,7 @@ struct Coat {
         self.base = UIColor(hex: base); background = .clear
         self.key = UIColor(white: 1, alpha: key); functionKey = UIColor(white: 1, alpha: fn); keyPressed = UIColor(white: 1, alpha: pressed)
         keyText = UIColor(hex: text); hintText = UIColor(hex: hint); self.accent = UIColor(hex: accent); onAccent = .white
-        border = UIColor(white: 1, alpha: dark ? 0.22 : 0.85)
+        border = UIColor(white: 1, alpha: dark ? 0.07 : 0)
         stripText = UIColor(hex: strip); self.popup = UIColor(hex: popup)
     }
 

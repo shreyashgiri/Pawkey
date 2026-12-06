@@ -433,6 +433,7 @@ class PawKeysIME : InputMethodService(),
 
     override fun onKey(key: Key) {
         pendingTap = keyboardView.lastTap
+        val wasListening = listening
         if (listening) stopVoice()
         val wasSpace = lastKeyWasSpace
         if (key.code != Codes.SPACE && key.code != Codes.SHIFT) lastKeyWasSpace = false
@@ -445,6 +446,7 @@ class PawKeysIME : InputMethodService(),
             Codes.SYMBOLS_MORE -> setLayout(LayoutId.SYMBOLS_MORE)
             Codes.ALPHA -> { setLayout(LayoutId.QWERTY); updateShift() }
             Codes.EMOJI -> openPanel(Panel.EMOJI)
+            Codes.VOICE -> if (!wasListening) startVoice()
             else -> handleText(key.text)
         }
     }

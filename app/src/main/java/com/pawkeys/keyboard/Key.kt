@@ -38,6 +38,8 @@ object Codes {
     const val SYMBOLS_MORE = -4
     const val DELETE = -5
     const val EMOJI = -6
+    /** Voice typing (the iPhone style's mic under the keys). */
+    const val VOICE = -7
     const val ENTER = 10
     const val SPACE = 32
 }
@@ -139,12 +141,12 @@ object Layouts {
         val enter = { w: Float -> Key(Codes.ENTER, "", width = w, type = KeyType.ACTION, icon = R.drawable.ic_keyboard_return) }
         if (minimal) return listOf(switch(1.5f), space(7f), enter(1.5f))
         return when (breed.bottomRow) {
-            // iPhone: 123 · emoji · space · return (email/url fields add @ or / and a dot).
+            // iPhone (iOS 26): 123 · space · return; the emoji key sits under the keys.
+            // Email/url fields add @ or / and a dot.
             Breed.BottomRow.IOS -> if (variant == FieldVariant.TEXT) {
-                listOf(switch(1.25f), Key(Codes.EMOJI, "", width = 1.25f, type = KeyType.FUNCTION, icon = R.drawable.ic_mood), space(5f), enter(2.5f))
+                listOf(switch(2.5f), space(5f), enter(2.5f))
             } else {
-                listOf(switch(1.25f), Key(Codes.EMOJI, "", width = 1.25f, type = KeyType.FUNCTION, icon = R.drawable.ic_mood),
-                    space(3f), Key(secondary.codePointAt(0), secondary, popup = secondaryPopup), dot, enter(2.5f))
+                listOf(switch(2.5f), space(3f), Key(secondary.codePointAt(0), secondary, popup = secondaryPopup), dot, enter(2.5f))
             }
             // Google: ?123 · , · emoji · space · . · enter
             Breed.BottomRow.GBOARD -> listOf(switch(1.5f), Key(secondary.codePointAt(0), secondary, popup = secondaryPopup), emoji, space(4f), dot, enter(1.5f))
