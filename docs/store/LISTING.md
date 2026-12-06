@@ -3,6 +3,7 @@
 Everything to paste into Google Play Console and App Store Connect. Screenshots are
 in [`play/`](play) (1080×1920) and [`appstore/`](appstore) (1290×2796, iPhone 6.9").
 Regenerate them with `python3 tools/store_screenshots.py <ios-renders-folder>`.
+Play hi-res icon (`play/icon-512.png`) and feature graphic (`play/feature-graphic.png`, 1024×500): `python3 tools/store_graphics.py`.
 
 - Privacy policy: https://ttmmsplit.in/apps/pawkeys/privacy
 - Support: https://ttmmsplit.in/apps/pawkeys/support
