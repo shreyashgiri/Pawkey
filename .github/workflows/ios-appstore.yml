@@ -98,6 +98,9 @@ jobs:
             CURRENT_PROJECT_VERSION=${{ github.run_number }} \
             2>&1 | tee archive.log | grep -E "error:|ARCHIVE (SUCCEEDED|FAILED)" || true
           test -d "$RUNNER_TEMP/PawKeys.xcarchive" || { grep -E "error" -A3 archive.log | head -80; exit 1; }
+          # iPhone only: the App Store would otherwise ask for iPad screenshots.
+          FAM=$(plutil -extract UIDeviceFamily json -o - "$RUNNER_TEMP/PawKeys.xcarchive/Products/Applications/PawKeys.app/Info.plist")
+          echo "UIDeviceFamily: $FAM"; [ "$FAM" = "[1]" ] || { echo "Expected iPhone only"; exit 1; }
           cat > "$RUNNER_TEMP/export.plist" <<PLIST
           <?xml version="1.0" encoding="UTF-8"?>
           <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
