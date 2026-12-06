@@ -47,6 +47,11 @@ struct SetupView: View {
                         .font(.footnote)
                         .foregroundStyle(.secondary)
                 }
+
+                Section("About") {
+                    Link("Privacy policy", destination: URL(string: "https://ttmmsplit.in/apps/pawkeys/privacy")!)
+                    Link("Help and support", destination: URL(string: "https://ttmmsplit.in/apps/pawkeys/support")!)
+                }
             }
             .navigationTitle("PawKeys")
         }

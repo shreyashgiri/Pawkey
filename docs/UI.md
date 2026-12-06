@@ -354,6 +354,7 @@ Pick in **Settings → Feel → Sound** (with a volume slider), or tap **Sound**
 | **Gestures** | Swipe on letters (Flicks / Prowl / off), Cursor control, Swipe to delete, Cat face on the trail |
 | **Feel** | Key sound, Sound, Sound volume, Haptics, Haptic strength, Key pop-up, Long-press delay |
 | **Clipboard** | Keep copied text |
+| **About** | Privacy policy, Help and support (open ttmmsplit.in/apps/pawkeys) |
 
 ---
 
