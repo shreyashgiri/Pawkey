@@ -23,7 +23,7 @@ android {
         applicationId = "com.pawkeys.keyboard"
         minSdk = 26
         targetSdk = 36
-        versionCode = 2
+        versionCode = 3
         versionName = "1.0"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         // Phones are ARM; ML Kit's translator ships a ~16 MB native library per ABI,
