@@ -114,11 +114,15 @@ class CandidateStrip(context: Context, private val listener: Listener) : View(co
         invalidate()
     }
 
-    fun setSuggestions(list: List<Suggestion>, autoCorrectIndex: Int) {
+    /** For a grey completion: how many letters of it were typed (drawn normally). */
+    private var inlineTyped = 0
+
+    fun setSuggestions(list: List<Suggestion>, autoCorrectIndex: Int, typedLength: Int = 0) {
         if (list.isEmpty()) { showToolbar(); return }
         showToolbar = false
         suggestions = list
         autoIndex = autoCorrectIndex
+        inlineTyped = typedLength
         invalidate()
     }
 
@@ -242,10 +246,25 @@ class CandidateStrip(context: Context, private val listener: Listener) : View(co
             val label = when {
                 sug.isShortcut -> "↪ ${sug.word}"
                 sug.isCalculation -> "= ${sug.word}"
+                sug.isRevert -> "“${sug.word}”"
                 else -> sug.word
             }
             val text = TextUtils.ellipsize(label, textPaint, r.width() - dp(16f), TextUtils.TruncateAt.END).toString()
-            canvas.drawText(text, r.centerX(), r.centerY() - (textPaint.descent() + textPaint.ascent()) / 2f, textPaint)
+            val baseline = r.centerY() - (textPaint.descent() + textPaint.ascent()) / 2f
+            if (sug.isInline && inlineTyped in 1 until text.length && text.startsWith(sug.word.substring(0, inlineTyped))) {
+                // What you typed, then the rest of the word in grey.
+                textPaint.color = theme.keyText
+                val typed = text.substring(0, inlineTyped)
+                val rest = text.substring(inlineTyped)
+                val left = r.centerX() - textPaint.measureText(text) / 2f
+                textPaint.textAlign = Paint.Align.LEFT
+                canvas.drawText(typed, left, baseline, textPaint)
+                textPaint.color = theme.hintText
+                canvas.drawText(rest, left + textPaint.measureText(typed), baseline, textPaint)
+                textPaint.textAlign = Paint.Align.CENTER
+            } else {
+                canvas.drawText(text, r.centerX(), baseline, textPaint)
+            }
         }
     }
 

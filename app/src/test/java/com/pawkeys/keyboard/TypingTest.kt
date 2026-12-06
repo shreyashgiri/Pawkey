@@ -6,6 +6,7 @@ import android.text.InputType
 import android.view.inputmethod.EditorInfo
 import android.widget.EditText
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -425,5 +426,66 @@ class TypingTest {
         assertEquals("minimal", Prefs(ime).viewMode)
         assertEquals("as", text.lowercase())
         Prefs(ime).viewMode = "full"
+    }
+
+    @Test fun smartQuotesAndDashes() {
+        type("\"hi\" it's a -- b")
+        assertEquals("“Hi” it’s a — b", text)
+    }
+
+    private fun suggestions(): List<com.pawkeys.keyboard.engine.Suggestion> {
+        val f = PawKeysIME::class.java.getDeclaredField("currentSuggestions").apply { isAccessible = true }
+        @Suppress("UNCHECKED_CAST") return f.get(ime) as List<com.pawkeys.keyboard.engine.Suggestion>
+    }
+
+    @Test fun greyCompletionIsAcceptedWithSpace() {
+        type("tomorr")
+        val inline = suggestions().firstOrNull { it.isInline }
+        assertEquals("Tomorrow", inline?.word)
+        type(" ")
+        assertEquals("Tomorrow ", text)
+        // A whole word on its own isn't completed: "the" stays "the".
+        type("the ")
+        assertEquals("Tomorrow the ", text)
+    }
+
+    @Test fun correctedWordIsUnderlinedAndCanBeUndone() {
+        type("teh ")
+        assertEquals("The ", text)
+        val t = field.text
+        assertEquals(0, android.view.inputmethod.BaseInputConnection.getComposingSpanStart(t))
+        assertEquals(3, android.view.inputmethod.BaseInputConnection.getComposingSpanEnd(t))
+        val revert = suggestions().first()
+        assertTrue(revert.isRevert)
+        ime.onSuggestionPicked(0, revert)
+        assertEquals("Teh ", text)
+        // The underline ends with the next key, and the word isn't replaced.
+        type("cat ")
+        assertEquals("Teh cat ", text)
+        // (Undoing taught it "teh".) Another fix, then a key: the fixed word stays.
+        type("becuase ")
+        type("x")
+        assertEquals("Teh cat because x", text)
+    }
+
+    @Test fun holdSpaceForTrackpad() {
+        type("hello world")
+        val root = ime.onCreateInputView()
+        ime.onStartInputView(EditorInfo().apply { inputType = InputType.TYPE_CLASS_TEXT }, true)
+        val kv = keyboardFor(root)
+        val space = kv.layout!!.rows.flatten().first { it.code == Codes.SPACE }.bounds
+        val x = space.centerX(); val y = space.centerY()
+        fun ev(action: Int, px: Float, py: Float) {
+            val e = android.view.MotionEvent.obtain(0, android.os.SystemClock.uptimeMillis(), action, px, py, 0)
+            kv.dispatchTouchEvent(e); e.recycle()
+        }
+        val end = field.selectionStart
+        ev(android.view.MotionEvent.ACTION_DOWN, x, y)
+        ShadowLooper.idleMainLooper(700, java.util.concurrent.TimeUnit.MILLISECONDS)
+        // Slide left three steps without lifting: the cursor moves three characters.
+        ev(android.view.MotionEvent.ACTION_MOVE, x - kv.unitWidth * 0.33f * 3.2f, y)
+        ev(android.view.MotionEvent.ACTION_UP, x - kv.unitWidth * 0.33f * 3.2f, y)
+        assertEquals(end - 3, field.selectionStart)
+        assertEquals("Hello world", text)
     }
 }

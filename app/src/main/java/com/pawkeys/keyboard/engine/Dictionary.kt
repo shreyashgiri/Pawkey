@@ -14,6 +14,10 @@ data class Suggestion(
     val isShortcut: Boolean = false,
     /** The answer to a sum typed before the cursor ("12*3" → 36). */
     val isCalculation: Boolean = false,
+    /** The rest of the word being typed, shown in grey; space accepts it. */
+    val isInline: Boolean = false,
+    /** What you actually typed before Autocorrect changed it; tap to undo. */
+    val isRevert: Boolean = false,
 )
 
 /**

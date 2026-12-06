@@ -97,6 +97,12 @@ class Prefs(context: Context) {
     val autoCap get() = sp.getBoolean(AUTO_CAP, true)
     val doubleSpacePeriod get() = sp.getBoolean(DOUBLE_SPACE_PERIOD, true)
     val smartPunctuation get() = sp.getBoolean(SMART_PUNCT, true)
+    /** Curly quotes and apostrophes (“ ” ‘ ’), and -- becomes an em dash (—). */
+    val smartQuotes get() = sp.getBoolean(SMART_QUOTES, true)
+    /** Grey completion of the word being typed in the suggestion bar; space accepts it. */
+    val inlinePrediction get() = sp.getBoolean(INLINE_PREDICTION, true)
+    /** Underline an autocorrected word until the next key, with its original in the bar. */
+    val underlineCorrections get() = sp.getBoolean(UNDERLINE_CORRECTIONS, true)
     val learnWords get() = sp.getBoolean(LEARN_WORDS, true)
     val blockOffensive get() = sp.getBoolean(BLOCK_OFFENSIVE, true)
     val nextWordPrediction get() = sp.getBoolean(NEXT_WORD, true)
@@ -110,6 +116,8 @@ class Prefs(context: Context) {
         get() = sp.getString(GESTURE_MODE, "both")!!
         set(v) = sp.edit().putString(GESTURE_MODE, v).apply()
     val spaceCursor get() = sp.getBoolean(SPACE_CURSOR, true)
+    /** Hold the space bar to turn the keyboard into a trackpad for the cursor. */
+    val spaceTrackpad get() = sp.getBoolean(SPACE_TRACKPAD, true)
     val deleteSwipe get() = sp.getBoolean(DELETE_SWIPE, true)
     val pawTrail get() = sp.getBoolean(PAW_TRAIL, true)
     val clipboardHistory get() = sp.getBoolean(CLIPBOARD_HISTORY, true)
@@ -155,6 +163,9 @@ class Prefs(context: Context) {
         const val AUTO_CAP = "auto_cap"
         const val DOUBLE_SPACE_PERIOD = "double_space_period"
         const val SMART_PUNCT = "smart_punctuation"
+        const val SMART_QUOTES = "smart_quotes"
+        const val INLINE_PREDICTION = "inline_prediction"
+        const val UNDERLINE_CORRECTIONS = "underline_corrections"
         const val LEARN_WORDS = "learn_words"
         const val BLOCK_OFFENSIVE = "block_offensive"
         const val NEXT_WORD = "next_word"
@@ -162,6 +173,7 @@ class Prefs(context: Context) {
         const val AUTO_RETURN = "auto_return"
         const val GESTURE_MODE = "gesture_mode"
         const val SPACE_CURSOR = "space_cursor"
+        const val SPACE_TRACKPAD = "space_trackpad"
         const val DELETE_SWIPE = "delete_swipe"
         const val PAW_TRAIL = "paw_trail"
         const val CLIPBOARD_HISTORY = "clipboard_history"

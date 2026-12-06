@@ -46,6 +46,12 @@
         <SwitchPreferenceCompat app:key="autocorrect" app:title="Autocorrect"
             app:summary="Fix typos when you press space. Backspace undoes it." app:defaultValue="true"
             app:dependency="suggestions" app:iconSpaceReserved="false" />
+        <SwitchPreferenceCompat app:key="inline_prediction" app:title="Finish the word"
+            app:summary="Shows the rest of the word you're typing in grey in the suggestion bar. Space accepts it."
+            app:defaultValue="true" app:dependency="suggestions" app:iconSpaceReserved="false" />
+        <SwitchPreferenceCompat app:key="underline_corrections" app:title="Underline corrected words"
+            app:summary="Marks a word Autocorrect changed. Tap what you typed in the suggestion bar, or press backspace, to undo."
+            app:defaultValue="true" app:dependency="autocorrect" app:iconSpaceReserved="false" />
         <SwitchPreferenceCompat app:key="next_word" app:title="Next-word suggestions"
             app:summary="Predict the next word from how you write" app:defaultValue="true"
             app:dependency="suggestions" app:iconSpaceReserved="false" />
@@ -64,6 +70,9 @@
         <SwitchPreferenceCompat app:key="smart_punctuation" app:title="Smart spacing"
             app:summary="Punctuation after an automatic space moves the space after it"
             app:defaultValue="true" app:iconSpaceReserved="false" />
+        <SwitchPreferenceCompat app:key="smart_quotes" app:title="Smart quotes and dashes"
+            app:summary="Curly quotes and apostrophes (“ ” ’), and two hyphens make a dash (—)"
+            app:defaultValue="true" app:iconSpaceReserved="false" />
         <Preference app:key="open_shortcuts" app:title="Text shortcuts"
             app:summary="Short codes that expand into phrases, like omw → On my way!" app:iconSpaceReserved="false" />
         <Preference app:key="clear_learned" app:title="Clear learned words" app:iconSpaceReserved="false" />
@@ -77,6 +86,9 @@
             app:summary="Flicks: a quick, short swipe. Right = space (twice = full stop) · left = delete word · down / up = next / previous hunch or punctuation.\nProwl: draw a word across the letters.\nFlicks + Prowl tells them apart by speed and length." />
         <SwitchPreferenceCompat app:key="space_cursor" app:title="Cursor control"
             app:summary="Slide along the spacebar to move the cursor" app:defaultValue="true" app:iconSpaceReserved="false" />
+        <SwitchPreferenceCompat app:key="space_trackpad" app:title="Hold space for trackpad"
+            app:summary="Hold the spacebar, then move your finger anywhere to move the cursor (up and down too). When off, holding space switches keyboards."
+            app:defaultValue="true" app:iconSpaceReserved="false" />
         <SwitchPreferenceCompat app:key="delete_swipe" app:title="Swipe to delete"
             app:summary="Slide left from backspace to select words, release to erase" app:defaultValue="true" app:iconSpaceReserved="false" />
         <SwitchPreferenceCompat app:key="paw_trail" app:title="Cat face on the trail"

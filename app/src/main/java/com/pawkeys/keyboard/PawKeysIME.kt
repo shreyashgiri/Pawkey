@@ -118,6 +118,10 @@ class PawKeysIME : InputMethodService(),
     private var glideAlternatives: List<String> = emptyList()
     private var currentSuggestions: List<Suggestion> = emptyList()
     private var lastCorrection: Correction? = null
+    /** An autocorrected word is shown underlined (as the editor's composing region). */
+    private var underlineActive = false
+    /** The grey completion offered for the word being typed; space accepts it. */
+    private var inlineCompletion: String? = null
     private var lastCommit: CommitInfo? = null
     /** The space before the cursor was added by us (swipe right / suggestion), so punctuation may replace it. */
     private var lastAutoSpace = false
@@ -244,6 +248,7 @@ class PawKeysIME : InputMethodService(),
             heightScale = prefs.heightPercent / 100f * if (landscape) 0.78f else 1f
             gestureMode = prefs.gestureMode
             spaceCursor = prefs.spaceCursor
+            trackpad = prefs.spaceTrackpad
             deleteSwipe = prefs.deleteSwipe
             keyPreview = prefs.keyPreview
             tapEffect = prefs.tapEffect
@@ -271,7 +276,7 @@ class PawKeysIME : InputMethodService(),
     override fun onSharedPreferenceChanged(sp: SharedPreferences?, key: String?) {
         when (key) {
             in Prefs.VISUAL_KEYS -> rebuildView()
-            Prefs.GESTURE_MODE, Prefs.SPACE_CURSOR, Prefs.DELETE_SWIPE, Prefs.KEY_PREVIEW,
+            Prefs.GESTURE_MODE, Prefs.SPACE_CURSOR, Prefs.SPACE_TRACKPAD, Prefs.DELETE_SWIPE, Prefs.KEY_PREVIEW,
             Prefs.LONG_PRESS_MS, Prefs.PAW_TRAIL -> applyKeyboardSettings()
             SettingsActivity.KEY_LEARNED_RESET -> userDict.clear()
             Prefs.LANGUAGES -> {
@@ -318,6 +323,7 @@ class PawKeysIME : InputMethodService(),
     }
 
     override fun onFinishInput() {
+        if (underlineActive) { underlineActive = false; currentInputConnection?.finishComposingText() }
         super.onFinishInput()
         resetTypingState()
         userDict.save()
@@ -451,11 +457,23 @@ class PawKeysIME : InputMethodService(),
     private fun handleText(raw: String) {
         if (translating) { translateType(raw); return }
         if (searchingEmoji) { emojiQuery.append(raw); refreshEmojiSearch(); return }
-        val ic = currentInputConnection ?: return
+        val ic = editor() ?: return
         if (layoutId == LayoutId.SYMBOLS || layoutId == LayoutId.SYMBOLS_MORE) typedOnSymbols = true
         punctIndex = -1
-        var text = raw
+        var text = smartQuote(raw)
         if (layoutId == LayoutId.QWERTY && shift != ShiftState.OFF && text.length == 1 && text[0].isLetter()) text = text.uppercase()
+        if (text == "-" && composing.isEmpty() && prefs.smartQuotes && !isPassword && variant == FieldVariant.TEXT && textBefore(1) == "-") {
+            // Two hyphens make an em dash.
+            ic.beginBatchEdit()
+            ic.deleteSurroundingText(1, 0)
+            ic.commitText("—", 1)
+            ic.endBatchEdit()
+            lastAutoSpace = false
+            lastCorrection = null
+            lastCommit = null
+            updateSuggestions()
+            return
+        }
         val c = text.codePointAt(0)
         val isWordChar = text.length == Character.charCount(c) &&
             (Character.isLetterOrDigit(c) || ((c == '\''.code || c == '’'.code) && composing.isNotEmpty()))
@@ -474,7 +492,7 @@ class PawKeysIME : InputMethodService(),
             }
             composing.isNotEmpty() -> {
                 // Punctuation ends the word, and can trigger autocorrect.
-                commitComposing(text, allowCorrect = text.length == 1 && text[0] in ".,!?;:)\"")
+                commitComposing(text, allowCorrect = text.length == 1 && text[0] in ".,!?;:)\"”")
                 lastAutoSpace = false
             }
             isPunct && prefs.smartPunctuation && lastAutoSpace && textBefore(1) == " " -> {
@@ -501,16 +519,23 @@ class PawKeysIME : InputMethodService(),
     }
 
     /** Commits the word being typed (autocorrecting it if allowed) followed by [separator]. */
-    private fun commitComposing(separator: String, allowCorrect: Boolean) {
-        val ic = currentInputConnection ?: return
+    private fun commitComposing(separator: String, allowCorrect: Boolean, acceptInline: Boolean = false) {
+        val ic = editor() ?: return
         val typed = composing.toString()
         var final = typed
-        if (allowCorrect && autocorrectOn && !composingExact) {
+        val inline = inlineCompletion
+        if (acceptInline && inline != null) {
+            final = inline
+        } else if (allowCorrect && autocorrectOn && !composingExact) {
             dictionary?.autocorrect(typed, userDict.learned, ::isBlocked, touches())?.let { final = it }
         }
+        if (prefs.smartQuotes && !isPassword && variant == FieldVariant.TEXT) final = final.replace('\'', '’')
         val prev = previousWord()
         ic.commitText(final + separator, 1)
         lastCorrection = if (final != typed) Correction(typed, final, separator) else null
+        inlineCompletion = null
+        // Underline what Autocorrect changed (not a completion you accepted).
+        if (final != typed && !final.equals(inline, true) && prefs.underlineCorrections && !isPassword) underline(ic, final, separator.length)
         val options = (listOf(final) + currentSuggestions.filter { !it.isShortcut }.map { it.word } + glideAlternatives + typed).distinct()
         lastCommit = if (options.size > 1) CommitInfo(options, 0, separator) else null
         learn(prev, final)
@@ -534,10 +559,10 @@ class PawKeysIME : InputMethodService(),
     private fun handleSpace(wasSpace: Boolean) {
         if (translating) { translateType(" "); return }
         if (searchingEmoji) { emojiQuery.append(' '); refreshEmojiSearch(); return }
-        val ic = currentInputConnection ?: return
+        val ic = editor() ?: return
         punctIndex = -1
         if (composing.isNotEmpty()) {
-            commitComposing(" ", allowCorrect = true)
+            commitComposing(" ", allowCorrect = true, acceptInline = true)
         } else {
             val before = textBefore(2)
             if (prefs.doubleSpacePeriod && wasSpace && variant == FieldVariant.TEXT && !isPassword &&
@@ -571,7 +596,7 @@ class PawKeysIME : InputMethodService(),
             refreshEmojiSearch()
             return
         }
-        val ic = currentInputConnection ?: return
+        val ic = editor() ?: return
         punctIndex = -1
         lastAutoSpace = false
         if (composing.isNotEmpty()) {
@@ -626,7 +651,7 @@ class PawKeysIME : InputMethodService(),
     /** After deleting back into a word, pick it up again so suggestions show for it. */
     private fun restartComposing() {
         if (!suggestionsOn || composing.isNotEmpty()) return
-        val ic = currentInputConnection ?: return
+        val ic = editor() ?: return
         val after = ic.getTextAfterCursor(1, 0)
         if (!after.isNullOrEmpty() && Character.isLetterOrDigit(after[0])) return
         val before = ic.getTextBeforeCursor(48, 0)?.toString() ?: return
@@ -646,7 +671,7 @@ class PawKeysIME : InputMethodService(),
     private fun handleEnter() {
         if (translating) { onInsertTranslation(); return }
         if (searchingEmoji) { closeEmojiSearch(); return }
-        val ic = currentInputConnection ?: return
+        val ic = editor() ?: return
         if (composing.isNotEmpty()) commitComposing("", allowCorrect = false)
         lastAutoSpace = false
         lastCorrection = null
@@ -677,9 +702,18 @@ class PawKeysIME : InputMethodService(),
         val ic = currentInputConnection
         val info = currentInputEditorInfo
         val caps = autoCapOn && composing.isEmpty() && ic != null && info != null &&
-            ic.getCursorCapsMode(info.inputType) != 0
+            (ic.getCursorCapsMode(info.inputType) != 0 || afterOpeningQuoteAtSentenceStart(info))
         shift = if (caps) ShiftState.ON else ShiftState.OFF
         keyboardView.shiftState = shift
+    }
+
+    /** Android skips " and ( when deciding on a capital, but not curly “ and ‘. */
+    private fun afterOpeningQuoteAtSentenceStart(info: EditorInfo): Boolean {
+        if (info.inputType and InputType.TYPE_TEXT_FLAG_CAP_SENTENCES == 0) return false
+        val before = textBefore(64)
+        if (before.isEmpty() || before.last() !in "“‘") return false
+        val rest = before.dropLast(1).trimEnd(' ', '(', '“', '‘', '"')
+        return rest.isEmpty() || rest.last() in ".!?\n"
     }
 
     private fun applyShift(word: String) = when (shift) {
@@ -704,7 +738,7 @@ class PawKeysIME : InputMethodService(),
             }
             return
         }
-        val ic = currentInputConnection ?: return
+        val ic = editor() ?: return
         feedback.tick()
         manualShift = false
         when (flick) {
@@ -742,7 +776,7 @@ class PawKeysIME : InputMethodService(),
 
     /** Swipe up/down: cycle punctuation after a full stop, or the alternatives for the last word. */
     private fun cycle(direction: Int) {
-        val ic = currentInputConnection ?: return
+        val ic = editor() ?: return
         if (punctIndex >= 0) {
             val cur = PUNCTUATION[punctIndex]
             if (textBefore(cur.length) == cur) {
@@ -777,7 +811,7 @@ class PawKeysIME : InputMethodService(),
     }
 
     private fun deleteWordBackward() {
-        val ic = currentInputConnection ?: return
+        val ic = editor() ?: return
         lastCorrection = null
         lastCommit = null
         punctIndex = -1
@@ -801,7 +835,7 @@ class PawKeysIME : InputMethodService(),
     }
 
     override fun onSpaceCursor(steps: Int) {
-        val ic = currentInputConnection ?: return
+        val ic = editor() ?: return
         if (composing.isNotEmpty()) {
             ic.finishComposingText()
             composing.clear()
@@ -833,7 +867,7 @@ class PawKeysIME : InputMethodService(),
     }
 
     override fun onDeleteSwipe(words: Int) {
-        val ic = currentInputConnection ?: return
+        val ic = editor() ?: return
         if (deleteAnchor < 0) {
             if (composing.isNotEmpty()) {
                 ic.finishComposingText()
@@ -858,7 +892,7 @@ class PawKeysIME : InputMethodService(),
     }
 
     override fun onDeleteSwipeEnd(words: Int) {
-        val ic = currentInputConnection
+        val ic = editor()
         if (deleteAnchor >= 0 && ic != null) {
             if (words > 0) ic.commitText("", 1) else ic.setSelection(deleteAnchor, deleteAnchor)
         }
@@ -871,7 +905,7 @@ class PawKeysIME : InputMethodService(),
 
     override fun onGlide(xs: FloatArray, ys: FloatArray) {
         val decoder = glide ?: return
-        val ic = currentInputConnection ?: return
+        val ic = editor() ?: return
         val words = decoder.decode(xs, ys, keyboardView.letterCenters(), keyboardView.unitWidth, userDict.learned)
             .filterNot { isBlocked(it) }
         if (words.isEmpty()) return
@@ -912,6 +946,7 @@ class PawKeysIME : InputMethodService(),
     private fun isBlocked(word: String) = userDict.isBlocked(word) || (prefs.blockOffensive && Offensive.contains(word))
 
     private fun updateSuggestions() {
+        inlineCompletion = null
         if (root == null) return
         if (panel != null || !suggestionsOn) {
             currentSuggestions = emptyList()
@@ -943,15 +978,28 @@ class PawKeysIME : InputMethodService(),
                     list += Suggestion(typed, 0.0)
                     list += found.filter { !it.word.equals(correction, true) && !it.word.equals(typed, true) }
                 } else {
+                    val top = found.firstOrNull()
+                    if (prefs.inlinePrediction && !composingExact && typed.length >= 2 && !dict.contains(typed) &&
+                        top != null && !top.isCorrection && top.word.length > typed.length && top.word.startsWith(typed, ignoreCase = true)
+                    ) {
+                        // "hel" → "hel" + grey "lo"; space accepts it.
+                        val inline = typed + top.word.substring(typed.length)
+                        inlineCompletion = inline
+                        list += Suggestion(inline, 0.0, isInline = true)
+                    }
                     list += found
                     if (list.none { it.word.equals(typed, true) }) list.add(minOf(1, list.size), Suggestion(typed, 0.0))
                 }
             } else {
                 list += Suggestion(typed, 0.0)
             }
-            currentSuggestions = list.distinctBy { it.word }.take(3)
-            val auto = if (correction == null) -1 else currentSuggestions.indexOfFirst { it.word == correction }
-            strip.setSuggestions(currentSuggestions, auto)
+            currentSuggestions = list.distinctBy { it.word.lowercase() }.take(3)
+            val auto = when {
+                correction != null -> currentSuggestions.indexOfFirst { it.word == correction }
+                inlineCompletion != null -> 0
+                else -> -1
+            }
+            strip.setSuggestions(currentSuggestions, auto, typed.length)
             return
         }
         val prev = if (prefs.nextWordPrediction) previousWord() else null
@@ -960,8 +1008,11 @@ class PawKeysIME : InputMethodService(),
             else prev?.let { p -> nextWords?.predict(p, wordBefore(p))?.filter { !isBlocked(it) } }.orEmpty()
         // Only right after a space, so a word still being typed isn't predicted over.
         val predictions = if (textBefore(1) == " ") NextWords.merge(learned, builtIn) else emptyList()
-        if (predictions.isNotEmpty()) {
-            currentSuggestions = predictions.map { Suggestion(applyShift(it), 0.0) }
+        // Right after Autocorrect changed a word, offer what you typed so a tap undoes it.
+        val revert = lastCorrection?.takeIf { prefs.underlineCorrections && textBefore(it.corrected.length + it.separator.length) == it.corrected + it.separator }
+            ?.let { Suggestion(it.original, 0.0, isRevert = true) }
+        if (predictions.isNotEmpty() || revert != null) {
+            currentSuggestions = (listOfNotNull(revert) + predictions.map { Suggestion(applyShift(it), 0.0) }).take(3)
             strip.setSuggestions(currentSuggestions, -1)
         } else {
             currentSuggestions = emptyList()
@@ -991,7 +1042,7 @@ class PawKeysIME : InputMethodService(),
     }
 
     override fun onSuggestionPicked(index: Int, suggestion: Suggestion) {
-        val ic = currentInputConnection ?: return
+        val ic = editor() ?: return
         feedback.tick()
         if (suggestion.isCalculation) {
             // Keep the sum as typed and add the answer: "12*3" → "12*3 = 36", "12*3=" → "12*3=36".
@@ -1011,6 +1062,7 @@ class PawKeysIME : InputMethodService(),
             updateSuggestions()
             return
         }
+        if (suggestion.isRevert) { revertCorrection(); return }
         val prev = previousWord()
         if (composing.isEmpty()) {
             // Next-word prediction.
@@ -1038,6 +1090,35 @@ class PawKeysIME : InputMethodService(),
         manualShift = false
         updateShift()
         updateSuggestions()
+    }
+
+    /** Puts back what you typed before Autocorrect changed it ("the " → "teh "). */
+    private fun revertCorrection() {
+        val corr = lastCorrection ?: return
+        val ic = editor() ?: return
+        lastCorrection = null
+        val expect = corr.corrected + corr.separator
+        if (textBefore(expect.length) != expect) { updateSuggestions(); return }
+        ic.beginBatchEdit()
+        ic.deleteSurroundingText(expect.length, 0)
+        ic.commitText(corr.original + corr.separator, 1)
+        ic.endBatchEdit()
+        if (learningOn) userDict.learnWord(corr.original, 2)
+        lastCommit = null
+        updateSuggestions()
+    }
+
+    override fun onTrackpadStart() {
+        feedback.tick()
+        editor()?.let { if (composing.isNotEmpty()) finishComposing() }
+        lastCorrection = null
+        lastCommit = null
+        lastAutoSpace = false
+    }
+
+    override fun onTrackpad(dx: Int, dy: Int) {
+        if (dy != 0) repeat(abs(dy)) { moveCursor(0, if (dy > 0) 1 else -1, select = false) }
+        if (dx != 0) repeat(abs(dx)) { moveCursor(if (dx > 0) 1 else -1, 0, select = false) }
     }
 
     override fun onSuggestionLongPressed(suggestion: Suggestion) {
@@ -1095,7 +1176,7 @@ class PawKeysIME : InputMethodService(),
             CandidateStrip.ToolbarAction.OTP_PASTE -> {
                 OtpStore.current?.let { otp ->
                     if (composing.isNotEmpty()) commitComposing("", allowCorrect = false)
-                    currentInputConnection?.commitText(otp.code, 1)
+                    editor()?.commitText(otp.code, 1)
                 }
                 OtpStore.clear()
             }
@@ -1200,7 +1281,7 @@ class PawKeysIME : InputMethodService(),
             file.outputStream().use { bmp.compress(Bitmap.CompressFormat.PNG, 100, it) }
             bmp.recycle()
         }.onFailure { return }
-        val result = RichContent.send(this, currentInputConnection, currentInputEditorInfo, file, "image/png", sticker.caption)
+        val result = RichContent.send(this, editor(), currentInputEditorInfo, file, "image/png", sticker.caption)
         when (result) {
             RichContent.Result.SENT -> Unit
             RichContent.Result.COPIED -> Toast.makeText(this, "This app doesn't take stickers directly. Copied, so you can paste it.", Toast.LENGTH_SHORT).show()
@@ -1209,7 +1290,7 @@ class PawKeysIME : InputMethodService(),
     }
 
     internal fun insertEmoji(emoji: String) {
-        val ic = currentInputConnection ?: return
+        val ic = editor() ?: return
         if (composing.isNotEmpty()) commitComposing("", allowCorrect = false)
         ic.commitText(emoji, 1)
         lastAutoSpace = false
@@ -1219,7 +1300,7 @@ class PawKeysIME : InputMethodService(),
     }
 
     private fun pasteClip(text: String) {
-        val ic = currentInputConnection ?: return
+        val ic = editor() ?: return
         if (composing.isNotEmpty()) commitComposing("", allowCorrect = false)
         ic.commitText(text, 1)
         closePanel()
@@ -1306,12 +1387,12 @@ class PawKeysIME : InputMethodService(),
                 if (words.isBlank()) return
                 voiceBar?.show(words)
                 // Show the words in the app as you speak.
-                currentInputConnection?.setComposingText(formatVoice(words), 1)
+                editor()?.setComposingText(formatVoice(words), 1)
             }
 
             override fun onResults(results: Bundle?) {
                 val words = results?.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION)?.firstOrNull().orEmpty()
-                val ic = currentInputConnection
+                val ic = editor()
                 if (words.isNotBlank()) ic?.commitText(formatVoice(words), 1) else ic?.finishComposingText()
                 stopVoice()
             }
@@ -1462,7 +1543,7 @@ class PawKeysIME : InputMethodService(),
     override fun onInsertTranslation() {
         val out = translated.ifEmpty { translateBuffer.toString() }.trim()
         if (out.isEmpty()) return
-        currentInputConnection?.commitText(out, 1)
+        editor()?.commitText(out, 1)
         translateBuffer.clear()
         translated = ""
         refreshTranslateBar()
@@ -1478,7 +1559,7 @@ class PawKeysIME : InputMethodService(),
     // ---------------------------------------------------------------- text editing panel
 
     private fun sendKey(code: Int, meta: Int = 0) {
-        val ic = currentInputConnection ?: return
+        val ic = editor() ?: return
         if (composing.isNotEmpty()) {
             ic.finishComposingText()
             composing.clear()
@@ -1510,10 +1591,41 @@ class PawKeysIME : InputMethodService(),
 
     private fun finishComposing() {
         if (composing.isNotEmpty()) {
-            currentInputConnection?.finishComposingText()
+            editor()?.finishComposingText()
             composing.clear()
             glideAlternatives = emptyList()
         }
+    }
+
+    /**
+     * The editor, for any change to the text. Ends the underline on a corrected word
+     * first: it's the editor's composing region, and new text would replace it.
+     */
+    private fun editor(): android.view.inputmethod.InputConnection? {
+        val ic = currentInputConnection
+        if (underlineActive) {
+            underlineActive = false
+            ic?.finishComposingText()
+        }
+        return ic
+    }
+
+    /** Underlines [word], which ends [after] characters before the cursor. */
+    private fun underline(ic: android.view.inputmethod.InputConnection, word: String, after: Int) {
+        val et = ic.getExtractedText(ExtractedTextRequest(), 0) ?: return
+        if (et.selectionStart < 0 || et.selectionStart != et.selectionEnd) return
+        val end = et.startOffset + et.selectionStart - after
+        if (end - word.length < 0) return
+        if (ic.setComposingRegion(end - word.length, end)) underlineActive = true
+    }
+
+    /** Smart quotes: “ ” ‘ ’ chosen by what comes before. */
+    private fun smartQuote(text: String): String {
+        if (text != "\"" && text != "'") return text
+        if (!prefs.smartQuotes || isPassword || variant != FieldVariant.TEXT) return text
+        val prev = if (composing.isNotEmpty()) composing.last() else textBefore(1).lastOrNull()
+        val opening = prev == null || prev.isWhitespace() || prev in "([{“‘\"'-—/"
+        return if (text == "\"") (if (opening) "“" else "”") else (if (opening) "‘" else "’")
     }
 
     override fun selectionMode(on: Boolean) {
@@ -1524,7 +1636,7 @@ class PawKeysIME : InputMethodService(),
             selectHead = sel?.second ?: -1
         } else {
             // Leave the caret where the moving end was.
-            val ic = currentInputConnection
+            val ic = editor()
             if (ic != null && selectHead >= 0) ic.setSelection(selectHead, selectHead)
             selectAnchor = -1
             selectHead = -1
@@ -1532,7 +1644,7 @@ class PawKeysIME : InputMethodService(),
     }
 
     override fun moveCursor(dx: Int, dy: Int, select: Boolean) {
-        val ic = currentInputConnection ?: return
+        val ic = editor() ?: return
         finishComposing()
         feedback.tick()
         if (dy != 0) {
@@ -1571,7 +1683,7 @@ class PawKeysIME : InputMethodService(),
     }
 
     private fun lineEdge(start: Boolean, select: Boolean) {
-        val ic = currentInputConnection ?: return
+        val ic = editor() ?: return
         finishComposing()
         feedback.tick()
         val sel = selection() ?: return
@@ -1596,7 +1708,7 @@ class PawKeysIME : InputMethodService(),
     override fun end(select: Boolean) = lineEdge(start = false, select = select)
 
     override fun selectAll() {
-        val ic = currentInputConnection ?: return
+        val ic = editor() ?: return
         finishComposing()
         feedback.tick()
         val et = ic.getExtractedText(ExtractedTextRequest(), 0)
@@ -1625,13 +1737,13 @@ class PawKeysIME : InputMethodService(),
     override fun cut() {
         finishComposing()
         feedback.tick()
-        if (copySelection()) currentInputConnection?.commitText("", 1)
+        if (copySelection()) editor()?.commitText("", 1)
         selectAnchor = -1
         selectHead = -1
     }
 
     override fun paste() {
-        val ic = currentInputConnection ?: return
+        val ic = editor() ?: return
         finishComposing()
         feedback.tick()
         val clip = runCatching { getSystemService(ClipboardManager::class.java)?.primaryClip }.getOrNull()

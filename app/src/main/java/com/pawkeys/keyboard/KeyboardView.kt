@@ -42,6 +42,10 @@ class KeyboardView(context: Context, private val listener: Listener) : View(cont
         fun onFlick(flick: Flick)
         fun onSpaceCursor(steps: Int)
         fun onSpaceLongPress()
+        /** Holding space turned the keys into a trackpad. */
+        fun onTrackpadStart()
+        /** Trackpad moved by [dx] characters and [dy] lines. */
+        fun onTrackpad(dx: Int, dy: Int)
         /** Live preview while swiping left from the delete key; [words] grows as the finger moves. */
         fun onDeleteSwipe(words: Int)
         fun onDeleteSwipeEnd(words: Int)
@@ -85,6 +89,8 @@ class KeyboardView(context: Context, private val listener: Listener) : View(cont
         set(v) { field = v; requestLayout() }
     var gestureMode = "both"
     var spaceCursor = true
+    /** Hold space for a trackpad (otherwise holding space switches keyboards). */
+    var trackpad = true
     var deleteSwipe = true
     var keyPreview = true
     var longPressMs = 300L
@@ -138,7 +144,7 @@ class KeyboardView(context: Context, private val listener: Listener) : View(cont
 
     // ---- gesture state ----
     /** SWIPE = "Flicks + Prowl" mode, before we know which one the finger is doing. */
-    private enum class Mode { NONE, TAP, POPUP, SPACE_CURSOR, DELETE_SWIPE, DELETE_REPEAT, GLIDE, FLICK, SWIPE, TWO_PENDING, TWO_SWIPE, CONSUMED }
+    private enum class Mode { NONE, TAP, POPUP, SPACE_CURSOR, TRACKPAD, DELETE_SWIPE, DELETE_REPEAT, GLIDE, FLICK, SWIPE, TWO_PENDING, TWO_SWIPE, CONSUMED }
 
     // Two fingers: is it fast typing (one lifts) or a two-finger swipe (both move)?
     private var secondPointer = -1
@@ -290,6 +296,7 @@ class KeyboardView(context: Context, private val listener: Listener) : View(cont
             borderPaint.color = theme.border
             canvas.drawRoundRect(tmpRect, r, r, borderPaint)
         }
+        if (mode == Mode.TRACKPAD) return  // trackpad: blank keys
         val fg = if (isEnter && enterAccent) theme.onAccent else theme.keyText
         val cx = tmpRect.centerX()
         val cy = tmpRect.centerY()
@@ -564,6 +571,8 @@ class KeyboardView(context: Context, private val listener: Listener) : View(cont
         downY = y
         downTime = SystemClock.uptimeMillis()
         lastCursorX = downX
+        fingerX = x
+        fingerY = y
         deleteWords = 0
         repeatCount = 0
         traceX.clear(); traceY.clear()
@@ -591,7 +600,13 @@ class KeyboardView(context: Context, private val listener: Listener) : View(cont
         invalidate()
     }
 
+    private var fingerX = 0f
+    private var fingerY = 0f
+    private var lastCursorY = 0f
+
     private fun move(x: Float, y: Float) {
+        fingerX = x
+        fingerY = y
         val key = downKey ?: return
         val dx = x - downX
         val dy = y - downY
@@ -656,6 +671,15 @@ class KeyboardView(context: Context, private val listener: Listener) : View(cont
                     lastCursorX += steps * step
                     listener.onSpaceCursor(steps)
                 }
+            }
+            Mode.TRACKPAD -> {
+                val stepX = unitWidth * 0.33f
+                val stepY = rowHeight * 0.75f
+                val sx = ((x - lastCursorX) / stepX).toInt()
+                val sy = ((y - lastCursorY) / stepY).toInt()
+                if (sx != 0) lastCursorX += sx * stepX
+                if (sy != 0) lastCursorY += sy * stepY
+                if (sx != 0 || sy != 0) listener.onTrackpad(sx, sy)
             }
             Mode.DELETE_SWIPE -> {
                 val words = max(0, (-dx / (unitWidth * 0.8f)).toInt())
@@ -781,9 +805,18 @@ class KeyboardView(context: Context, private val listener: Listener) : View(cont
         val key = downKey ?: return
         if (mode != Mode.TAP) return
         if (key.type == KeyType.SPACE) {
-            mode = Mode.CONSUMED
             pressedKey = null
-            listener.onSpaceLongPress()
+            previewKey = null
+            if (trackpad) {
+                // Like iPhone: the keys go blank and the whole keyboard moves the cursor.
+                mode = Mode.TRACKPAD
+                lastCursorX = fingerX
+                lastCursorY = fingerY
+                listener.onTrackpadStart()
+            } else {
+                mode = Mode.CONSUMED
+                listener.onSpaceLongPress()
+            }
             invalidate()
             return
         }
