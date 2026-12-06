@@ -4,7 +4,7 @@ A keyboard for Android and iPhone with a calm, minimal look; **Fleksy's gestures
 
 <p>
   <img src="docs/ui/01_keyboard.png" width="49%" alt="PawKeys keyboard">
-  <img src="docs/ui/18_swipe_typing.png" width="49%" alt="Prowl: swipe typing with a running cat">
+  <img src="docs/ui/18_swipe_typing.png" width="49%" alt="Prowl: swipe typing with the cat face">
 </p>
 <p>
   <img src="docs/ui/20_paw_menu.png" width="49%" alt="The Menu">
@@ -27,7 +27,7 @@ No ads, no account, no upsells: everything is included and typing stays on your 
 
 **Gestures**
 - **Flicks**: swipe right for space, left to delete a word, down/up for the next suggestion.
-- **Prowl** swipe typing with a curved trail and a little cat chasing your finger. Flicks and Prowl work together.
+- **Prowl** swipe typing with a curved trail and a little cat face following your finger. Flicks and Prowl work together.
 - Two-finger swipe down for **Minimal** and **Invisible** keyboards; slide the spacebar to move the cursor; slide from backspace to delete words.
 
 **Look**
@@ -84,7 +84,7 @@ The tests:
 app/src/main/java/com/pawkeys/keyboard/
   PawKeysIME.kt        the keyboard service: typing, Autocorrect, gestures, panels, translate, voice
   KeyboardView.kt      draws the keys; taps, pop-ups, Flicks, Prowl, Scoot, Scratch
-  ProwlTrail.kt        the curved swipe trail and the running cat
+  ProwlTrail.kt        the curved swipe trail and the cat face
   CandidateStrip.kt    the toolbar (tools and suggestions)
   Breed.kt             keyboard styles      KeyboardTheme.kt  coats (colours)
   Key.kt               layouts              Feedback.kt       sounds and haptics
@@ -100,4 +100,4 @@ tools/make_sounds.py   generates the click / kitten / cat / duck sounds
 - Icons are from [Material Symbols](https://github.com/google/material-design-icons) (Apache 2.0).
 - Translation uses [Google ML Kit](https://developers.google.com/ml-kit/language/translation).
 - GIFs are powered by [GIPHY](https://giphy.com).
-- Stickers, sounds and the running cat are original to PawKeys.
+- Stickers, sounds and the trail cat are original to PawKeys.

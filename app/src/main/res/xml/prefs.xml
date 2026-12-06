@@ -79,7 +79,7 @@
             app:summary="Slide along the spacebar to move the cursor" app:defaultValue="true" app:iconSpaceReserved="false" />
         <SwitchPreferenceCompat app:key="delete_swipe" app:title="Swipe to delete"
             app:summary="Slide left from backspace to select words, release to erase" app:defaultValue="true" app:iconSpaceReserved="false" />
-        <SwitchPreferenceCompat app:key="paw_trail" app:title="Running cat"
+        <SwitchPreferenceCompat app:key="paw_trail" app:title="Cat face on the trail"
             app:summary="A cat chases your finger while you Prowl" app:defaultValue="true" app:iconSpaceReserved="false" />
     </PreferenceCategory>
 

@@ -293,7 +293,7 @@ extension KeyboardViewController {
             }),
             .toggle("Cursor control", prefs.scoot, { [weak self] v in self?.prefs.scoot = v; self?.applyLook() }),
             .toggle("Swipe to delete", prefs.scratch, { [weak self] v in self?.prefs.scratch = v; self?.applyLook() }),
-            .toggle("Running cat", prefs.runningCat, { [weak self] v in self?.prefs.runningCat = v; self?.applyLook() }),
+            .toggle("Cat face on the trail", prefs.runningCat, { [weak self] v in self?.prefs.runningCat = v; self?.applyLook() }),
         ]
         rows += [
             .section("Feel"),

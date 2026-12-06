@@ -12,7 +12,7 @@ Standard features use their usual names (Suggestions, Autocorrect, Clipboard, Th
 |---|---|
 | **Breeds** | Keyboard styles: PawKeys, Samsung, iPhone, Google |
 | **Flicks** | Quick swipe gestures on the letters (space, delete word, next suggestion) |
-| **Prowl** | Swipe typing, with the running-cat trail |
+| **Prowl** | Swipe typing, with a cat face on the trail |
 | **Whiskers** | The built-in cat sticker pack |
 | **Perch** | Floating keyboard |
 
@@ -195,7 +195,7 @@ Choose under **Settings → Gestures → Swipe on letters**: **Flicks + Prowl** 
 
 **Prowl** (swipe typing). Draw the word across the letters:
 - **Trail:** a smooth curve that's thin and faint at the tail, bold at the finger, and fades out when you lift.
-- **Cat:** a small cat in the accent colour gallops after your fingertip. Its legs cycle as it moves, the tail sways, it turns to face the way you're going and tilts on up/down strokes. Turn it off in Settings → Gestures → Running cat.
+- **Cat face:** a small cat face in the accent colour follows just above your fingertip. Its eyes glance the way you're swiping and it tilts gently as it moves. Turn it off in Settings → Gestures → Cat face on the trail.
 - **Choosing words:** the best match is inserted with an automatic space; alternatives appear as Suggestions.
 - **Backspace** straight after removes the whole word.
 
@@ -364,7 +364,7 @@ Pick in **Settings → Feel → Sound** (with a volume slider), or tap **Sound**
 |---|---|
 | **Look** | Breed, Theme, Key outlines, Number row, Corner hints, Keyboard size, One-handed |
 | **Typing** | Suggestions, Autocorrect, Next-word suggestions, Memory, Clean suggestions, Auto capitals, Double-space full stop, Smart spacing, Text shortcuts, Clear memory |
-| **Gestures** | Swipe on letters (Flicks / Prowl / off), Cursor control, Swipe to delete, Running cat |
+| **Gestures** | Swipe on letters (Flicks / Prowl / off), Cursor control, Swipe to delete, Cat face on the trail |
 | **Feel** | Key sound, Sound, Sound volume, Haptics, Haptic strength, Key pop-up, Long-press delay |
 | **GIFs** | GIPHY key |
 | **Clipboard** | Keep copied text |
@@ -472,7 +472,7 @@ When a text with a sign-in code arrives, the code appears on the toolbar: **🔑
 |---|---|---|
 | ✅ | Flicks + Prowl together (default): quick short swipes are Flicks, longer or turning ones are Prowl | 🐾 |
 | ✅ | Flicks: space, full stop, delete word, cycle suggestions and punctuation | F |
-| ✅ | Prowl: swipe typing with a curved trail and a running cat | S + 🐾 |
+| ✅ | Prowl: swipe typing with a curved trail and a cat face | S + 🐾 |
 | ✅ | Cursor control, Swipe to delete, hold-to-repeat backspace, long-press space to switch keyboards | S |
 
 ### Tools
