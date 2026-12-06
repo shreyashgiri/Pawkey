@@ -17,13 +17,13 @@ val signingProps = Properties().apply {
 
 android {
     namespace = "com.pawkeys.keyboard"
-    compileSdk = 35
+    compileSdk = 36
 
     defaultConfig {
         applicationId = "com.pawkeys.keyboard"
         minSdk = 26
-        targetSdk = 35
-        versionCode = 1
+        targetSdk = 36
+        versionCode = 2
         versionName = "1.0"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         // Phones are ARM; ML Kit's translator ships a ~16 MB native library per ABI,
