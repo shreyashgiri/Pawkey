@@ -59,6 +59,10 @@ final class KeyboardViewController: UIInputViewController, KeyboardViewDelegate,
     private var lastKeyWasSpace = false
     private var punctIndex = -1
     private var glideWord: String?
+    /// A corrected word shown marked (underlined) in the field, as iOS "marked text".
+    private var markedText: String?
+    /// The grey completion offered for the word being typed; space accepts it.
+    private var inlineCompletion: String?
     private var glideAlternatives: [String] = []
     private(set) var currentHunches: [Suggestion] = []
     private static let punctuation = [". ", ", ", "? ", "! ", ": ", "; "]
@@ -155,6 +159,8 @@ final class KeyboardViewController: UIInputViewController, KeyboardViewDelegate,
 
     override func textDidChange(_ textInput: UITextInput?) {
         super.textDidChange(textInput)
+        // The cursor left the marked word: stop marking so new text can't replace it.
+        if let m = markedText, !before.hasSuffix(m) { endMark() }
         // The app changed the text or moved the cursor: re-read the field.
         configureForField()
         if !manualShift { updateShift() }
@@ -182,6 +188,7 @@ final class KeyboardViewController: UIInputViewController, KeyboardViewDelegate,
         keyboardView.heightScale = CGFloat(prefs.height) / 100 * (view.bounds.width > view.bounds.height && view.bounds.height > 0 ? 0.8 : 1)
         keyboardView.gestures = prefs.gestures
         keyboardView.scoot = prefs.scoot
+        keyboardView.trackpad = prefs.trackpad
         keyboardView.scratch = prefs.scratch
         keyboardView.keyPopup = prefs.keyPopup
         keyboardView.tapEffect = prefs.tapEffect
@@ -327,8 +334,29 @@ final class KeyboardViewController: UIInputViewController, KeyboardViewDelegate,
         return String(before.reversed().prefix { Self.isWordChar($0) }.reversed())
     }
 
-    func insert(_ s: String) { textDocumentProxy.insertText(s) }
-    func deleteBack(_ n: Int) { for _ in 0..<max(0, n) { textDocumentProxy.deleteBackward() } }
+    func insert(_ s: String) { endMark(); textDocumentProxy.insertText(s) }
+    func deleteBack(_ n: Int) { endMark(); for _ in 0..<max(0, n) { textDocumentProxy.deleteBackward() } }
+
+    /// Ends the mark on a corrected word. Marked text is replaced by the next insert,
+    /// so every edit ends it first.
+    func endMark() {
+        guard markedText != nil else { return }
+        markedText = nil
+        textDocumentProxy.unmarkText()
+    }
+
+    /// Smart quotes for this field ("“ ” ‘ ’" by what comes before).
+    private func smartQuote(_ text: String) -> String {
+        guard text == "\"" || text == "'", prefs.smartQuotes, variant == .text,
+              textDocumentProxy.smartQuotesType != .no, textDocumentProxy.isSecureTextEntry != true else { return text }
+        let prev = before.last
+        let opening = prev == nil || prev!.isWhitespace || "([{“‘\"'-—/".contains(prev!)
+        return text == "\"" ? (opening ? "“" : "”") : (opening ? "‘" : "’")
+    }
+
+    private var smartDashes: Bool {
+        prefs.smartQuotes && variant == .text && textDocumentProxy.smartDashesType != .no && textDocumentProxy.isSecureTextEntry != true
+    }
 
     /// The word before `previous` at the cursor ("how are |" → "how"), for two-word predictions.
     private func wordBefore(_ previous: String) -> String? {
@@ -418,9 +446,18 @@ final class KeyboardViewController: UIInputViewController, KeyboardViewDelegate,
     private func handleText(_ raw: String) {
         punctIndex = -1
         if layoutId == .symbols || layoutId == .symbolsMore { typedOnSymbols = true }
-        var text = raw
+        var text = smartQuote(raw)
         if layoutId == .qwerty && shift != .off && text.count == 1 && text.first!.isLetter { text = text.uppercased() }
-        let isWordChar = text.count == 1 && Self.isWordChar(text.first!)
+        if text == "-" && smartDashes && currentWord.isEmpty && before.hasSuffix("-") {
+            // Two hyphens make an em dash.
+            deleteBack(1)
+            insert("—")
+            lastAutoSpace = false; lastCorrection = nil; lastCommit = nil
+            updateHunches()
+            return
+        }
+        // An apostrophe inside a word stays part of it ("it’s").
+        let isWordChar = text.count == 1 && Self.isWordChar(text.first!) && !(text == "‘" || ((text == "'" || text == "’") && currentWord.isEmpty))
         let isPunct = text.count == 1 && ".,!?;:".contains(text)
         let word = currentWord
 
@@ -432,7 +469,7 @@ final class KeyboardViewController: UIInputViewController, KeyboardViewDelegate,
             lastAutoSpace = false
             glideWord = nil
             glideAlternatives = []
-        } else if !word.isEmpty && text.count == 1 && ".,!?;:)\"".contains(text) {
+        } else if !word.isEmpty && text.count == 1 && ".,!?;:)\"”".contains(text) {
             // Punctuation ends the word and may trigger Auto-fix.
             commitWord(word, separator: text)
             lastAutoSpace = false
@@ -456,15 +493,30 @@ final class KeyboardViewController: UIInputViewController, KeyboardViewDelegate,
     }
 
     /// Ends [word] with [separator], applying Auto-fix if it's a typo.
-    private func commitWord(_ word: String, separator: String) {
+    private func commitWord(_ word: String, separator: String, acceptInline: Bool = false) {
         var final = word
-        if autoFixOn && glideWord == nil, let fix = dictionary?.autocorrect(word, extra: memory.learned, blocked: isBlocked, touches: touches(for: word)) { final = fix }
-        let prev = previousWord(skipCurrent: true)
-        if final != word {
-            deleteBack(word.count)
-            insert(final)
+        let inline = inlineCompletion
+        if acceptInline, let i = inline {
+            final = i
+        } else if autoFixOn && glideWord == nil, let fix = dictionary?.autocorrect(word, extra: memory.learned, blocked: isBlocked, touches: touches(for: word)) {
+            final = fix
         }
-        insert(separator)
+        if prefs.smartQuotes && variant == .text && textDocumentProxy.smartQuotesType != .no { final = final.replacingOccurrences(of: "'", with: "’") }
+        inlineCompletion = nil
+        let prev = previousWord(skipCurrent: true)
+        if final != word && final.lowercased() != inline?.lowercased() && prefs.markCorrections && textDocumentProxy.isSecureTextEntry != true {
+            // Show the fixed word marked (underlined) until the next key, like iPhone.
+            deleteBack(word.count)
+            let m = final + separator
+            textDocumentProxy.setMarkedText(m, selectedRange: NSRange(location: (m as NSString).length, length: 0))
+            markedText = m
+        } else {
+            if final != word {
+                deleteBack(word.count)
+                insert(final)
+            }
+            insert(separator)
+        }
         lastCorrection = final != word ? Correction(original: word, corrected: final, separator: separator) : nil
         var options = [final]
         for h in currentHunches where !h.isShortcut && !options.contains(h.word) { options.append(h.word) }
@@ -480,7 +532,7 @@ final class KeyboardViewController: UIInputViewController, KeyboardViewDelegate,
         punctIndex = -1
         let word = currentWord
         if !word.isEmpty {
-            commitWord(word, separator: " ")
+            commitWord(word, separator: " ", acceptInline: true)
         } else {
             let b = before
             if prefs.doubleSpace && wasSpace && variant == .text && b.count >= 2 && b.hasSuffix(" "),
@@ -526,7 +578,7 @@ final class KeyboardViewController: UIInputViewController, KeyboardViewDelegate,
             glideWord = nil
             glideAlternatives = []
         } else {
-            textDocumentProxy.deleteBackward()
+            deleteBack(1)
             if !wordTaps.isEmpty { wordTaps.removeLast() }
         }
         lastCommit = nil
@@ -567,6 +619,11 @@ final class KeyboardViewController: UIInputViewController, KeyboardViewDelegate,
             default:
                 let trimmed = b.reversed().drop { $0 == " " }
                 caps = b.isEmpty || trimmed.isEmpty || b.hasSuffix("\n") || (b.hasSuffix(" ") && ".!?".contains(trimmed.first!))
+                // An opening quote or bracket at the start of a sentence: “Hi
+                if !caps, let l = b.last, "“‘\"(".contains(l) {
+                    let rest = b.dropLast().reversed().drop { " “‘\"(".contains($0) }
+                    caps = rest.isEmpty || ".!?\n".contains(rest.first!)
+                }
             }
         }
         shift = caps ? .on : .off
@@ -655,6 +712,7 @@ final class KeyboardViewController: UIInputViewController, KeyboardViewDelegate,
     }
 
     func spaceCursor(_ steps: Int) {
+        endMark()
         lastCorrection = nil; lastCommit = nil; lastAutoSpace = false; glideWord = nil
         for _ in 0..<abs(steps) {
             // Move by one whole character (emoji included), measured in UTF-16 units.
@@ -673,6 +731,35 @@ final class KeyboardViewController: UIInputViewController, KeyboardViewDelegate,
         guard next != prefs.viewMode else { return }
         prefs.viewMode = next
         applyLook()
+    }
+
+    func trackpadStarted() {
+        feedback.tick()
+        endMark()
+        lastCorrection = nil; lastCommit = nil; lastAutoSpace = false; glideWord = nil
+    }
+
+    func trackpadMoved(dx: Int, dy: Int) {
+        if dx != 0 { spaceCursor(dx) }
+        // Up and down: iPhone keyboards can only move along the text, so go to the same
+        // column on the line above or below (lines end at returns).
+        for _ in 0..<abs(dy) {
+            let b = before, a = after
+            let col = b.reversed().prefix { $0 != "\n" }.count
+            if dy < 0 {
+                guard let nl = b.lastIndex(of: "\n") else { break }
+                let prevLine = b[..<nl].reversed().prefix { $0 != "\n" }.count
+                let back = col + 1 + max(0, prevLine - min(col, prevLine))
+                textDocumentProxy.adjustTextPosition(byCharacterOffset: -String(b.suffix(back)).utf16.count)
+            } else {
+                guard let nl = a.firstIndex(of: "\n") else { break }
+                let rest = a[a.index(after: nl)...]
+                let nextLine = rest.prefix { $0 != "\n" }.count
+                let fwd = a.distance(from: a.startIndex, to: nl) + 1 + min(col, nextLine)
+                textDocumentProxy.adjustTextPosition(byCharacterOffset: String(a.prefix(fwd)).utf16.count)
+            }
+            feedback.tick()
+        }
     }
 
     func spaceLongPressed() {
@@ -730,6 +817,7 @@ final class KeyboardViewController: UIInputViewController, KeyboardViewDelegate,
     // MARK: Hunches
 
     func updateHunches() {
+        inlineCompletion = nil
         guard whisker.superview != nil else { return }
         if activePanel == nil && textSink == nil && prefs.calculator && textDocumentProxy.isSecureTextEntry != true, let calc = Calculator.find(String(before.suffix(64))) {
             currentHunches = [Suggestion(word: calc.value, isCalculation: true)]
@@ -760,6 +848,13 @@ final class KeyboardViewController: UIInputViewController, KeyboardViewDelegate,
                     list.append(Suggestion(word: typed))
                     list += found.filter { $0.word.lowercased() != c.lowercased() && $0.word.lowercased() != typed.lowercased() }
                 } else {
+                    if prefs.finishWord, typed.count >= 2, !d.contains(typed), let top = found.first, !top.isCorrection,
+                       top.word.count > typed.count, top.word.lowercased().hasPrefix(typed.lowercased()) {
+                        // "hel" → "hel" + grey "lo"; space accepts it.
+                        let inline = typed + top.word.dropFirst(typed.count)
+                        inlineCompletion = inline
+                        list.append(Suggestion(word: inline, isInline: true))
+                    }
                     list += found
                     if !list.contains(where: { $0.word.lowercased() == typed.lowercased() }) { list.insert(Suggestion(word: typed), at: min(1, list.count)) }
                 }
@@ -767,20 +862,26 @@ final class KeyboardViewController: UIInputViewController, KeyboardViewDelegate,
                 list.append(Suggestion(word: typed))
             }
             var seen = Set<String>()
-            currentHunches = Array(list.filter { seen.insert($0.word).inserted }.prefix(3))
-            let auto = correction.flatMap { c in currentHunches.firstIndex { $0.word == c } } ?? -1
-            whisker.show(hunches: currentHunches, autoIndex: auto)
+            currentHunches = Array(list.filter { seen.insert($0.word.lowercased()).inserted }.prefix(3))
+            let auto = correction.flatMap { c in currentHunches.firstIndex { $0.word == c } } ?? (inlineCompletion != nil ? 0 : -1)
+            whisker.show(hunches: currentHunches, autoIndex: auto, typedLength: typed.count)
             return
         }
+        // Right after Autocorrect changed a word, offer what you typed so a tap undoes it.
+        var revert: [Suggestion] = []
+        if prefs.markCorrections, let c = lastCorrection, before.hasSuffix(c.corrected + c.separator) {
+            revert = [Suggestion(word: c.original, isRevert: true)]
+        }
+        var next: [String] = []
         if prefs.nextWord, let prev = previousWord(skipCurrent: false), before.hasSuffix(" ") {
             let learned = learningOn ? memory.predictNext(prev) : []
             let builtIn = prefs.languages.contains("en") ? (nextWords?.predict(prev, before: wordBefore(prev)) ?? []).filter { !isBlocked($0) } : []
-            let next = NextWords.merge(learned, builtIn)
-            if !next.isEmpty {
-                currentHunches = next.map { Suggestion(word: applyShift($0)) }
-                whisker.show(hunches: currentHunches, autoIndex: -1)
-                return
-            }
+            next = NextWords.merge(learned, builtIn)
+        }
+        if !next.isEmpty || !revert.isEmpty {
+            currentHunches = Array((revert + next.map { Suggestion(word: applyShift($0)) }).prefix(3))
+            whisker.show(hunches: currentHunches, autoIndex: -1)
+            return
         }
         currentHunches = []
         whisker.showTools()
@@ -797,6 +898,7 @@ final class KeyboardViewController: UIInputViewController, KeyboardViewDelegate,
             updateHunches()
             return
         }
+        if s.isRevert { revertCorrection(); return }
         let prev = previousWord(skipCurrent: true)
         if let g = glideWord, before.hasSuffix(g) {
             deleteBack(g.count)
@@ -824,6 +926,20 @@ final class KeyboardViewController: UIInputViewController, KeyboardViewDelegate,
         lastAutoSpace = true
         punctIndex = -1
         manualShift = false
+        updateShift()
+        updateHunches()
+    }
+
+    /// Puts back what you typed before Autocorrect changed it ("the " → "teh ").
+    private func revertCorrection() {
+        guard let c = lastCorrection else { return }
+        lastCorrection = nil
+        if before.hasSuffix(c.corrected + c.separator) {
+            deleteBack(c.corrected.count + c.separator.count)
+            insert(c.original + c.separator)
+            if learningOn { memory.learnWord(c.original, boost: 2) }
+        }
+        lastCommit = nil
         updateShift()
         updateHunches()
     }

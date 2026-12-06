@@ -55,7 +55,7 @@ extension KeyboardViewController {
         case .emoji:
             showPanel(EmojiPanel(coat: coat,
                                  onEmoji: { [weak self] e in self?.insert(e); self?.feedback.key(0) },
-                                 onDelete: { [weak self] in self?.textDocumentProxy.deleteBackward() },
+                                 onDelete: { [weak self] in self?.deleteBack(1) },
                                  onBack: { [weak self] in self?.closePanel() },
                                  onSearch: { [weak self] in self?.startEmojiSearch() }), tool: .emoji)
         case .stash:
@@ -177,6 +177,7 @@ extension KeyboardViewController {
 
     func groom(_ id: String) {
         feedback.tick()
+        endMark()
         let p = textDocumentProxy
         switch id {
         case "left": spaceCursor(-1)
@@ -272,6 +273,10 @@ extension KeyboardViewController {
             .section("Typing"),
             .toggle("Suggestions", prefs.hunches, { [weak self] v in self?.prefs.hunches = v }),
             .toggle("Autocorrect", prefs.autoFix, { [weak self] v in self?.prefs.autoFix = v }),
+            .toggle("Finish the word", prefs.finishWord, { [weak self] v in self?.prefs.finishWord = v }),
+            .note("Shows the rest of the word in grey in the suggestion bar. Space accepts it."),
+            .toggle("Underline corrected words", prefs.markCorrections, { [weak self] v in self?.prefs.markCorrections = v }),
+            .note("Marks a word Autocorrect changed. Tap what you typed in the suggestion bar, or press backspace, to undo."),
             .toggle("Next-word suggestions", prefs.nextWord, { [weak self] v in self?.prefs.nextWord = v }),
             .toggle("Calculator", prefs.calculator, { [weak self] v in self?.prefs.calculator = v }),
             .note("Type a sum like 12*3 and the answer appears in the suggestion bar."),
@@ -281,6 +286,7 @@ extension KeyboardViewController {
             .toggle("Auto capitals", prefs.autoCaps, { [weak self] v in self?.prefs.autoCaps = v }),
             .toggle("Double-space full stop", prefs.doubleSpace, { [weak self] v in self?.prefs.doubleSpace = v }),
             .toggle("Smart spacing", prefs.smartSpacing, { [weak self] v in self?.prefs.smartSpacing = v }),
+            .toggle("Smart quotes and dashes", prefs.smartQuotes, { [weak self] v in self?.prefs.smartQuotes = v }),
             .choice("Text shortcuts", "\(prefs.tricks.count)", { [weak self] in self?.openPanel(.tricks) }),
             .choice("Clear learned words", "Clear", { [weak self] in self?.memory.clear(); self?.toast("Learned words cleared") }),
         ]
@@ -292,6 +298,7 @@ extension KeyboardViewController {
                 reopen()
             }),
             .toggle("Cursor control", prefs.scoot, { [weak self] v in self?.prefs.scoot = v; self?.applyLook() }),
+            .toggle("Hold space for trackpad", prefs.trackpad, { [weak self] v in self?.prefs.trackpad = v; self?.applyLook() }),
             .toggle("Swipe to delete", prefs.scratch, { [weak self] v in self?.prefs.scratch = v; self?.applyLook() }),
             .toggle("Cat face on the trail", prefs.runningCat, { [weak self] v in self?.prefs.runningCat = v; self?.applyLook() }),
         ]

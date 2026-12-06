@@ -57,6 +57,14 @@ final class Prefs {
     var cleanHunches: Bool { get { bool("cleanHunches", true) } set { d.set(newValue, forKey: "cleanHunches") } }
     var autoCaps: Bool { get { bool("autoCaps", true) } set { d.set(newValue, forKey: "autoCaps") } }
     var doubleSpace: Bool { get { bool("doubleSpace", true) } set { d.set(newValue, forKey: "doubleSpace") } }
+    /// Curly quotes and apostrophes, and -- makes an em dash.
+    var smartQuotes: Bool { get { bool("smartQuotes", true) } set { d.set(newValue, forKey: "smartQuotes") } }
+    /// Grey completion of the word being typed in the suggestion bar; space accepts it.
+    var finishWord: Bool { get { bool("finishWord", true) } set { d.set(newValue, forKey: "finishWord") } }
+    /// Mark the word Autocorrect changed until the next key, with the original in the bar.
+    var markCorrections: Bool { get { bool("markCorrections", true) } set { d.set(newValue, forKey: "markCorrections") } }
+    /// Hold space for a trackpad.
+    var trackpad: Bool { get { bool("trackpad", true) } set { d.set(newValue, forKey: "trackpad") } }
     var smartSpacing: Bool { get { bool("smartSpacing", true) } set { d.set(newValue, forKey: "smartSpacing") } }
 
     /// "both" (Flicks + Prowl), "flicks", "prowl" or "off".

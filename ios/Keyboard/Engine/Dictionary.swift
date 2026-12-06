@@ -10,6 +10,10 @@ struct Suggestion: Equatable {
     var isShortcut = false
     /// The answer to a sum typed before the cursor ("12*3" → 36).
     var isCalculation = false
+    /// The rest of the word being typed, shown in grey; space accepts it.
+    var isInline = false
+    /// What you typed before Autocorrect changed it; tap to undo.
+    var isRevert = false
 }
 
 /// Where each letter of the typed word was tapped, and where the letter keys are.

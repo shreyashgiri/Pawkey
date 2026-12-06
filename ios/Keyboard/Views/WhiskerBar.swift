@@ -73,9 +73,13 @@ final class WhiskerBar: UIView {
 
     func showTools() { hunches = []; setNeedsDisplay() }
 
-    func show(hunches list: [Suggestion], autoIndex: Int) {
+    /// For a grey completion: how many letters of it were typed (drawn normally).
+    private var inlineTyped = 0
+
+    func show(hunches list: [Suggestion], autoIndex: Int, typedLength: Int = 0) {
         hunches = list
         self.autoIndex = autoIndex
+        inlineTyped = typedLength
         setNeedsDisplay()
     }
 
@@ -167,8 +171,26 @@ final class WhiskerBar: UIView {
             let h = hunches[idx]
             let auto = idx == autoIndex
             let color = auto ? coat.accent : (idx == 0 ? coat.keyText : coat.stripText)
-            text(h.isShortcut ? "↪ \(h.word)" : (h.isCalculation ? "= \(h.word)" : h.word), in: r.insetBy(dx: 8, dy: 0), size: 15.5, weight: idx == 0 ? .medium : .regular, color: color)
+            if h.isInline && inlineTyped > 0 && inlineTyped < h.word.count {
+                // What you typed, then the rest of the word in grey.
+                let s = NSMutableAttributedString(string: String(h.word.prefix(inlineTyped)), attributes: [.foregroundColor: coat.keyText])
+                s.append(NSAttributedString(string: String(h.word.dropFirst(inlineTyped)), attributes: [.foregroundColor: coat.hintText]))
+                attributed(s, in: r.insetBy(dx: 8, dy: 0), size: 15.5, weight: idx == 0 ? .medium : .regular)
+            } else {
+                let label = h.isShortcut ? "↪ \(h.word)" : (h.isCalculation ? "= \(h.word)" : (h.isRevert ? "“\(h.word)”" : h.word))
+                text(label, in: r.insetBy(dx: 8, dy: 0), size: 15.5, weight: idx == 0 ? .medium : .regular, color: color)
+            }
         }
+    }
+
+    private func attributed(_ s: NSMutableAttributedString, in r: CGRect, size: CGFloat, weight: UIFont.Weight) {
+        let style = NSMutableParagraphStyle()
+        style.alignment = .center
+        style.lineBreakMode = .byTruncatingTail
+        let all = NSRange(location: 0, length: s.length)
+        s.addAttributes([.font: UIFont.systemFont(ofSize: size, weight: weight), .paragraphStyle: style], range: all)
+        let h = s.size().height
+        s.draw(in: CGRect(x: r.minX, y: r.midY - h / 2, width: r.width, height: h))
     }
 
     private func text(_ s: String, in r: CGRect, size: CGFloat, weight: UIFont.Weight, color: UIColor) {

@@ -10,6 +10,10 @@ protocol KeyboardViewDelegate: AnyObject {
     func flicked(_ flick: Flick)
     func spaceCursor(_ steps: Int)
     func spaceLongPressed()
+    /// Holding space turned the keys into a trackpad.
+    func trackpadStarted()
+    /// The trackpad moved by `dx` characters and `dy` lines.
+    func trackpadMoved(dx: Int, dy: Int)
     func deleteSwipe(words: Int)
     func deleteSwipeEnded(words: Int)
     func glided(_ points: [CGPoint])
@@ -36,6 +40,8 @@ final class KeyboardView: UIView {
     var heightScale: CGFloat = 1
     var gestures = "both"
     var scoot = true
+    /// Hold space for a trackpad (otherwise holding space switches keyboards).
+    var trackpad = true
     var scratch = true
     var keyPopup = true
     var runningCat = true
@@ -64,7 +70,7 @@ final class KeyboardView: UIView {
 
     // Gesture state.
     /// .swipe = "Flicks + Prowl" mode, before we know which one the finger is doing.
-    private enum Mode { case none, tap, popup, spaceCursor, deleteSwipe, deleteRepeat, glide, flick, swipe, twoPending, twoSwipe, consumed }
+    private enum Mode { case none, tap, popup, spaceCursor, trackpad, deleteSwipe, deleteRepeat, glide, flick, swipe, twoPending, twoSwipe, consumed }
     // Two fingers: fast typing (one lifts) or a two-finger swipe (both move)?
     private var secondTouch: UITouch?
     private var secondPoint = CGPoint.zero
@@ -77,6 +83,8 @@ final class KeyboardView: UIView {
     private var downKey: Key?
     private var downPoint = CGPoint.zero
     private var lastCursorX: CGFloat = 0
+    private var lastCursorY: CGFloat = 0
+    private var fingerPoint = CGPoint.zero
     private var deleteWords = 0
     private var pressedKey: Key?
     private var previewKey: Key?
@@ -200,6 +208,7 @@ final class KeyboardView: UIView {
             path.lineWidth = 1
             path.stroke()
         }
+        if mode == .trackpad { return }  // trackpad: blank keys
         let fg = isEnter && enterAccent ? coat.onAccent : coat.keyText
 
         if isEnter && breed.enter == .iosText {
@@ -400,6 +409,7 @@ final class KeyboardView: UIView {
         downPoint = point
         downTime = CACurrentMediaTime()
         lastCursorX = downPoint.x
+        fingerPoint = point
         deleteWords = 0
         repeatCount = 0
         trace = [downPoint]
@@ -432,6 +442,7 @@ final class KeyboardView: UIView {
     }
 
     private func move(_ p: CGPoint) {
+        fingerPoint = p
         guard let k = downKey else { return }
         let dx = p.x - downPoint.x, dy = p.y - downPoint.y
         let dist = hypot(dx, dy)
@@ -479,6 +490,12 @@ final class KeyboardView: UIView {
                 DispatchQueue.main.asyncAfter(deadline: .now() + 0.3, execute: work)
                 setNeedsDisplay()
             }
+        case .trackpad:
+            let sx = unitWidth * 0.33, sy = rowHeight * 0.75
+            let mx = Int((p.x - lastCursorX) / sx), my = Int((p.y - lastCursorY) / sy)
+            if mx != 0 { lastCursorX += CGFloat(mx) * sx }
+            if my != 0 { lastCursorY += CGFloat(my) * sy }
+            if mx != 0 || my != 0 { delegate?.trackpadMoved(dx: mx, dy: my) }
         case .spaceCursor:
             let step = unitWidth * 0.4
             let steps = Int((p.x - lastCursorX) / step)
@@ -649,9 +666,18 @@ final class KeyboardView: UIView {
     private func longPress() {
         guard let k = downKey, mode == .tap else { return }
         if k.type == .space {
-            mode = .consumed
             pressedKey = nil
-            delegate?.spaceLongPressed()
+            previewKey = nil
+            if trackpad {
+                // Like iPhone: the keys go blank and the whole keyboard moves the cursor.
+                mode = .trackpad
+                lastCursorX = fingerPoint.x
+                lastCursorY = fingerPoint.y
+                delegate?.trackpadStarted()
+            } else {
+                mode = .consumed
+                delegate?.spaceLongPressed()
+            }
             setNeedsDisplay()
             return
         }

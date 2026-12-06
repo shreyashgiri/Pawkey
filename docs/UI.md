@@ -350,8 +350,8 @@ Pick in **Settings → Feel → Sound** (with a volume slider), or tap **Sound**
 | Section | Settings |
 |---|---|
 | **Look** | Breed, Theme, Key outlines, Number row, Corner hints, Keyboard size, One-handed |
-| **Typing** | Suggestions, Autocorrect, Next-word suggestions, Memory, Clean suggestions, Auto capitals, Double-space full stop, Smart spacing, Text shortcuts, Clear memory |
-| **Gestures** | Swipe on letters (Flicks / Prowl / off), Cursor control, Swipe to delete, Cat face on the trail |
+| **Typing** | Suggestions, Autocorrect, Finish the word, Underline corrected words, Next-word suggestions, Memory, Clean suggestions, Auto capitals, Double-space full stop, Smart spacing, Smart quotes and dashes, Text shortcuts, Clear memory |
+| **Gestures** | Swipe on letters (Flicks / Prowl / off), Cursor control, Hold space for trackpad, Swipe to delete, Cat face on the trail |
 | **Feel** | Key sound, Sound, Sound volume, Haptics, Haptic strength, Key pop-up, Long-press delay |
 | **Clipboard** | Keep copied text |
 | **About** | Privacy policy, Help and support (open ttmmsplit.in/apps/pawkeys) |
@@ -412,6 +412,12 @@ Six new themes: **Sage**, **Rose**, **Lavender** (light) and **Midnight**, **Oce
 - **Next-word prediction out of the box.** After a space, the bar suggests the next word ("how are" → **you**), from a built-in phrase list mixed with what PawKeys learns from you (yours come first).
 - **Back to letters after a symbol.** On the symbols page, typing a symbol and then a space returns you to the letters.
 - **Calculator.** Type a sum like `12*3`, `(4+6)/4`, `2^10` or `15% of 80`: the answer appears in the bar; tap it to add **= 36**. Dates and phone numbers are ignored.
+- **Finish the word.** While you type, the rest of a likely word shows in grey in the suggestion bar ("tomorr" + grey "ow"). Press space to accept it; keep typing to ignore it. Not shown when what you typed is already a word.
+- **Underline corrected words.** When Autocorrect changes a word, the word is underlined until your next key, and what you actually typed appears in quotes in the bar (“teh”). Tap it, or press backspace, to undo. On iPhone the word is shown as marked text.
+- **Smart quotes and dashes.** Quotes and apostrophes become curly (“Hi” it’s), and two hyphens become a dash (—). Off in passwords, emails and links.
+- **Hold space for trackpad.** Hold the space bar until the letters disappear, then move your finger anywhere on the keyboard: the cursor follows, up and down too. Turn it off to have holding space switch keyboards instead.
+
+Why the grey word is in the bar, not in the text box: Android and iPhone don't let keyboards draw inside an app's text box. Grey text placed there would be real text, and the app could send it.
 
 ## 26. One-time codes
 
