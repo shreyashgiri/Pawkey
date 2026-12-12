@@ -20,6 +20,11 @@ on:
     branches: [ccr-cc46145a-wxulzs]
     paths: [ios/APPSTORE_UPLOAD]
 
+# One upload at a time; a newer push cancels one still running (macOS minutes cost 10x).
+concurrency:
+  group: ios-appstore
+  cancel-in-progress: true
+
 jobs:
   upload:
     runs-on: macos-15
