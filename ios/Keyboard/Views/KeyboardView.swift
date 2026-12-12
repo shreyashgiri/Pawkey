@@ -207,7 +207,7 @@ final class KeyboardView: UIView {
         bg.setFill()
         let path = UIBezierPath(roundedRect: r, cornerRadius: radius)
         path.fill()
-        if coat.glass && !(isEnter && enterAccent) { drawGlassEdge(ctx, r, radius) }
+        if coat.glass && coat.tint == nil && !(isEnter && enterAccent) { drawGlassEdge(ctx, r, radius) }
         if (keyOutlines && !breed.keyShadow) || coat.id == Coat.contrast.id {
             coat.border.setStroke()
             path.lineWidth = 1

@@ -493,6 +493,8 @@ When a text with a sign-in code arrives, the code appears on the toolbar: **🔑
 
 The iPhone version in `ios/` uses the same design, names, word list and logic, with iPhone-native icons. Its images are rendered on GitHub's iPhone simulator. To install it, see [ios/INSTALL.md](../ios/INSTALL.md).
 
+On iPhone the keyboard is see-through: every theme (except High contrast) sits on the iPhone's own keyboard backdrop, so the keys blend with it and with the strip Apple adds below (globe, mic), just like Apple's keyboard. The images below show the theme colour instead, because the simulator renders have no backdrop.
+
 | PawKeys breed | iPhone breed (dark) |
 |---|---|
 | ![](ui/ios_breed_pawkeys.png) | ![](ui/ios_breed_iphone_dark.png) |

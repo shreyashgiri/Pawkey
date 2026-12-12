@@ -18,7 +18,8 @@ enum Breed: String, CaseIterable {
     var rowHeight: CGFloat { switch self { case .pawkeys: return 54; case .iphone: return 52.3; default: return 52 } }
     var padSide: CGFloat { switch self { case .pawkeys: return 5; case .samsung: return 3; case .iphone: return 3.8; case .google: return 4 } }
     var padTop: CGFloat { self == .samsung ? 4 : 6 }
-    var padBottom: CGFloat { self == .pawkeys ? 8 : 6 }
+    /// Small: on Face ID iPhones the system adds its own strip (globe, mic) below.
+    var padBottom: CGFloat { 2 }
     /// Classic iOS keys sat on a thin darker edge; iOS 26 glass keys have none.
     var keyShadow: Bool { false }
     var enter: Enter { switch self { case .pawkeys: return .accent; case .samsung: return .function; case .iphone: return .iosText; case .google: return .pill } }

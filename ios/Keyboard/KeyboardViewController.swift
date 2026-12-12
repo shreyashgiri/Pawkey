@@ -26,7 +26,6 @@ final class KeyboardViewController: UIInputViewController, KeyboardViewDelegate,
     private var keyboardTrailing: NSLayoutConstraint?
     var rail: UIView?
     /// Frosted backdrop for glass coats (iPhone style).
-    var glassView: UIVisualEffectView?
     static let barHeight: CGFloat = 48
 
     var coat = Coat.calico
@@ -208,35 +207,12 @@ final class KeyboardViewController: UIInputViewController, KeyboardViewDelegate,
         setLayout(layoutId)
     }
 
-    /// iPhone style on iOS 26 uses Liquid Glass behind the keys; older iOS gets the
-    /// frosted keyboard material.
+    /// The keyboard is see-through: the input view (style .keyboard) shows the
+    /// iPhone's own keyboard backdrop, so the keys blend with it and with the system
+    /// strip below (globe, mic) exactly like Apple's keyboard. High contrast stays solid.
     private func applyGlass() {
-        guard coat.glass, let root = inputView else {
-            glassView?.removeFromSuperview()
-            glassView = nil
-            return
-        }
-        if glassView == nil {
-            let v = UIVisualEffectView(effect: Self.glassEffect(dark: coat.isDark))
-            v.translatesAutoresizingMaskIntoConstraints = false
-            v.isUserInteractionEnabled = false
-            root.insertSubview(v, at: 0)
-            NSLayoutConstraint.activate([
-                v.topAnchor.constraint(equalTo: root.topAnchor), v.bottomAnchor.constraint(equalTo: root.bottomAnchor),
-                v.leadingAnchor.constraint(equalTo: root.leadingAnchor), v.trailingAnchor.constraint(equalTo: root.trailingAnchor),
-            ])
-            glassView = v
-        } else {
-            glassView?.effect = Self.glassEffect(dark: coat.isDark)
-        }
-        glassView?.overrideUserInterfaceStyle = coat.isDark ? .dark : .light
-    }
-
-    static func glassEffect(dark: Bool) -> UIVisualEffect {
-        #if compiler(>=6.2)
-        if #available(iOS 26.0, *) { return UIGlassEffect(style: .regular) }
-        #endif
-        return UIBlurEffect(style: .systemThinMaterial)
+        inputView?.backgroundColor = coat.glass ? .clear : coat.background
+        inputView?.overrideUserInterfaceStyle = coat.isDark ? .dark : .light
     }
 
     private func applySinglePaw() {
