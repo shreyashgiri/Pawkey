@@ -35,7 +35,7 @@ struct Coat {
     init(_ id: String, _ name: String, dark: Bool, bg: UInt32, key: UInt32, fn: UInt32, pressed: UInt32,
          text: UInt32, hint: UInt32, accent: UInt32, onAccent: UInt32, border: UIColor, strip: UInt32, popup: UInt32) {
         self.id = id; self.name = name; isDark = dark
-        background = UIColor(hex: bg); self.key = UIColor(hex: key); functionKey = UIColor(hex: fn)
+        self.key = UIColor(hex: key); functionKey = UIColor(hex: fn)
         keyPressed = UIColor(hex: pressed); keyText = UIColor(hex: text); hintText = UIColor(hex: hint)
         self.accent = UIColor(hex: accent); self.onAccent = UIColor(hex: onAccent); self.border = border
         stripText = UIColor(hex: strip); self.popup = UIColor(hex: popup)

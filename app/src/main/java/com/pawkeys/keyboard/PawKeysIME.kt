@@ -974,7 +974,7 @@ class PawKeysIME : InputMethodService(),
             var correction: String? = null
             if (dict != null) {
                 val found = dict.suggest(typed, 3, userDict.learned, ::isBlocked, touches())
-                correction = if (autocorrectOn && !composingExact) dict.autocorrect(typed, userDict.learned, ::isBlocked, touches()) else null
+                correction = if (autocorrectOn && !composingExact) dict.autocorrectFrom(typed, found, userDict.learned) else null
                 if (correction != null) {
                     list += Suggestion(correction, 0.0, isCorrection = true)
                     list += Suggestion(typed, 0.0)

@@ -45,6 +45,10 @@ class Dictionary private constructor(entries: List<Pair<String, Int>>) {
     private val sorted: IntArray
     private val byKey = HashMap<String, Int>()
     private val byLower = HashMap<String, Int>()
+    /** Word indices by key length, then by first letter, so a typo check only looks
+     *  at words of a similar length that start near the typed letter. */
+    private val byLength = HashMap<Int, IntArray>()
+    private val byLengthFirst = HashMap<Int, HashMap<Char, IntArray>>()
 
     init {
         words = Array(entries.size) { entries[it].first }
@@ -55,6 +59,16 @@ class Dictionary private constructor(entries: List<Pair<String, Int>>) {
             byLower.putIfAbsent(words[i].lowercase(), i)
         }
         sorted = words.indices.sortedBy { keys[it] }.toIntArray()
+        val lists = HashMap<Int, HashMap<Char, MutableList<Int>>>()
+        for (i in words.indices) {
+            val k = keys[i]
+            if (k.isEmpty()) continue
+            lists.getOrPut(k.length) { HashMap() }.getOrPut(k[0]) { ArrayList() }.add(i)
+        }
+        for ((len, firsts) in lists) {
+            byLengthFirst[len] = HashMap<Char, IntArray>().apply { for ((c, l) in firsts) put(c, l.toIntArray()) }
+            byLength[len] = firsts.values.flatten().toIntArray()
+        }
     }
 
     val size get() = words.size
@@ -108,15 +122,19 @@ class Dictionary private constructor(entries: List<Pair<String, Int>>) {
         // Corrections: proximity-weighted edit distance on similar-length words.
         if (key.length >= 2) {
             val maxDist = if (key.length <= 3) 1.0 else if (key.length <= 6) 1.6 else 2.2
-            for (i in words.indices) {
-                val k = keys[i]
-                if (abs(k.length - key.length) > 2) continue
-                if (k[0] != key[0] && !KeyProximity.adjacent(k[0], key[0])) continue
-                if (k == key) continue
+            for (len in key.length - 2..key.length + 2) {
                 // With tap positions, same-length words are scored spatially below instead.
-                if (spatial && k.length == key.length) continue
-                val d = KeyProximity.editDistance(key, k, maxDist)
-                if (d <= maxDist) offer(words[i], ln(freqs[i].toDouble()) - d * 4.0, true)
+                if (spatial && len == key.length) continue
+                val firsts = byLengthFirst[len] ?: continue
+                for ((first, list) in firsts) {
+                    if (first != key[0] && !KeyProximity.adjacent(first, key[0])) continue
+                    for (i in list) {
+                        val k = keys[i]
+                        if (k == key) continue
+                        val d = KeyProximity.editDistance(key, k, maxDist)
+                        if (d <= maxDist) offer(words[i], ln(freqs[i].toDouble()) - d * 4.0, true)
+                    }
+                }
             }
         }
 
@@ -124,9 +142,9 @@ class Dictionary private constructor(entries: List<Pair<String, Int>>) {
         // A tap on the edge between two keys is nearly as good as either.
         if (spatial && touches != null) {
             val kw2 = touches.keyWidth * touches.keyWidth
-            for (i in words.indices) {
+            for (i in byLength[key.length] ?: IntArray(0)) {
                 val k = keys[i]
-                if (k.length != key.length || k == key) continue
+                if (k == key) continue
                 var cost = 0.0
                 var ok = true
                 for (j in k.indices) {
@@ -192,8 +210,24 @@ class Dictionary private constructor(entries: List<Pair<String, Int>>) {
         if (typed.any { it.isDigit() }) return null
         // A word typed in ALL CAPS is probably an acronym the dictionary doesn't know.
         if (typed.length > 1 && typed.all { it.isUpperCase() }) return null
-        val top = suggest(typed, 2, extra, blocked, touches).firstOrNull() ?: return null
-        if (!top.isCorrection) return null
+        return pick(typed, suggest(typed, 2, extra, blocked, touches).firstOrNull())
+    }
+
+    /**
+     * Same as [autocorrect], but reuses suggestions already worked out for [typed]
+     * (the suggestion bar's), so each key press searches the word list only once.
+     */
+    fun autocorrectFrom(typed: String, found: List<Suggestion>, extra: Map<String, Int> = emptyMap()): String? {
+        if (typed.length < 2 && typed != "i") return null
+        if (typed == "i") return "I"
+        if (contains(typed) || extra.keys.any { it.equals(typed, true) }) return null
+        if (typed.any { it.isDigit() }) return null
+        if (typed.length > 1 && typed.all { it.isUpperCase() }) return null
+        return pick(typed, found.firstOrNull())
+    }
+
+    private fun pick(typed: String, top: Suggestion?): String? {
+        if (top == null || !top.isCorrection) return null
         if (top.word.equals(typed, true)) return null
         return top.word
     }
@@ -276,6 +310,9 @@ class Dictionary private constructor(entries: List<Pair<String, Int>>) {
 /** Physical layout of the keyboard (QWERTY unless set), used to weigh "near miss" typos as cheaper. */
 object KeyProximity {
     private val pos = HashMap<Char, Pair<Float, Float>>()
+    /** adjacent(a, b) for ASCII letters, worked out once per layout (this runs per letter
+     *  of every typo check, so it must not touch a map). */
+    private val near = BooleanArray(128 * 128)
 
     init { setRows(listOf("qwertyuiop", "asdfghjkl", "zxcvbnm")) }
 
@@ -286,15 +323,17 @@ object KeyProximity {
             val offset = (10 - row.length) / 2f
             row.forEachIndexed { i, c -> pos[c] = i + offset to r.toFloat() }
         }
+        near.fill(false)
+        for ((a, pa) in pos) for ((b, pb) in pos) {
+            if (a.code >= 128 || b.code >= 128) continue
+            val dx = pa.first - pb.first
+            val dy = pa.second - pb.second
+            near[a.code * 128 + b.code] = dx * dx + dy * dy <= 1.6f * 1.6f
+        }
     }
 
-    fun adjacent(a: Char, b: Char): Boolean {
-        val pa = pos[a] ?: return false
-        val pb = pos[b] ?: return false
-        val dx = pa.first - pb.first
-        val dy = pa.second - pb.second
-        return dx * dx + dy * dy <= 1.6f * 1.6f
-    }
+    fun adjacent(a: Char, b: Char): Boolean =
+        a.code < 128 && b.code < 128 && near[a.code * 128 + b.code]
 
     private fun subCost(a: Char, b: Char) = when {
         a == b -> 0.0

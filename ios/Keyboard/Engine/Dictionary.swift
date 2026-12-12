@@ -33,6 +33,10 @@ final class WordDictionary {
     private var sorted: [Int] = []
     private var byKey: [[UInt8]: Int] = [:]
     private var byLower: [String: Int] = [:]
+    /// Word indices by key length, then by first letter, so a typo check only looks at
+    /// words of a similar length that start near the typed letter.
+    private var byLength: [Int: [Int]] = [:]
+    private var byLengthFirst: [Int: [UInt8: [Int]]] = [:]
 
     convenience init(text: String) {
         self.init(entries: Self.parse(text))
@@ -78,6 +82,11 @@ final class WordDictionary {
             if byLower[l] == nil { byLower[l] = i }
         }
         sorted = Array(words.indices).sorted { WordDictionary.less(keys[$0], keys[$1]) }
+        for i in words.indices {
+            guard let f = keys[i].first else { continue }
+            byLengthFirst[keys[i].count, default: [:]][f, default: []].append(i)
+            byLength[keys[i].count, default: []].append(i)
+        }
     }
 
     var count: Int { words.count }
@@ -120,22 +129,26 @@ final class WordDictionary {
         // Corrections.
         if key.count >= 2 {
             let maxDist = key.count <= 3 ? 1.0 : (key.count <= 6 ? 1.6 : 2.2)
-            for i in words.indices {
-                let k = keys[i]
-                if abs(k.count - key.count) > 2 { continue }
-                if k.first != key.first && !KeyProximity.adjacent(k.first ?? 0, key.first ?? 0) { continue }
-                if k == key { continue }
+            let first = key[0]
+            for len in (key.count - 2)...(key.count + 2) {
                 // With tap positions, same-length words are scored spatially below instead.
-                if spatial && k.count == key.count { continue }
-                let d = KeyProximity.editDistance(key, k, cutoff: maxDist)
-                if d <= maxDist { offer(words[i], log(Double(freqs[i])) - d * 4.0, true) }
+                if spatial && len == key.count { continue }
+                guard let firsts = byLengthFirst[len] else { continue }
+                for (f, list) in firsts where f == first || KeyProximity.adjacent(f, first) {
+                    for i in list {
+                        let k = keys[i]
+                        if k == key { continue }
+                        let d = KeyProximity.editDistance(key, k, cutoff: maxDist)
+                        if d <= maxDist { offer(words[i], log(Double(freqs[i])) - d * 4.0, true) }
+                    }
+                }
             }
         }
 
         // Spatial: how far each tap was from this word's keys.
         if spatial, let t = touches {
             let kw2 = Double(t.keyWidth * t.keyWidth)
-            for i in words.indices where keys[i].count == key.count && keys[i] != key {
+            for i in byLength[key.count] ?? [] where keys[i] != key {
                 var cost = 0.0
                 var ok = true
                 for (j, ch) in keys[i].enumerated() {
@@ -194,7 +207,22 @@ final class WordDictionary {
         if contains(typed) || extra.keys.contains(where: { $0.lowercased() == typed.lowercased() }) { return nil }
         if typed.contains(where: { $0.isNumber }) { return nil }
         if typed.count > 1 && typed.allSatisfy({ $0.isUppercase }) { return nil }
-        guard let top = suggest(typed, limit: 2, extra: extra, blocked: blocked, touches: touches).first, top.isCorrection else { return nil }
+        return pick(typed, suggest(typed, limit: 2, extra: extra, blocked: blocked, touches: touches).first)
+    }
+
+    /// Same as autocorrect, but reuses suggestions already worked out for `typed` (the
+    /// suggestion bar's), so each key press searches the word list only once.
+    func autocorrect(_ typed: String, from found: [Suggestion], extra: [String: Int] = [:]) -> String? {
+        if typed == "i" { return "I" }
+        if typed.count < 2 { return nil }
+        if contains(typed) || extra.keys.contains(where: { $0.lowercased() == typed.lowercased() }) { return nil }
+        if typed.contains(where: { $0.isNumber }) { return nil }
+        if typed.count > 1 && typed.allSatisfy({ $0.isUppercase }) { return nil }
+        return pick(typed, found.first)
+    }
+
+    private func pick(_ typed: String, _ top: Suggestion?) -> String? {
+        guard let top, top.isCorrection else { return nil }
         if top.word.lowercased() == typed.lowercased() { return nil }
         return top.word
     }
@@ -240,9 +268,23 @@ final class WordDictionary {
 /// QWERTY geometry: hitting a neighbouring key counts as a smaller mistake.
 enum KeyProximity {
     private static var pos: [UInt8: (Float, Float)] = rowsToPositions(["qwertyuiop", "asdfghjkl", "zxcvbnm"])
+    /// adjacent(a, b) for every byte pair, worked out once per layout: typo checks ask
+    /// this for every letter of thousands of words, so it must not touch a dictionary.
+    private static var near: [Bool] = table(pos)
 
     /** Letter rows of the current layout, top to bottom; each centred under a ten-key row. */
-    static func setRows(_ rows: [String]) { pos = rowsToPositions(rows) }
+    static func setRows(_ rows: [String]) { pos = rowsToPositions(rows); near = table(pos) }
+
+    private static func table(_ pos: [UInt8: (Float, Float)]) -> [Bool] {
+        var t = [Bool](repeating: false, count: 256 * 256)
+        for (a, pa) in pos {
+            for (b, pb) in pos {
+                let dx = pa.0 - pb.0, dy = pa.1 - pb.1
+                t[Int(a) << 8 | Int(b)] = dx * dx + dy * dy <= 1.6 * 1.6
+            }
+        }
+        return t
+    }
 
     private static func rowsToPositions(_ rows: [String]) -> [UInt8: (Float, Float)] {
         var m: [UInt8: (Float, Float)] = [:]
@@ -253,11 +295,7 @@ enum KeyProximity {
         return m
     }
 
-    static func adjacent(_ a: UInt8, _ b: UInt8) -> Bool {
-        guard let pa = pos[a], let pb = pos[b] else { return false }
-        let dx = pa.0 - pb.0, dy = pa.1 - pb.1
-        return dx * dx + dy * dy <= 1.6 * 1.6
-    }
+    static func adjacent(_ a: UInt8, _ b: UInt8) -> Bool { near[Int(a) << 8 | Int(b)] }
 
     static func editDistance(_ a: [UInt8], _ b: [UInt8], cutoff: Double = .greatestFiniteMagnitude) -> Double {
         let n = a.count, m = b.count
@@ -266,11 +304,12 @@ enum KeyProximity {
         var prev2 = [Double](repeating: 0, count: m + 1)
         var prev = (0...m).map(Double.init)
         var cur = [Double](repeating: 0, count: m + 1)
+        let near = Self.near
         for i in 1...n {
             cur[0] = Double(i)
             var rowMin = cur[0]
             for j in 1...m {
-                let sub: Double = a[i - 1] == b[j - 1] ? 0 : (adjacent(a[i - 1], b[j - 1]) ? 0.55 : 1)
+                let sub: Double = a[i - 1] == b[j - 1] ? 0 : (near[Int(a[i - 1]) << 8 | Int(b[j - 1])] ? 0.55 : 1)
                 var v = min(prev[j] + 1, cur[j - 1] + 1)
                 v = min(v, prev[j - 1] + sub)
                 if i > 1 && j > 1 && a[i - 1] == b[j - 2] && a[i - 2] == b[j - 1] { v = min(v, prev2[j - 2] + 0.7) }

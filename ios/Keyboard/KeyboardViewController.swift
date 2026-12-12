@@ -818,7 +818,7 @@ final class KeyboardViewController: UIInputViewController, KeyboardViewDelegate,
             if let d = dictionary {
                 let t = touches(for: typed)
                 let found = d.suggest(typed, limit: 3, extra: memory.learned, blocked: isBlocked, touches: t)
-                correction = autoFixOn ? d.autocorrect(typed, extra: memory.learned, blocked: isBlocked, touches: t) : nil
+                correction = autoFixOn ? d.autocorrect(typed, from: found, extra: memory.learned) : nil
                 if let c = correction {
                     list.append(Suggestion(word: c, isCorrection: true))
                     list.append(Suggestion(word: typed))

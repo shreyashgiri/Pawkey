@@ -97,6 +97,8 @@ final class KeyboardView: UIView {
     private var repeatTimer: Timer?
     private var repeatCount = 0
     private let prowl = ProwlTrail()
+    /// Nothing animating, so a tap can redraw just its key.
+    private var prowlIdle: Bool { !prowl.isActive && displayLink == nil }
     private var displayLink: CADisplayLink?
 
     override init(frame: CGRect) {
@@ -168,7 +170,8 @@ final class KeyboardView: UIView {
             let sz = hint.size(withAttributes: attrs)
             hint.draw(at: CGPoint(x: (bounds.width - sz.width) / 2, y: topInset + 8), withAttributes: attrs)
         } else {
-            layout?.rows.forEach { $0.forEach { drawKey(ctx, $0) } }
+            // A tap only marks its own key (and bubble) dirty; skip the other keys.
+            layout?.rows.forEach { $0.forEach { if $0.frame.intersects(rect) { drawKey(ctx, $0) } } }
         }
         let fxRunning = drawEffects(ctx)
         prowl.showCat = runningCat
@@ -178,6 +181,16 @@ final class KeyboardView: UIView {
     }
 
     private func keyRect(_ k: Key) -> CGRect { k.frame.insetBy(dx: breed.gapH, dy: breed.gapV) }
+
+    /// Redraws just a key and the space its preview bubble (with shadow) can cover,
+    /// instead of the whole keyboard, so taps stay quick.
+    private func setNeedsDisplay(around k: Key?) {
+        guard let k else { return }
+        let r = keyRect(k)
+        let w = r.width * 1.15, h = rowHeight * 1.05
+        let bubble = CGRect(x: r.midX - w / 2, y: r.minY - h - 4, width: w, height: h)
+        setNeedsDisplay(k.frame.union(bubble).insetBy(dx: -16, dy: -16))
+    }
 
     private func drawKey(_ ctx: CGContext, _ key: Key) {
         var r = keyRect(key)
@@ -424,6 +437,7 @@ final class KeyboardView: UIView {
         repeatCount = 0
         trace = [downPoint]
         guard let k = key(at: downPoint) else { mode = .none; return }
+        let (oldPressed, oldPreview) = (pressedKey, previewKey)
         downKey = k
         pressedKey = k
         mode = .tap
@@ -440,7 +454,11 @@ final class KeyboardView: UIView {
             DispatchQueue.main.asyncAfter(deadline: .now() + (k.type == .space ? 0.45 : 0.3), execute: work)
         }
         previewKey = keyPopup && k.type == .char && layout?.id != .numpad && layout?.id != .phone ? k : nil
-        setNeedsDisplay()
+        if effects.isEmpty && prowlIdle {
+            setNeedsDisplay(around: oldPressed); setNeedsDisplay(around: oldPreview); setNeedsDisplay(around: k)
+        } else {
+            setNeedsDisplay()
+        }
     }
 
     private func startRepeat() {
@@ -665,12 +683,13 @@ final class KeyboardView: UIView {
     }
 
     private func hidePreviewSoon() {
+        let shown = previewKey ?? downKey
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.06) { [weak self] in
             guard let self = self, self.mode != .tap else { return }
             self.previewKey = nil
-            self.setNeedsDisplay()
+            if shown != nil { self.setNeedsDisplay(around: shown) } else { self.setNeedsDisplay() }
         }
-        setNeedsDisplay()
+        if let shown, effects.isEmpty, prowlIdle { setNeedsDisplay(around: shown) } else { setNeedsDisplay() }
     }
 
     private func longPress() {
